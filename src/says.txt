@@ -72,6 +72,7 @@ anim_info: keyframes keys on an object animated already when does it move which 
 render_animation: video movie mp4 film clip whole sequence export prores webm gif watch play all frames render only some frames again, part of the shot, a few frames, rerender the frames that changed
 render_passes: depth normal layers nuke after effects compositing exr separate mist cryptomatte ambient occlusion
 view_render: floor plan to scale, blueprint, top front side views, elevation drawing, cross section of a house, 360 picture, vr panorama, equirectangular, fisheye dome, planetarium, 3d glasses, stereo pair, red cyan anaglyph, vr180, look around in a headset, measure on the drawing
+world_sketch: turn my drawing into a scene, layout from a sketch, storyboard to world, draw the path and the pond by hand, map I drew from above
 camera_lens: blurry background bokeh depth of field focus zoom wide angle telephoto fisheye tilted aperture focal, blur the background, focus on, out of focus, zoom in, wide shot, fisheye, dreamy background
 light_rig: portrait three point studio lighting product photo beauty rim setup lights for me, dull flat lighting, face hard to see, subject does not stand out, make it look professional and dramatic
 world_sky: sunset sunrise golden hour night stars clouds sky hdri daylight dusk dawn space weather overcast, sunset, sunrise, dusk, noon, night, clouds, overcast, time of day, mood of the weather, sky looks dull
@@ -118,6 +119,9 @@ constraint: always look at follow path copy limit parent track attach ik eyes fo
 node_graph: procedural shader nodes marble geometry nodes scatter noise custom material effect network setup generator
 run_op: operator command menu any other blender action
 asset_publish: share prop team version lock release library freeze approved
+kit_check: open a kit I downloaded, is this asset pack safe, look inside a pack somebody sent me, check a template before using it, licence of a pack, which kits do I have
+kit_use: install a template offline, import an asset pack, use a starter scene, load a construction kit, use what a friend sent as zip
+kit_save: share my scene as a template, make an asset pack, give my models and world to a colleague, package a starter kit, recipe for others
 asset_link: use shared prop library team version reuse link
 asset_compare: what changed in the new version of a prop, is the newer asset safe for my shot
 asset_upgrade: swap in the newest version of a linked prop, update the temple in this shot but keep my changes, go back to the old asset version

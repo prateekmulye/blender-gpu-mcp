@@ -200,6 +200,8 @@ fn studio_tools() -> Vec<Tool> {
     asset["rights"] = json!({"type":"object","additionalProperties":false,"required":["license"],"properties":{
         "license": words("For example CC0, CC BY 4.0, in-house."), "author": words("Who made it."), "source": words("Where it came from.")},
         "description":"Who may use it. Goes into every shot that links it; shot_list names assets without it."});
+    let kit = || json!({"type":"string","minLength":1,"maxLength":240,"description":"Folder or .zip in the project, or the name of an installed kit."});
+    let without = || json!({"type":"array","maxItems":5,"uniqueItems":true,"items":{"type":"string","enum":["model","image","style","world","sketch"]},"description":"Leave out these kinds of parts."});
     vec![
         Tool::new("studio", "asset_publish", "Publish a write-once Blender collection version from a self-contained authoring file. Pack media before publishing.", obj(asset, &["name","version"])),
         Tool::new("studio", "asset_link", "Link an exact published asset version into the active scene after checking its manifest and Blender file hash.", obj(reference(), &["name","version"])),
@@ -216,6 +218,22 @@ fn studio_tools() -> Vec<Tool> {
                 "plan": {"type":"string","minLength":8,"maxLength":128,"description":"The plan value from the report for this same request. Leave out to only look."}}), &["asset","version"])),
         Tool::new("studio", "shot_list", "Every published shot at its newest version: frames, frame rate, units, camera, color setup, the exact asset versions it links, which of those have a newer version, and which came without a license.",
             obj(json!({"asset": name("Only shots that link this asset.")}), &[])).read_only(),
+        Tool::new("studio", "kit_check", "Look into a kit somebody sent, a folder or one .zip, before anything of it is used: what is in it, who made it and under which license, damaged or missing files, broken pictures, models in the wrong unit, costs, and parts this version does not know. Works offline and changes nothing; nothing in a kit is ever run. Without kit it lists the installed ones.",
+            obj(json!({"kit": kit(), "version": {"type":"integer","minimum":1,"maximum":9999,"description":"Of an installed kit (default the newest)."}, "without": without()}), &[])).read_only().timeout(600),
+        Tool::new("studio", "kit_use", "Use a kit in this scene: its models, pictures, look, drawing and its world, which becomes an editable world of your own. All of it or, when something is wrong, nothing. The kit stays as it came, under kits/. A part that cannot be read gets the stand-in its maker chose, and the reply says so. Example: {\"kit\":\"inbox/yard.zip\",\"world\":\"My yard\"}.",
+            obj(json!({"kit": kit(), "version": {"type":"integer","minimum":1,"maximum":9999,"description":"Of an installed kit (default the newest)."},
+                "world": {"type":"string","minLength":1,"maxLength":40,"description":"Name for the new world (default the kit's title)."},
+                "parts": {"type":"array","minItems":1,"maxItems":256,"items":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,48}$"},"description":"Only these parts, by id."}, "without": without(),
+                "accept": {"type":"array","maxItems":64,"items":{"type":"string","maxLength":80},"description":"Ids of stops from kit_check that the artist has said yes to, such as license:oak or cost. Ask first."}}), &["kit"])).timeout(1800),
+        Tool::new("studio", "kit_save", "Pack models, pictures, a look, a drawing from above and an editable world into a kit another person can use offline: a folder under kits/ and the same as one .zip. Models go in as they look now, without rigs or modifiers. The reply lists what a kit cannot hold. Needs a license, and packs nothing that may not be passed on. A version is never written over.",
+            obj(json!({"name": name("Lowercase letters, digits, _ or -."), "version": {"type":"integer","minimum":1,"maximum":9999}, "title": words("Shown to people."),
+                "license": words("For example CC0, CC BY 4.0, in-house."), "author": words("Who made it."), "source": words("Where it came from."),
+                "brief": {"type":"string","maxLength":2000,"description":"What it is meant for."}, "prompt": {"type":"string","maxLength":1000,"description":"A first sentence to try with it."},
+                "world": name("Editable world to pack, with the models it copies."), "objects": {"type":"array","maxItems":128,"items":name("Object.")},
+                "images": {"type":"array","maxItems":64,"items":rel("Picture: .png, .jpg, .hdr or .exr.")}, "preview": rel("Picture of the result."),
+                "style": name("Recipe made with style_recipe."), "sketch": name("Grease Pencil drawing made from above."),
+                "rights": {"type":"object","maxProperties":192,"additionalProperties":{"type":"object","additionalProperties":false,"properties":{"license":words("License."),"author":words("Who made it."),"source":words("Where it came from.")}},
+                    "description":"What differs for one part, by object name or picture path."}}), &["name","version","license"])).timeout(1800),
     ]
 }
 

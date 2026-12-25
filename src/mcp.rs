@@ -351,6 +351,8 @@ mod tests {
             "layout_check",
             "building_check",
             "water_check",
+            "kit_check",
+            "world_sketch",
         ];
         for name in reads
             .into_iter()

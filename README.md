@@ -1,6 +1,6 @@
 # blender-gpu-mcp
 
-**Let Claude, or any MCP client, build, animate, render and export in Blender 5.3, without running a line of model-written Python.** One Rust binary, 306 typed tools, and [a recorded test run behind each claim](docs/PROOF.md). ([Website](https://prateekmulye.github.io/blender-gpu-mcp/))
+**Let Claude, or any MCP client, build, animate, render and export in Blender 5.3, without running a line of model-written Python.** One Rust binary, 310 typed tools, and [a recorded test run behind each claim](docs/PROOF.md). ([Website](https://prateekmulye.github.io/blender-gpu-mcp/))
 
 - **Typed tools only.** The model picks from a fixed list of operations with checked, bounded inputs. There is no "run this script" tool.
 - **Your files stay yours.** Every path is held inside one workspace folder. Blender listens on this computer only, behind a 256-bit token. No telemetry.
@@ -13,7 +13,7 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-931 of 931 claims have a recorded run.
+948 of 948 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
@@ -40,7 +40,7 @@ Each row is measured in real Blender by a test you can run. The middle column is
 | [The camera solves to under a pixel on three of four real handheld shots](docs/PROOF.md#footage-on-three-of-four-real-handheld-shots-the-camera) | 0.951 px (limit: under 1) | `python3 scripts/proof.py run real_footage` |
 | [One click cuts a subject out of the test footage, worst frame against the true shape](docs/PROOF.md#footage-clicked-once-sam-2-1-on-this-machine-overlaps) | 98% (limit: at least 90) | `python3 scripts/proof.py run cutouts` |
 | [The same set filmed from another camera is caught](docs/PROOF.md#handoff-the-same-set-filmed-from-another-camera-is-caught) | 26.9% of the structure kept (limit: under 50) | `python3 scripts/proof.py run handoff` |
-| [`find_tools` has the right tool in its first five for plain requests](docs/PROOF.md#any-model-find-tools-finds-the-right-tool-from-plain-words) | 96% of the requests it was tuned on (floor 90%) 82% of the unseen requests (floor 75%) | `python3 scripts/proof.py run cargo` |
+| [`find_tools` has the right tool in its first five for plain requests](docs/PROOF.md#any-model-find-tools-finds-the-right-tool-from-plain-words) | 96% of the requests it was tuned on (floor 90%) 81% of the unseen requests (floor 75%) | `python3 scripts/proof.py run cargo` |
 | [The official MCP conformance suite finds no failure outside a published list of reasons](docs/PROOF.md#any-model-in-the-official-mcp-conformance-suite-revision-2025-11) | 0 | `python3 scripts/proof.py run mcp_conformance` |
 | [Changes made by hand in the open window reach the assistant in words](docs/PROOF.md#live-in-the-open-window-what-the-artist-changes-by) | holds | `python3 scripts/proof.py run live_hands` |
 | [A simulated dam break follows the water heights measured in a laboratory](docs/PROOF.md#fluids-in-a-real-dam-break-measured-at-marin-spheric) | 25.7 mm (limit: at most 55) | `python3 scripts/proof.py run dam_break` |
@@ -112,7 +112,7 @@ Every picture came from tool calls to this server, with no hand edits in Blender
 | Finish | `render`, `style`, `tracking` (camera, moving objects, cut-outs), `video`, `editorial` (edits for Premiere, Resolve and Avid), `interchange`, `handoff` (AI video), `studio` (versioned publishes) |
 | The rest of Blender | `advanced`: any typed setting, modifier, constraint, node or allowed operator |
 
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 306 tools (544 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 310 tools (550 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
 
 **How much of Blender that covers:** [docs/COVERAGE.md](docs/COVERAGE.md) lists what professionals do in every Blender workspace and marks each task as proven or missing.
 

@@ -1,9 +1,10 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Compiling blender-gpu-mcp v0.1.0 (.)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.52s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 71 tests
-test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (8170): No such process
-kill: (8170): No such process
+test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (13840): No such process
+kill: (13840): No such process
 ok
 test bridge::tests::every_addon_file_is_embedded ... ok
 test bridge::tests::oversized_request_is_refused_before_starting_blender ... ok
@@ -14,7 +15,7 @@ problems: 85% of 40 in the first 12
 measured: 80% in the first five, 85% among all names shown
 ok
 test find::tests::a_request_nothing_fits_is_said ... told that nothing fits by mistake, tune: 0 of 161
-told that nothing fits by mistake, held_out: 1 of 104
+told that nothing fits by mistake, held_out: 2 of 104
 ok
 test find::tests::edits_find_the_tool_that_edits ... ok
 test find::tests::every_tool_is_found_by_its_own_name ... ok
@@ -27,7 +28,7 @@ test find::tests::plain_requests_find_their_tool ... tune: 96% of 161 in the fir
   missed "widen the bridge but keep what I painted" wants ["world_apply", "world_plan"], got ["world_options", "frame_check", "rigid_connect", "fracture_bond", "asset_upgrade"]
   missed "is anything floating above the ground" wants ["layout_check"], got ["scene_check", "plants_clear", "water_surface", "forces", "terrain_query"]
 measured: 96% of the requests it was tuned on (floor 90%)
-held_out: 82% of 104 in the first 5
+held_out: 81% of 104 in the first 5
   missed "Show me all the models with their colors and changes" wants ["list_objects"], got ["style_measure", "color_manage", "surface_views", "surface_project", "scene_group"]
   missed "Put camera on that object and point it there" wants ["set_camera"], got ["solve_object", "exact_find", "space_fly", "ambiguous_object", "transform"]
   missed "Make the sun brighter and move it forward." wants ["gp_layer"], got ["add_light", "sun_glow", "clip_use", "world_sky", "transform"]
@@ -39,15 +40,16 @@ held_out: 82% of 104 in the first 5
   missed "bevel the edge of a cube" wants ["run_op"], got ["mesh_edit", "add_modifier", "uv_unwrap", "curve_new", "surface_views"]
   missed "Turn my character's movements into simple keyframes" wants ["bake_anim"], got ["keyframe", "anim_info", "control_keys", "driver", "sim_to_keys"]
   missed "Show me all the movements and parts of this character." wants ["anim_info"], got ["biped_new", "look_at", "crowd_cast", "clip_retarget", "precise_place"]
-  missed "Check if my 3D model is safe and ready to use" wants ["mesh_info"], got ["solve_camera", "cutout_load", "solve_object", "asset_compare", "layout_check"]
+  missed "Check if my 3D model is safe and ready to use" wants ["mesh_info"], got ["kit_check", "solve_camera", "kit_use", "cutout_load", "solve_object"]
   missed "Add all final video effects to the clip" wants ["compositor"], got ["strip_add", "plate_ingest", "render_animation", "clip_load", "rig_transfer"]
   missed "Add hair to my character's head" wants ["particles"], got ["biped_new", "brush_stroke", "armature_new", "look_at", "clip_retarget"]
   missed "Hide short clips that are under a certain length" wants ["clean_tracks"], got ["transition", "motion_info", "scene_check", "strip_add", "mask"]
+  missed "Make a full animation package with all details and videos" wants ["handoff_pack"], got ["render_animation", "plate_ingest", "clip_load", "kit_save", "nla_strip"]
   missed "Take my video and turn it into frames for editing." wants ["plate_ingest"], got ["style_brief", "strip_add", "handoff_pack", "rig_transfer", "edit_check"]
   missed "Make a video from my animation file with all pictures packed in." wants ["asset_publish"], got ["render_animation", "clip_load", "plate_ingest", "show_picture", "handoff_pack"]
   missed "Save my animation with all files and links" wants ["shot_publish"], got ["missing_files", "list_workspace", "render_animation", "save_blend", "delivery_pack"]
   missed "Show me what we're working on right now." wants ["project"], got ["exact_apply", "open_blend", "style_measure", "blender_status", "strip_split"]
-measured: 82% of the unseen requests (floor 75%)
+measured: 81% of the unseen requests (floor 75%)
 ok
 test find::tests::says_has_one_line_for_every_tool_and_no_others ... ok
 test find::tests::signatures_are_short_and_name_every_argument ... ok
@@ -111,7 +113,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 71 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 59.25s
+test result: ok. 71 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 60.60s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -124,5 +126,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.67s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
 

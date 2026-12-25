@@ -2736,6 +2736,10 @@ OPS.update(ops_building.OPS)
 OPS.update(ops_water.OPS)
 OPS.update(ops_views.OPS)
 
+from . import ops_kits, ops_sketch  # noqa: E402  after every list a world plan can hold
+
+OPS.update({**ops_kits.OPS, **ops_sketch.OPS})
+
 from . import ops_space  # noqa: E402
 
 OPS.update(ops_space.OPS)
