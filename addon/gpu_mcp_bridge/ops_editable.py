@@ -2809,7 +2809,7 @@ def _tint_is_ours(p, part, now):
 COATS = ("cover", "shade")  # paint beside a part's own colour: what lies on a stone, and the colours of leaves
 
 
-def _same_coat(now, made, slack=0.02):
+def _same_coat(now, made, slack):
     want = np.clip(np.asarray(made, np.float32).ravel(), 0, 1)
     return len(now) == len(want) and np.abs(now - want).max(initial=0) < slack
 
@@ -2821,7 +2821,7 @@ def _coat_is_ours(p, part, k, now):
         return rec["coats"][k] == M.digest(now)
     if k == "shade" and rec:  # what it was made with can be made again
         was = _as_grown(p, part, rec, p.book["spec"])
-        return was is None or _same_coat(now, _once(was.key + part.id, was.make)["shade"])
+        return was is None or F.as_stored(now, _once(was.key + part.id, was.make)["shade"])
     return k != "cover" or not np.ptp(now.reshape(-1, 4), 0).any()
 
 
@@ -2978,12 +2978,12 @@ def _commit(p, summary, show=None):
                     if part.made.get("yaw") or "turn" in rec:
                         rec["turn"] = part.made.get("yaw", 0.0)
                     if part.write and "tint" in part.made and "depth" not in part.made and o.data.attributes.get("tint") and {"new", "shape", "paint"} & set(part.write):
-                        if {"new", "tint"} & {*part.write, *part.coated} or "tint" not in rec and _same_tint(o.data, part.made):
+                        if {"new", "tint"} & {*part.write, *part.coated} or "tint" not in rec and _same_tint(o.data, part.made, 0):
                             rec["tint"] = M.digest(_values(o.data, "tint", "color", 4))
                     if part.write:
                         for k in (k for k in COATS if k in part.made and o.data.attributes.get(k)):
                             v = _values(o.data, k, "color", 4)
-                            if {"new", k} & {*part.write, *part.coated} or k not in rec.get("coats", {}) and _same_coat(v, part.made[k]):
+                            if {"new", k} & {*part.write, *part.coated} or k not in rec.get("coats", {}) and (F.as_stored(v, part.made[k]) if k == "shade" else _same_coat(v, part.made[k], 1e-6)):
                                 rec.setdefault("coats", {})[k] = M.digest(v)
                     if _painted(part.made) is not None:
                         rec["paint"] = _painted(part.made)
@@ -3120,10 +3120,12 @@ def _set_aside(p, ident, o):
     del o[TAG]
 
 
-def _same_tint(me, made, slack=0.02):
+def _same_tint(me, made, slack):
     now = _values(me, "tint", "color", 4)
     sizes = made["sizes"]
     want = B.corners(made).ravel() if made.get("by") == "vertex" else np.repeat(np.column_stack([made["tint"], np.ones(len(sizes))]), sizes, axis=0).ravel()
+    if not slack:
+        return now is not None and F.as_stored(now, want)
     return now is not None and len(now) == len(want) and np.abs(now - np.clip(want, 0, 1)).max(initial=0) < slack  # a mesh holds nothing brighter than white
 
 

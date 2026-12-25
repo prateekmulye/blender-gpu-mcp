@@ -321,9 +321,9 @@ class Pruned(unittest.TestCase):
         apply(change={"style": {"palette": "moss"}})
         a = o.data.attributes["shade"].data
         v = np.empty(len(a) * 4, np.float32)
-        a.foreach_get("color", v)
-        v.reshape(-1, 4)[np.flatnonzero(attr(o, "leaf") > 0)[::7], 2] += 0.012
-        a.foreach_set("color", v)
+        a.foreach_get("color_srgb", v)  # the 256 steps it is kept in
+        v.reshape(-1, 4)[np.flatnonzero(attr(o, "leaf") > 0)[::7], 2] += 1 / 255
+        a.foreach_set("color_srgb", v)
         a.foreach_get("color", v)
         r = apply(change={"style": {"palette": "sand"}})
         self.assertTrue(any("painted" in n and "trees 0" in n for n in r["notes"]), r["notes"])

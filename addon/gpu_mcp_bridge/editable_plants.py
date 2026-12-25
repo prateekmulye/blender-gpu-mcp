@@ -316,6 +316,16 @@ def by_hand(me, was):
             "added": here[~known | twin], "co": co, "leaf": leaf, "number": number}
 
 
+def as_stored(now, made):
+    """Is this what a mesh gives back after the made colours were written on it, and not one step more? It keeps 256 steps of each,
+    evenly spread as the eye sees them, so a step is far smaller in the dark. Blender rounds within 0.03 of a step."""
+    def steps(v):
+        v = np.clip(np.array(v, float).reshape(-1, 4), 0, 1)
+        v[:, :3] = np.where(v[:, :3] < 0.0031308, v[:, :3] * 12.92, 1.055 * np.maximum(v[:, :3], 1e-9) ** (1 / 2.4) - 0.055)
+        return v * 255
+    return np.size(now) == np.size(made) and bool(np.abs(np.rint(steps(now)) - steps(made)).max(initial=0) < 0.54)
+
+
 def with_cuts(me, was, made):
     """The tree as it would be made now, with what was done to it by hand still done. None where that cannot be told,
     because its wood would be another shape."""
@@ -355,8 +365,7 @@ def with_cuts(me, was, made):
     if coat is not None:
         coat.data.foreach_get("color", shade)
     old = np.argsort(was["number"][n:], kind="stable")
-    # a color is stored in steps of up to 0.0045: anything beyond that somebody painted, however faint
-    painted = odd or coat is not None and len(now) and np.abs(shade.reshape(-1, 4)[now] - np.clip(was["shade"][n:][old][np.searchsorted(was["number"][n:][old], hand["number"][now])], 0, 1)).max() > 0.0045
+    painted = odd or coat is not None and len(now) and not as_stored(shade.reshape(-1, 4)[now], was["shade"][n:][old][np.searchsorted(was["number"][n:][old], hand["number"][now])])
     if coat is None:
         same = False
     if same:
