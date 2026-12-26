@@ -152,6 +152,13 @@ def _first(got):
     return None
 
 
+def _made_here(o):
+    """Whether the only vapour left with a mark is the one made here, perhaps renamed, and not a copy whose first was
+    deleted: it still has its name, or plays the very action it was given. A copy gets its own action."""
+    act = o.animation_data and o.animation_data.action
+    return o.name == o.get("bgmcp_spray_name") or bool(act and act.get(ID) == o[ID] and act.name == act.get("bgmcp_spray_name"))
+
+
 def _own_vapour(ob):
     """splash number -> the vapour this spray made, and the names of vapour with its mark that may be somebody's copy."""
     key = ob.get(ID)
@@ -178,20 +185,34 @@ def _own_vapour(ob):
             if o:
                 o["bgmcp_spray_name"] = o.name
     own = {k: _first(v) for k, v in parts.items()}
+    own = {k: o if o and _made_here(o) else None for k, o in own.items()}
     unsure = [o.name for k, v in parts.items() if own[k] is None for o in v]
     return {k: o for k, o in own.items() if o}, unsure
 
 
+def _plain(x, skip=()):
+    """All settings of a node, a curve or a key that are plain values."""
+    out = []
+    for q in x.bl_rna.properties:
+        if q.identifier in skip or q.is_readonly or q.type in ("POINTER", "COLLECTION"):
+            continue
+        v = getattr(x, q.identifier)
+        out.append((q.identifier, [round(float(y), 3) for y in v] if getattr(q, "is_array", False) else round(v, 3) if q.type == "FLOAT" else str(v)))
+    return out
+
+
 def _state(x):
-    """What an artist could have changed in a material or an action made here, as one text."""
+    """What an artist could have changed in a mesh, a material or an action made here, as one text."""
+    if isinstance(x, bpy.types.Mesh):
+        return repr(([[round(y, 4) for y in v.co] for v in x.vertices], [list(f.vertices) for f in x.polygons]))
     if isinstance(x, bpy.types.Action):
         curves = [c for y in x.layers for z in y.strips for b in z.channelbags for c in b.fcurves]
-        return repr([(c.data_path, c.array_index, len(c.keyframe_points), round(sum(k.co.x * (i % 7 + 1) + 3 * k.co.y * (i % 5 + 1) for i, k in enumerate(c.keyframe_points)), 2)) for c in curves])
-    out = []
-    for n in x.node_tree.nodes:
-        vals = [v[:] if hasattr(v := getattr(q, "default_value", None), "__len__") and not isinstance(v, str) else v for q in n.inputs]
-        out.append((n.bl_idname, n.name, n.mute, repr(vals), getattr(n, "operation", "")))
-    return repr((out, [(l.from_node.name, l.from_socket.identifier, l.to_node.name, l.to_socket.identifier) for l in x.node_tree.links]))
+        # how a curve is shown and what is selected is not a change
+        shown = ("select", "select_control_point", "select_left_handle", "select_right_handle", "hide", "lock", "color", "color_mode", "auto_smoothing")
+        return repr([(_plain(c, shown), [m.type for m in c.modifiers], [_plain(k, shown) for k in c.keyframe_points]) for c in curves])
+    shown = ("select", "location", "location_absolute", "width", "height", "hide", "show_options", "show_preview", "show_texture", "color", "use_custom_color", "label", "color_tag", "warning_propagation")
+    nodes = [(n.bl_idname, _plain(n, shown), [_plain(q, ("hide", "hide_value", "show_expanded", "enabled", "name", "description")) for q in n.inputs]) for n in x.node_tree.nodes]
+    return repr((nodes, [(l.from_node.name, l.from_socket.identifier, l.to_node.name, l.to_socket.identifier, l.is_muted) for l in x.node_tree.links]))
 
 
 def _seal(x):
@@ -215,9 +236,7 @@ def _clear_vapour(o, key):
     was, act = o.data, o.animation_data and o.animation_data.action
     mats = {q for q in was.materials if q} | {q.material for q in o.material_slots if q.material}
     bpy.data.objects.remove(o)
-    if not was.users and was.get(ID) == key:
-        bpy.data.meshes.remove(was)
-    return [n for x, store in [(act, bpy.data.actions)] + [(q, bpy.data.materials) for q in mats] for n in _let_go(x, store, key)]
+    return [n for x, store in [(was, bpy.data.meshes), (act, bpy.data.actions)] + [(q, bpy.data.materials) for q in mats] for n in _let_go(x, store, key)]
 
 
 def _haze(e):
@@ -244,10 +263,11 @@ def _hang(ob, name, e, i, a, level, start, fps, set_, parent, key):
         F += [((rings - 2) * k + j, (rings - 2) * k + (j + 1) % k, top) for j in range(k)] + [tuple(range(k - 1, -1, -1))]
         me = _marked(bpy.data.meshes.new(f"{name} Haze {i + 1}"), key, i)
         me.from_pydata(P, [], F)
+        me["bgmcp_spray_seal"] = _seal(me)
         look = _marked(_vapour(me.name), key, i)
         look["bgmcp_spray_seal"] = _seal(look)
         me.materials.append(look)
-        ob = bpy.data.objects.new(me.name, me)
+        ob = bpy.data.objects.new(f"{name} Haze {i + 1}", me)
         for c in parent.users_collection:
             c.objects.link(ob)
         _marked(ob, key, i)
@@ -274,10 +294,11 @@ def _hang(ob, name, e, i, a, level, start, fps, set_, parent, key):
     for hide, fr in ((True, frames[0] - 1), (False, frames[0]), (True, frames[-1])):
         ob.hide_render = ob.hide_viewport = hide
         ob.keyframe_insert("hide_render", frame=int(fr)); ob.keyframe_insert("hide_viewport", frame=int(fr))
-    _marked(act, key, i)["bgmcp_spray_seal"] = _seal(act)
+    act[ID], act["bgmcp_spray_seal"] = key, _seal(act)
     kept = _let_go(before, bpy.data.actions, key)
     if f"{ob.name} Move" not in bpy.data.actions:
         act.name = f"{ob.name} Move"
+    _marked(act, key, i)
     return {"haze": ob.name, "frames": [int(frames[0]), int(frames[-1])]}, kept
 
 
@@ -354,7 +375,7 @@ def op_water_spray(args):
             size = np.where(size > most, most * (.45 + .55 * cap.random(n)), size)
         keep = np.ones(n, bool) if near is None else at[:, 2] < level + float(near)
         P.append(p[keep]); V.append(v[keep]); B.append((t * fps + start)[keep]); S.append(size[keep]); D.append(drag[keep])
-        made.append({"t": round(a, 2), "drops": int(keep.sum()), "drop_mm": [round(float(x) * 1000, 1) for x in (np.median(size), size.max())]})
+        made.append({"t": round(a, 2), "drops": int(keep.sum()), "drop_mm": [round(float(x) * 1000, 1) for x in (np.median(size[keep]), size[keep].max())] if keep.any() else []})
     P, V, B, S, D = (np.concatenate(x) for x in (P, V, B, S, D))
     if len(P) > MOST:
         raise OpError(f"{len(P)} drops are too many; at most {MOST}")

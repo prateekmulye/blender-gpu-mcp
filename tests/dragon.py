@@ -262,6 +262,34 @@ seen = hand(LOOK)
 assert not [k for k in seen if "Haze" in k] and "Repainted" in seen["materials"] and "Old Haze 1 Move" in seen["actions"], seen
 assert not [a for a in seen["actions"] if a.startswith("Sp")] and not [m for m in seen["materials"] if "Haze" in m and "Old" not in m], seen
 
+# small changes count too: how a key eases, a setting of a node, the shape
+s("reset_scene")
+s("water_spray", name="Sp", splashes=[cloud])
+hand("""
+o = D.objects['Sp Haze 1']
+o.animation_data.action.layers[0].strips[0].channelbags[0].fcurves[0].keyframe_points[3].interpolation = 'CONSTANT'
+next(n for n in o.data.materials[0].node_tree.nodes if n.type == 'ATTRIBUTE').attribute_name = 'mine'
+o.data.vertices[5].co.z += .2
+""")
+kept = again("Sp", dry)["kept"]
+assert kept == ["Sp Haze 1", "Sp Haze 1 Move"], kept
+assert hand("m = D.meshes['Sp Haze 1'].materials[0]; out['names'] = [n.attribute_name for n in m.node_tree.nodes if n.type == 'ATTRIBUTE']")["names"].count("mine") == 1   # the shape that stays keeps its paint
+
+# a copy whose first was deleted is still the artist's; vapour that was only renamed is not a copy
+s("reset_scene")
+s("water_spray", name="Sp", splashes=[cloud])
+s("water_spray", name="Old", splashes=[cloud])
+hand("""
+o = D.objects['Sp Haze 1']
+d = o.copy(); d.name = 'Mine'; bpy.context.scene.collection.objects.link(d)
+d.animation_data.action = o.animation_data.action.copy()
+D.objects.remove(o)
+D.objects['Old Haze 1'].name = 'Mist'
+""")
+fresh = again("Sp", {**cloud, "t": 3})
+assert fresh["not_touched"] == ["Mine"] and fresh["splashes"][0]["haze"] == "Sp Haze 1", fresh
+assert again("Old", {**cloud, "t": 3})["splashes"][0]["haze"] == "Mist"
+
 # a whole scene copied, and a spray copied beside the first
 s("reset_scene")
 s("water_spray", name="Sp", splashes=[cloud])
