@@ -5,7 +5,8 @@ assistant last looked, and the difference goes along with the next reply: no pic
 the lamp was moved. The artist's work wins:
 
 - while the artist is in the middle of something, a request waits, and after a while is refused;
-- a request that names something the artist changed since is refused once, with what changed.
+- a request that names something the artist changed since is refused once, with what changed;
+- so is the first request after the window was turned to another scene.
 """
 
 import json
@@ -13,6 +14,8 @@ import time
 
 import bpy
 from bpy.app.handlers import persistent
+
+from . import ops
 
 QUIET = {"ping", "session_save", "render_ticket", "session_load", "hands", "which_one"}  # the server's own, not the assistant's
 WHOLE = {"reset_scene", "open_blend"}  # these replace everything
@@ -42,14 +45,21 @@ class _Hands:
         self.things = {}
         self.scene = None
         self.picked = []
+        self.at = self.left = None  # the scene the assistant works in, and the one the artist turned away from
         self.look()
 
     def look(self):
         self.things = {o.session_uid: _row(o) for o in bpy.context.scene.objects}
         self.things.update({m.session_uid: _row(m) for m in bpy.data.materials})
         self.scene, self.picked = _settings(), _picked()
+        self.at = _here()
         self.maybe.clear()
         self.shaped.clear()
+
+
+def _here():
+    s = bpy.context.scene
+    return s.session_uid, s.name
 
 
 def _only_reads(op):
@@ -186,7 +196,24 @@ def _news():
     return out
 
 
+def _turned():
+    """The window shows another scene than before: its things are other things, and nothing was removed."""
+    h, now = _h, _here()
+    if now[0] == h.at[0]:
+        return
+    if all(s.session_uid != h.at[0] for s in bpy.data.scenes):
+        h.at, h.left = now, None  # it is gone, and its things are told as removed
+    else:
+        h.left = h.left or h.at
+        h.look()
+        h.unsaved = h.slipped = h.ever = True
+        h.last = time.monotonic()
+        if h.left[0] == h.at[0]:
+            h.left = None  # and back again
+
+
 def _collect():
+    _turned()
     h, new = _h, _news()
     more = len(new) - SAID
     h.news += [w for w, _ in new[:SAID]] + ([f"and {more} more changes"] if more > 0 else [])
@@ -238,7 +265,13 @@ def begin(req):
         if picked != h.picked and picked:
             h.news.append("selected " + ", ".join(picked[:5]) + (f" and {len(picked) - 5} more" if len(picked) > 5 else ""))
         h.picked = picked
-        if not _only_reads(op):
+        left, h.left = h.left, None
+        now = f"Blender now shows the scene {_here()[1]!r}, not {left[1]!r} where you were working" if left else ""
+        if left and _only_reads(op):
+            h.news.append(f"turned the window: {now}")
+        if left and not _only_reads(op) and op not in WHOLE and op != "scene_use":
+            why = f"Not done: {now}. Nothing was changed. Ask the artist which one they mean. To work in {_here()[1]!r}, send this again. To go back, use scene_use"
+        elif not _only_reads(op):
             doing, o = busy(), _editing()
             if doing:
                 why = f"Not done: the artist is in the middle of {doing}. Nothing was changed. Reading still works. Try again in a moment"
@@ -270,7 +303,7 @@ def _learn(call):
     for m in bpy.data.materials:
         if m.name in call["materials"] or m.session_uid not in h.things:
             h.things[m.session_uid] = _row(m)
-    h.scene, h.picked = _settings(), _picked()
+    h.scene, h.picked, h.at = _settings(), _picked(), _here()
     h.maybe.clear()
     h.shaped.clear()
     return touched | gone | call["materials"]
@@ -318,6 +351,8 @@ def end(req, reply):
         else:
             h.ever, h.mark = False, None
         h.unseen, h.news = set(), []
+    elif _here()[0] != h.at[0] and hasattr(ops.OPS.get(op), "steps"):
+        pass  # the artist turned the window while it rendered: the next request finds that out
     elif op not in QUIET:  # the server's own requests change nothing, and must not make this forget what was done by hand
         _learn(call)
     if op == "session_save":

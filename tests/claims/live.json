@@ -36,5 +36,7 @@
  {"claim": "A file saved while a finished picture is shown opens with the 3D view", "test": "tests/live_render_after.py", "line": "check(\"a file saved while the picture is shown opens with the 3D view\""},
  {"claim": "Closing the window that Blender renders in leaves no unfinished picture, and the reply says so", "test": "tests/live_render_after.py", "line": "check(\"when its window is closed the reply says so\""},
  {"claim": "After another file was opened in the middle of a sequence, no reply says how to render the rest from the new scene", "test": "tests/live_render_after.py", "line": "check(\"after another file was opened no reply says how to render the rest\""},
- {"claim": "A pack for a video model leaves the scene its own samples", "test": "tests/live_render_after.py", "line": "check(\"a pack for a video model leaves the scene its own samples\""}
+ {"claim": "A pack for a video model leaves the scene its own samples", "test": "tests/live_render_after.py", "line": "check(\"a pack for a video model leaves the scene its own samples\""},
+ {"claim": "While a sequence is rendered, the time left is never more than the pictures still to come can take", "test": "tests/live_render_after.py", "line": "check(\"the time left is never more than the pictures still to come can take\""},
+ {"claim": "After the window was turned to another scene the assistant's next change is refused once and names both scenes", "test": "tests/live_render_after.py", "line": "check(\"after the window was turned to another scene a render is refused once, by name\""}
 ]

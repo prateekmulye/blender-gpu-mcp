@@ -46,6 +46,8 @@ class Shot:
     def __init__(self, ask, note):
         self.note, self.began, self.cancelled = note, time.monotonic(), False
         self.stats, self.made, self.over, self.more = "", 0, None, 0
+        self.whole = "animation" in ask and "made" not in note  # one call makes all pictures; otherwise there is one for each
+        self.seen = None  # (when, how much of the picture) when its first samples were there
         self.scene = bpy.data.scenes[ask["scene"]]
         self.window = _window().as_pointer()
         self.view = bpy.context.preferences.view
@@ -66,10 +68,12 @@ class Shot:
     def _render_stats(self, words, *_):
         if isinstance(words, str):
             self.stats = words
+            if not self.seen and (part := self.part()):
+                self.seen = time.monotonic(), part
 
     def _render_post(self, *_):
         self.made += 1
-        self.stats = ""
+        self.stats, self.seen = "", None
 
     def _render_complete(self, *_):
         self.over = time.monotonic()
@@ -647,16 +651,27 @@ class Film:
         """Seconds until everything is done, or None as long as nobody can tell."""
         shot, now = self.shot, time.monotonic()
         at, part, gone = shot.at(), shot.part(), now - shot.began
-        if at and shot.made:  # one call that makes the whole sequence
+        if at and shot.made and shot.whole:
             each = gone / (shot.made + part)
             return each * (at[1] - shot.made - part)
         if at and self.took:
             recent = self.took[-10:]
             each = sum(recent) / len(recent)
-            return max(each - gone, 0) + each * (at[1] - at[0])
-        if part < 0.05:
+            return (0 if shot.made else max(each - gone, 0)) + each * (at[1] - shot.note["at"])
+        if at and shot.made:
+            return gone * (at[1] - shot.note["at"])
+        # Before the first samples Blender loads the scene, which says nothing about how fast it renders.
+        if not shot.seen or part - shot.seen[1] < 0.03:
             return None
-        return gone / part * ((at[1] - at[0] if at else 0) + 1 - part)
+        speed = (part - shot.seen[1]) / (now - shot.seen[0])
+        rest = (1 - part) / speed
+        return rest + (gone + rest) * (at[1] - at[0] if at else 0)
+
+    def _rough(self):
+        """Cycles stops early where a picture is clean, so the first one is mostly done long before its samples say so."""
+        c = getattr(self.shot.scene, "cycles", None)
+        first = not self.took and not self.shot.made
+        return "at most " if first and self.shot.scene.render.engine == "CYCLES" and c and c.use_adaptive_sampling else ""
 
     def _draw(self):
         if self.gone or not self.shot or bpy.context.space_data.as_pointer() != self.space:
@@ -677,7 +692,7 @@ class Film:
             whole = (at[0] - 1 + part) / at[1] if at else part
             left = self.left()
             side = ("Getting the scene ready" if not part and not at else "Cleaning up the grain" if "enois" in self.shot.stats and part > 0.99
-                    else f"about {_span(left)} left" if left is not None else "")
+                    else f"{self._rough()}about {_span(left)} left" if left is not None else "")
             color = w.BUSY
         if whole or not self.ended:
             w._rect(0, low, wide, 5 * k, (1, 1, 1, 0.15))

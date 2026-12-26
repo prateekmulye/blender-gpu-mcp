@@ -147,6 +147,24 @@ c.cycles.samples, c.view_settings.look = 77, 'None'
     kept = artist("said = [bpy.context.scene.cycles.samples, bpy.context.scene.render.engine]")
     check("a pack for a video model leaves the scene its own samples", kept[0] == 77, kept)
 
+    # The time left, as the view works it out at each drawing of a sequence.
+    artist("""
+import sys, time
+film, bpy.app.driver_namespace['left'] = sys.modules['gpu_mcp_bridge.darkroom'].Film, []
+was = bpy.app.driver_namespace['was'] = film.left
+def left(self):
+    out = was(self)
+    bpy.app.driver_namespace['left'].append((time.monotonic(), self.shot.note['at'], out))
+    return out
+film.left = left
+""")
+    s.do("render_animation", frames="left/f_", start=1, end=6, engine="cycles", width=320, height=180, samples=150)
+    told = artist("import sys\nsys.modules['gpu_mcp_bridge.darkroom'].Film.left = bpy.app.driver_namespace['was']\nsaid = bpy.app.driver_namespace['left']")
+    begins = [min(at for at, n, _ in told if n == k) for k in range(1, 7)] + [told[-1][0]]
+    longest = max(b - a for a, b in zip(begins, begins[1:]))
+    over = [(n, round(left, 1)) for _, n, left in told if n > 1 and left > (7 - n) * longest + 0.5]
+    check("the time left is never more than the pictures still to come can take", len(told) > 20 and not over, (round(longest, 1), over[:9]))
+
     # The render belongs to the artist's second window, and they close it.
     artist("with bpy.context.temp_override(window=bpy.context.window_manager.windows[0]):\n    bpy.ops.screen.animation_cancel()\n    bpy.ops.wm.window_new()")
     time.sleep(1)
@@ -156,6 +174,19 @@ c.cycles.samples, c.view_settings.look = 77, 'None'
     artist("with bpy.context.temp_override(window=bpy.context.window_manager.windows[-1]):\n    bpy.ops.wm.window_close()")
     r = s.answer()["result"]
     check("when its window is closed the reply says so", r["isError"] and "window that Blender rendered in was closed" in r["content"][0]["text"] and not (ws / "c.png").exists(), r)
+
+    # The artist turns the window to another scene: nothing was removed, and the assistant does not go on in it unasked.
+    artist("bpy.context.window_manager.windows[0].scene = bpy.data.scenes.new('Other')")
+    said, t = s.try_("render", output="other.png", **FAST)
+    check("after the window was turned to another scene a render is refused once, by name", not said and "'Other'" in t and "'Scene'" in t and "removed" not in t and not (ws / "other.png").exists(), t)
+    s.do("scene_use", name="Scene")
+    t = s.do("render", output="back.png", **FAST)
+    check("and the assistant can go back", "By hand" not in t and artist("said = bpy.context.scene.name") == "Scene", t)
+    artist("bpy.context.window_manager.windows[0].scene = bpy.data.scenes['Other']")
+    s.no("add_primitive", name="There", kind="cube")
+    s.do("add_primitive", name="There", kind="cube")
+    check("or go on there when it asks again", artist("said = [o.name for o in bpy.data.scenes['Other'].objects]") == ["There"])
+    s.do("scene_use", name="Scene")
 
     # Another file is opened in the middle of a sequence.
     s.send("tools/call", name="render_animation", arguments={"frames": "file/f_", "start": 1, "end": 30, "engine": "cycles", "width": 320, "height": 180, "samples": 20})
