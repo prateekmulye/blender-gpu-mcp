@@ -313,6 +313,37 @@ class Byhand(Case):
         self.assertIsNotNone(mine.instance_collection)
         self.assertIn(part("a.front.1.wall").name, mine.instance_collection.all_objects)
 
+    def test_data_with_the_world_s_name_and_another_kind_stops_nothing(self):
+        steps = {"a.front.1.wall": [{"buildings": [{"id": "a", "colors": {"wall": "#2050c0"}}]}, {"buildings": [{"id": "a", "height": 3.1}]}, built("stone"), built("industrial")],
+                 "stones.0": [{"season": "winter"}, {"style": {"palette": "asphalt"}}, {"layers": [{"id": "stones", "size": 1.7}]}]}
+        for ident, asks in steps.items():
+            with self.subTest(ident=ident):
+                new(**TWO, season="summer", layers=[{"id": "stones", "kind": "rock", "count": 12}])
+                me, there = part(ident).data, set()
+                for k in ("wear", "flow", "depth", "run", "cover", "shade", "wet", "moss"):
+                    if k not in me.attributes:
+                        there.add(k)
+                        me.attributes.new(k, "FLOAT_VECTOR" if k in ("depth", "run", "wear", "wet", "moss") else "FLOAT", "POINT")
+                self.assertTrue(there)
+                before = H.scene()
+                for ask in asks:
+                    self.assertTrue(answer("keep", change=ask)["changed"], ask)
+                for _ in asks:
+                    answer("keep", undo=True)
+                self.same(before, "undone")
+
+    def test_going_back_done_again_asks_no_more_than_the_first_time(self):
+        new(buildings=[{"id": "a", "at": [0, 0], "style": "cottage"}], style={"construction": "timber_frame"})
+        first = E._book(E._root("World"))["revision"]
+        answer("keep", change=built("industrial"))
+        HANDS["material"](part("a.front.1.wall"))
+        self.assertEqual(answer("keep", change=built("stone"))["asked"], {"a.front.1.wall:data": "keep"})
+        self.assertEqual(answer("keep", back_to=first)["asked"], {})
+        after = H.scene()
+        answer("keep", undo=True)
+        self.assertEqual(answer("keep", redo=True)["asked"], {})
+        self.same(after, "done again")
+
     def test_two_roofs_in_one_place_are_asked_about(self):
         new(buildings=[{"id": "a", "at": [0, 0], "style": "cottage"}])
         part("a.roof.tiles").location.z += 0.4

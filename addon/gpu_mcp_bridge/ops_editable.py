@@ -559,9 +559,18 @@ def _faces(me):
     return _get(me.loops, "vertex_index", len(me.loops), np.int32), _get(me.polygons, "loop_total", len(me.polygons), np.int32)
 
 
+CARRIES = {("value", 1): ("FLOAT", "INT", "INT8", "BOOLEAN"), ("value", 4): ("QUATERNION",), ("vector", 3): ("FLOAT_VECTOR",), ("color", 4): ("FLOAT_COLOR", "BYTE_COLOR"), ("vector", 2): ("FLOAT2",)}
+
+
+def _carries(me, name, kind, size):
+    """Whether a mesh has this data. Data of another kind is somebody else's, whatever its name."""
+    a = me.attributes.get(name)
+    return a is not None and a.data_type in CARRIES[kind, size]
+
+
 def _values(me, name, kind, size, dtype=np.float32):
     a = me.attributes.get(name)
-    return None if a is None else _get(a.data, kind, len(a.data) * size, dtype)
+    return _get(a.data, kind, len(a.data) * size, dtype) if _carries(me, name, kind, size) else None
 
 
 def _place_of(o):
@@ -1317,7 +1326,7 @@ def _work(args, force=()):
             continue
         owed = [] if o is None or not rec or part.kind not in ("mesh", "lamp") else [k for k in (("shape", "place") if part.kind == "mesh" else ("place", "look")) if (_comes_back(p, part.id, k, rec["base"][k]) if part.current[k] == rec["base"][k] else p.way == "undo" and (k in p.step.get("gave", {}).get(part.id, ()) or k == "shape" and (p.step["kept"].get(part.id) or {}).get("behind")))]
         # Kept once for what is on it, it has stood since in the shape an earlier description gave it. A way back gives it the one it had then.
-        adrift = p.way == "back_to" and o is not None and "lies" in (rec or {}) and part.kind == "mesh" and part.id not in whole and part.current["shape"] == rec["lies"] != rec["base"]["shape"]
+        adrift = (p.way == "back_to" or p.way == "redo" and "to" in p.step) and o is not None and "lies" in (rec or {}) and part.kind == "mesh" and part.id not in whole and part.current["shape"] == rec["lies"] != rec["base"]["shape"]
         owed += ["shape"] * (adrift and "shape" not in owed)
         kept = o is not None and rec and not forced and part.id not in leave and p.kept.get(part.id, {}).get("object")
         if o is not None and rec["key"] == part.key and not forced and not owed and not kept:
@@ -1504,7 +1513,7 @@ def _plan_paint(p, part, o, rec, new, clash, passed):
         return
     cut = "fresh" in made  # its wood is no longer what was made, so only its leaves can be told
     ours, wears = cut or _tint_is_ours(p, part, {"tint": now} if now is not None else {}), _slots(p, part, o.data, made) is not None or _misplaced(p, part, o.data)
-    coats = {k: _values(o.data, k, "color", 4) for k in COATS if k in made and o.data.attributes.get(k)} if not cut else {}
+    coats = {k: _values(o.data, k, "color", 4) for k in COATS if k in made and _carries(o.data, k, "color", 4)} if not cut else {}
     if any(not _coat_is_ours(p, part, k, v) for k, v in coats.items()):
         p.notes.append(f"{o.name} keeps what you painted over its colours")
     fresh = cut or ("paint" in rec if now is None else not _same_tint(o.data, made, 0 if "paint" in rec else 0.004))  # colours it has already are not written: undo would take them away
@@ -2132,7 +2141,7 @@ def _kept_mesh(p, note):
 def _repainted(me, rec):
     """The colours of a mesh that are not as the world left them, as far as the book tells."""
     ours = {"tint": rec.get("tint"), **rec.get("coats", {})}
-    now = {k: _values(me, k, "color", 4) for k, v in ours.items() if v and me.attributes.get(k)}
+    now = {k: _values(me, k, "color", 4) for k, v in ours.items() if v and _carries(me, k, "color", 4)}
     return {k: v for k, v in now.items() if M.digest(v) != ours[k]}
 
 
@@ -2222,7 +2231,7 @@ def _not_on(p, me, was, rec):
                 out.append(k)
         elif k not in was.attributes or value(me, k) != value(was, k):
             out.append(k)
-    if any(not was.attributes.get(k) or not np.array_equal(v, _values(was, k, "color", 4)) for k, v in _repainted(me, rec).items()):
+    if any(not _carries(was, k, "color", 4) or not np.array_equal(v, _values(was, k, "color", 4)) for k, v in _repainted(me, rec).items()):
         out.append("the colours you painted on it")
     mine = [f"the material {n}" for n in _foreign(p, [m for m in me.materials if m not in list(was.materials)])]
     if not mine and "faces" in rec and rec["faces"] != M.digest(_faces_worn(me)) and not np.array_equal(_faces_worn(me), _faces_worn(was)):
@@ -3144,7 +3153,7 @@ def _wear(p, part, me):
 
 def _repaint(p, part, me):
     """New colours on the mesh as it is, where nobody painted over the old ones, and new materials."""
-    was = {k: _values(me, k, "color", 4) for k in ("tint", "shade", "cover") if k in part.made and me.attributes.get(k)}
+    was = {k: _values(me, k, "color", 4) for k in ("tint", "shade", "cover") if k in part.made and _carries(me, k, "color", 4)}
     p.back.append(lambda: ([me.attributes[k].data.foreach_set("color", v) for k, v in was.items()], "tint" in was or "tint" in me.attributes and me.attributes.remove(me.attributes["tint"]), me.update()))
     if _tint_is_ours(p, part, was):
         _paint_mesh(me, {k: v for k, v in part.made.items() if k not in EXTRA})
@@ -3201,7 +3210,7 @@ def _set_of(p, tag, name):
 
 def _deeper(o, made):
     """Whether water lies over another bed than it was made for. Water with other points than the made one is the artist's own."""
-    return o.type == "MESH" and len(o.data.vertices) == len(made["co"]) and not np.array_equal(_values(o.data, "depth", "value", 1).ravel() if o.data.attributes.get("depth") else [], made["depth"])
+    return o.type == "MESH" and len(o.data.vertices) == len(made["co"]) and not np.array_equal(_values(o.data, "depth", "value", 1).ravel() if _carries(o.data, "depth", "value", 1) else [], made["depth"])
 
 
 def _put(p, part, o):
@@ -3303,7 +3312,7 @@ def _put(p, part, o):
             p.drop.append(("meshes", me))
         elif _in_place(me, part.made):  # same build, other sizes: paint, groups and UVs stay
             fields = {"tint": ("color", 4), "cover": ("color", 4), "depth": ("value", 1), "run": ("value", 1), "flow": ("vector", 3), **({k: a[1:] for k, a in G.POINT.items()} if "leaf" in part.made else {}), **{k: (f, FIELDS[t]) for k, (t, f) in EXTRA.items() if k in part.made}}
-            tints = {k: _values(me, k, *a, np.int32 if G.POINT.get(k, "F")[0] == "INT" else np.float32) for k, a in fields.items() if me.attributes.get(k)}
+            tints = {k: _values(me, k, *a, np.int32 if G.POINT.get(k, "F")[0] == "INT" else np.float32) for k, a in fields.items() if _carries(me, k, *a)}
 
             shape_back = _reshape(me, part.made["co"].ravel())
 
@@ -3346,7 +3355,7 @@ def _put(p, part, o):
         me.update()
     if "depth" in part.write:
         me = o.data
-        was = {k: _values(me, k, *f).copy() for k, f in (("depth", ("value", 1)), ("flow", ("vector", 3))) if me.attributes.get(k)}
+        was = {k: _values(me, k, *f).copy() for k, f in (("depth", ("value", 1)), ("flow", ("vector", 3))) if _carries(me, k, *f)}
         back(lambda: [me.attributes[k].data.foreach_set("value" if k == "depth" else "vector", v.ravel()) for k, v in was.items()])
         _paint_mesh(me, {k: part.made[k] for k in ("depth", "flow")})
         me.update()
@@ -3421,7 +3430,7 @@ def _give_back(p, part, o, returns):
             _pin(p, f"kept {p.book['revision']}/{part.id}/shown", now)
             p.keep[part.id]["shown"] = kept["at"] + "shape"
         if p.way == "undo" and kept.get("shown") and me.users:  # those copies go on showing it as it was, and it is what the older step kept
-            was, store, now = p.root.get(kept["at"] + "shown"), p.root.get(kept["shown"]), {k: _values(me, k, "color", 4) for k in ("tint", *COATS) if me.attributes.get(k)}
+            was, store, now = p.root.get(kept["at"] + "shown"), p.root.get(kept["shown"]), {k: _values(me, k, "color", 4) for k in ("tint", *COATS) if _carries(me, k, "color", 4)}
             worn, mats = _faces_worn(me), list(me.materials)
 
             def dress(them):
@@ -3571,7 +3580,7 @@ def _painted_by_hand(p, part, o):
     rec = p.book["parts"].get(part.id, {}) if p.book else {}
     if part.kind != "mesh" or not rec:
         return []
-    now = {k: _values(o.data, k, "color", 4) for k in ("tint", *COATS) if o.data.attributes.get(k)}
+    now = {k: _values(o.data, k, "color", 4) for k in ("tint", *COATS) if _carries(o.data, k, "color", 4)}
     mine = "tint" in now and rec.get("tint") and rec["tint"] != M.digest(now["tint"]) or any(k in now and k in (part.made or {}) and not _coat_is_ours(p, part, k, now[k]) for k in COATS)
     return ["the colours you painted on it"] if mine else []
 
@@ -3760,7 +3769,7 @@ def _commit(p, summary, show=None):
                         if {"new", "tint"} & {*written, *part.coated} or "tint" not in rec and _same_tint(o.data, part.made, 0):
                             rec["tint"] = M.digest(_values(o.data, "tint", "color", 4))
                     if part.write:
-                        for k in (k for k in COATS if k in part.made and o.data.attributes.get(k)):
+                        for k in (k for k in COATS if k in part.made and _carries(o.data, k, "color", 4)):
                             v = _values(o.data, k, "color", 4)
                             if {"new", k} & {*written, *part.coated} or k not in rec.get("coats", {}) and _same_coat(k, v, part.made[k]):
                                 rec.setdefault("coats", {})[k] = M.digest(v)
