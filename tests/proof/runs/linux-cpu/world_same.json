@@ -1,0 +1,56 @@
+{
+ "suite": "tests/world_same.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/world_same.py",
+ "date": "2026-12-26 01:38 UTC",
+ "seconds": 353,
+ "commit": "e2a6007678a2",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "b9746dd60834798c",
+ "product": "c8f0f8fbcff3e3ea",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "A place changed to a way of building is the same as one built that way, in every point, face, material, map and mark, for all styles of house and all six ways",
+   "line": "self.same(fresh, \"changed is not built\", names=False)",
+   "times": 24,
+   "checks": []
+  },
+  {
+   "claim": "41 kinds of work by hand on parts that a style changes or removes, from paint, seams and drivers to copies and deletions: undo, redo and going back each give the whole scene as it stood, and what would go away is asked about",
+   "line": "self.assertTrue(asked, \"it went away and nobody was asked\")",
+   "times": 38,
+   "checks": []
+  },
+  {
+   "claim": "A copy of a part that a style takes away is never taken for the part itself, through three styles and back",
+   "line": "self.same(want)",
+   "times": 9,
+   "checks": []
+  },
+  {
+   "claim": "In a file from an earlier version of the add-on, changing colors moves no point of a building where the parts still have the same faces",
+   "line": "self.assertEqual(self.points(), was)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "No rafter or beam hangs into a room below its ceiling, in every style with rooms and every way of building",
+   "line": "self.assertEqual(self.hanging(b), {})",
+   "times": 73,
+   "checks": []
+  },
+  {
+   "claim": "Random rows of hand work, styles, colors, undo, redo and going back give every earlier scene again, compared whole",
+   "line": "self.same(want, (did, way))",
+   "times": 116,
+   "checks": []
+  }
+ ]
+}

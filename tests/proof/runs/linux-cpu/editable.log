@@ -8,19 +8,21 @@
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-00:01.300  blend            | Read blend: "TMP/tmp36ro77xt/before.blend"
-.....00:03.864  blend            | Read blend: "TMP/tmp36ro77xt/between.blend"
-.........................00:43.599  render           | Saved: 'TMP/tmp36ro77xt/options/last/now.png'
-00:44.048  render           | Saved: 'TMP/tmp36ro77xt/options/last/narrow.png'
-00:44.448  render           | Saved: 'TMP/tmp36ro77xt/options/last/wide.png'
-.......................00:51.744  blend            | Read blend: "TMP/tmp36ro77xt/rests.blend"
-00:51.804  blend            | Read blend: "TMP/tmp36ro77xt/rests.blend"
-.00:52.486  blend            | Read blend: "TMP/tmp36ro77xt/deleted.blend"
-.00:52.674  blend            | Read blend: "TMP/tmp36ro77xt/left-open.blend"
-.00:53.002  blend            | Read blend: "TMP/tmp36ro77xt/moved/world.blend"
+00:01.178  blend            | Read blend: "TMP/tmpy0wj3nex/before.blend"
+.....00:03.340  blend            | Read blend: "TMP/tmpy0wj3nex/between.blend"
+.................../addon/gpu_mcp_bridge/ops_editable.py:1767: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(x, q.identifier)
+.......00:39.185  render           | Saved: 'TMP/tmpy0wj3nex/options/last/now.png'
+00:39.512  render           | Saved: 'TMP/tmpy0wj3nex/options/last/narrow.png'
+00:39.803  render           | Saved: 'TMP/tmpy0wj3nex/options/last/wide.png'
+.......................00:45.632  blend            | Read blend: "TMP/tmpy0wj3nex/rests.blend"
+00:45.675  blend            | Read blend: "TMP/tmpy0wj3nex/rests.blend"
+.00:46.165  blend            | Read blend: "TMP/tmpy0wj3nex/deleted.blend"
+.00:46.338  blend            | Read blend: "TMP/tmpy0wj3nex/left-open.blend"
+.00:46.574  blend            | Read blend: "TMP/tmpy0wj3nex/moved/world.blend"
 .......................
 ----------------------------------------------------------------------
-Ran 79 tests in 60.706s
+Ran 79 tests in 53.632s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

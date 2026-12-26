@@ -2554,6 +2554,10 @@ def op_export_gltf(args):
                             "Turn it into keys with sim_to_keys, then export again")
     if weather:
         warnings.append(editable_weather.LEFT_OUT.format(" and ".join(weather), "glTF"))
+    drawn = sorted({m.name for o in geometry for m in o.data.materials if m and m.node_tree and m.get(editable_weather.TAG) and any(n.type in ("TEX_BRICK", "TEX_VORONOI") for n in m.node_tree.nodes)})
+    if drawn:
+        warnings.append(f"{', '.join(drawn[:10])}{f' and {len(drawn) - 10} more' if len(drawn) > 10 else ''}: bricks, joints and seams are drawn by the material itself, which glTF cannot hold, "
+                        "so this file has their plain colors only. surface_bake turns them into pictures; export after that")
     if warnings:
         out_doc["warnings"] = warnings
     return out_doc

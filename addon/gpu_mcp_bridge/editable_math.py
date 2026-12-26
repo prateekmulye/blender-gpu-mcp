@@ -22,6 +22,7 @@ import numpy as np
 from . import map_math
 
 VERSION = 1  # raise when the same description would give another world
+MADE_BY = 2  # raise when a maker gives other meshes for the same description: what stands in a file from before keeps its shape until its description asks for another
 SEASONS = ("spring", "summer", "autumn", "winter")
 NEW_KINDS = ("oak", "maple", "birch", "fern", "litter", "moss", "deadwood")  # only the newer plants have these
 KINDS = ("pine", "broadleaf", "bush", "grass", "rock", "flower", "reed", "blossom", *NEW_KINDS)
@@ -565,10 +566,12 @@ def toned(made, name):
 
 
 def as_thick(spec, layer):
-    """A layer with as much on each square metre as the world's density says. An exact number of plants stays that number."""
+    """A layer with as much on each square metre as the world's density says, or that share of an exact number of plants."""
     f = (spec.get("style") or {}).get("density")
-    if f is None or layer["density"] is None:
+    if f is None:
         return layer
+    if layer["density"] is None:
+        return {**layer, "count": max(round(layer["count"] * f), 1)} if f else {**layer, "count": None, "density": 1e-9}
     return {**layer, "density": min(max(layer["density"] * f, 1e-9), STAND[-1] / layer["spacing"] ** 2 * 0.999)}
 
 

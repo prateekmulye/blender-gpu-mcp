@@ -15,6 +15,7 @@ import unittest
 from pathlib import Path
 
 import bpy
+import mathutils
 import mathutils.bvhtree
 import numpy as np
 
@@ -51,6 +52,11 @@ def part(name):
 def ours():
     """Every part of the world that has a mesh, by its id."""
     return {o[E.TAG].split("/")[-1]: o for o in bpy.data.objects if E.TAG in o and o.type == "MESH" and "/set." not in o[E.TAG]}
+
+
+def suns():
+    """Every lamp that stands in the scene as the sun of a world. ours() knows meshes only."""
+    return [o.name for o in bpy.context.scene.objects if o.type == "LIGHT" and str(o.get(E.TAG, "")).endswith("/light.sun")]
 
 
 def co(o):
@@ -516,6 +522,52 @@ class Construction(Case):
         self.assertNotIn("home front", says)  # that one keeps its size
         self.assertNotIn("narrower", " ".join(call("world_plan", world="World", change={"style": {"construction": "joinery"}})["notes"]))
 
+    def test_a_doorway_that_gets_wider_is_not_called_narrower(self):
+        """Compared with the building as it stood, and not with the one its style would have without any construction."""
+        make(**{**LAND, "buildings": [{"id": "w", "style": "workshop", "at": [0, 5], "bays": [2, 2]}], "style": {"construction": "stone"}})
+        wide = lambda: max(float(np.ptp(co(o)[:, 0])) for i, o in ours().items() if i.startswith("w.front.1.") and i.endswith(".door"))
+        before = wide()
+        notes = change(style={"construction": "industrial"})["notes"]
+        self.assertGreater(wide(), before)
+        self.assertNotIn("narrower", " ".join(notes))
+
+    def test_a_centimetre_too_narrow_is_refused_too(self):
+        """The reply leaves out what is under 2 cm. The refusal does not."""
+        make(**{**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 5], "bays": [3, 2], "bay": 1.6, "storeys": 2, "inset": 0.415, "door": "lattice", "openings": {"front.2.-1": "door"}}]})
+        plan = T.site(E._book(bpy.data.collections["World"])["spec"]).lots[0]["plan"]
+        wide = plan.opening("front", 1, 0)
+        self.assertEqual(wide["kind"], "door")
+        self.assertTrue(0.8 < wide["w"] < 0.815, wide["w"])
+        before = everything()
+        with self.assertRaisesRegex(ops.OpError, r"doorway.*0\.(79|80) m"):
+            change(style={"construction": "hull"})
+        self.assertEqual(everything(), before)
+
+    def test_furniture_that_is_taken_out_is_named(self):
+        make(**{**LAND, "buildings": [{"id": "a", "style": "cottage", "at": [0, 5], "inside": "furnished"}]})
+        things = lambda: {i for i in ours() if ".inside." in i}
+        before = things()
+        notes = " ".join(change(style={"construction": "stone"})["notes"])
+        gone = {i for i in before - things() if any(k in i for k in ("sofa", "chest", "rug", "nightstand", "bed", "chair", "table", "shelf", "wardrobe"))}
+        self.assertTrue(gone)
+        said = notes.partition("furniture, which is taken out: ")[2]
+        self.assertTrue(all(i in said for i in gone) if len(gone) <= 6 else f"and {len(gone) - 6} more" in said, (gone, notes))
+
+    def test_a_porthole_sits_in_a_plain_plate(self):
+        """The seams of the wall's metal would not meet those of a plate of its own."""
+        make(**{**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 5]}], "style": {"construction": "hull"}})
+        panes = [o for i, o in ours().items() if i.startswith("a.") and i.endswith(".window")]
+        self.assertGreater(len(panes), 4)
+        self.assertEqual([o.name for o in panes if "panel" in roles(o)], [])
+
+    def test_a_file_for_other_programs_says_what_it_cannot_hold(self):
+        make(**{**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 5]}], "style": {"construction": "stone"}})
+        names = [o.name for i, o in ours().items() if i.startswith("a.front")]
+        said = " ".join(call("export_gltf", output=str(Path(ops.WORKSPACE) / "a.glb"), objects=names)["warnings"])
+        self.assertIn("surface_bake", said)
+        self.assertIn("bricks, joints and seams", said)
+        self.assertNotIn("bricks, joints", " ".join(call("export_gltf", output=str(Path(ops.WORKSPACE) / "g.glb"), objects=[part("ground").name])["warnings"]))
+
     def test_no_doorway_gets_too_narrow_to_walk_through(self):
         make(**{**LAND, "buildings": [{"id": "hut", "style": "house", "at": [0, 5], "bays": [1, 2], "bay": 1.6}]})
         before = everything()
@@ -617,7 +669,8 @@ class Density(Case):
         full = {k: self.standing(k) for k in ("turf", "ferns", "oaks")}
         change(style={"density": 0.4})
         few = {k: self.standing(k) for k in full}
-        self.assertEqual(few["oaks"], full["oaks"])  # an exact number stays exact
+        self.assertEqual(len(few["oaks"]), round(0.4 * len(full["oaks"])))  # a layer given by number is thinned by number
+        self.assertLessEqual(few["oaks"].items(), full["oaks"].items())
         for k in ("turf", "ferns"):
             self.assertTrue(0.25 * len(full[k]) < len(few[k]) < 0.55 * len(full[k]), (k, len(few[k]), len(full[k])))
             self.assertLessEqual(few[k].items(), full[k].items())
@@ -630,10 +683,9 @@ class Density(Case):
         make(**self.PLACE)
         key = lambda i: E._book(bpy.data.collections["World"])["parts"][i]["key"]
         change(style={"density": 1e-9})
-        few, oaks = key("turf"), key("oaks")
+        few = key("turf")
         change(style={"density": 0})
         self.assertNotEqual(key("turf"), few)
-        self.assertEqual(key("oaks"), oaks)
 
     def test_none_and_more(self):
         make(**self.PLACE)
@@ -641,7 +693,7 @@ class Density(Case):
         change(style={"density": 1.5})
         self.assertGreater(len(self.standing("turf")), 1.2 * n)
         change(style={"density": 0})
-        self.assertEqual((len(self.standing("turf")), len(self.standing("oaks"))), (0, 5))
+        self.assertEqual((len(self.standing("turf")), len(self.standing("oaks"))), (0, 0))
 
     def test_no_plants_means_none_also_where_few_were_asked_for(self):
         """One candidate of this land has a rank so low that the smallest density still takes it."""
@@ -732,6 +784,17 @@ class Mood(Case):
         spec = E._book(bpy.data.collections["World"])["spec"]
         self.assertEqual((spec["light"]["elevation"], spec["weather"]["wind"], spec["weather"]["rain"]), (33.0, 12.0, float(E.MOODS["dusk_after_rain"]["weather"]["rain"])))
 
+    def test_morning_and_evening_are_two_different_lights(self):
+        """The morning is higher, whiter and stronger, so nobody takes one for the other."""
+        make(**self.PLACE)
+        sun = lambda: (part("light.sun").data.energy, part("light.sun").data.color[2] / part("light.sun").data.color[0], (part("light.sun").matrix_world.to_3x3() @ mathutils.Vector((0, 0, 1))).z)
+        change(style={"mood": "clear_morning"})
+        morning = sun()
+        change(style={"mood": "golden_evening"})
+        evening = sun()
+        self.assertGreater(morning[1], 1.3 * evening[1])
+        self.assertGreater(morning[2], 1.3 * evening[2])
+
     def test_orbit_is_a_black_sky_with_stars(self):
         make(buildings=[{"id": "lab", "style": "workshop", "at": [0, 0], "inside": "furnished"}], style={"construction": "hull", "palette": "station", "mood": "orbit"})
         s = bpy.context.scene
@@ -755,7 +818,7 @@ class Mood(Case):
 class Whole(Case):
     def test_four_places_from_new_words_and_seeds(self):
         """No name of a place is known to the tool: four descriptions, each with two seeds, and each swapped to the style of the next."""
-        looks = [{"construction": "joinery", "palette": "moss", "density": 1.3, "mood": "hazy_morning"}, {"construction": "industrial", "palette": "asphalt", "density": 0.2, "mood": "dusk_after_rain"},
+        looks = [{"construction": "joinery", "palette": "moss", "density": 1.3, "mood": "clear_morning"}, {"construction": "industrial", "palette": "asphalt", "density": 0.2, "mood": "dusk_after_rain"},
                  {"construction": "adobe", "palette": "sand", "density": 0.3, "mood": "desert_noon"}, {"construction": "hull", "palette": "station", "density": 0, "mood": "orbit"}]
         for seed in (77, 4021):
             for n, look in enumerate(looks):
@@ -941,13 +1004,14 @@ class Hands(unittest.TestCase):
                 sun.data.energy, sun.location.z = 9, sun.location.z + 3
                 sun.rotation_euler.x += 0.2
                 before, n = look(), E._book(E._root("World"))["revision"]
+                self.assertEqual(suns(), [sun.name])
                 for x in steps:
                     answer("take", change=x)
-                self.assertNotIn("light.sun", ours())
+                self.assertEqual(suns(), [])
                 answer("take", back_to=n)
                 self.assertEqual(look(), before)
                 answer("take", undo=True)
-                self.assertNotIn("light.sun", ours())
+                self.assertEqual(suns(), [])
                 answer("take", redo=True)
                 self.assertEqual(look(), before)
 

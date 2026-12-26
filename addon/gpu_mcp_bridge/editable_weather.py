@@ -5,6 +5,7 @@ front of the colour and roughness of the materials the world owns, and taken out
 each surface says how far it lies under something, so a roof keeps its own ground dry. The plants bend in their
 scatter modifier, about their own feet, by a second small group, "<world> wind"."""
 import contextlib
+import itertools
 import json
 import math
 
@@ -498,7 +499,7 @@ BACK = ("undo", "back_to")
 def sliders(wid):
     """How the weather stands before a change, for the step that brings it back."""
     nt = _group(wid, "weather")
-    return None if nt is None else {"now": {k: nt.nodes[k].outputs[0].default_value for k in SLIDERS if k in nt.nodes}, **{k: json.loads(nt.get(k, "{}")) for k in ("wrote", "left")}}
+    return None if nt is None else {"now": {k: nt.nodes[k].outputs[0].default_value for k in SLIDERS if k in nt.nodes}, **{k: json.loads(nt.get(k, "{}")) for k in ("wrote", "left", "again")}}
 
 
 def _returns(p, now):
@@ -511,16 +512,25 @@ def _returns(p, now):
         return {k: then["now"][k] for k in keys if now[k] == then.get("put", {}).get(k, now[k])}
     steps = [h.get("weather") or {"now": {}, "wrote": {}} for h in p.book["history"] if h["revision"] >= p.step["revision"]] if p.step else []
 
+    here = sliders(p.wid) or {}
+    again = {k for k, v in here.get("again", {}).items() if now.get(k) == v}
+
     def stays(k):
-        left = (sliders(p.wid) or {}).get("left", {})
+        at = here
         for was in reversed(steps):
-            if now[k] != left.get(k, now[k]):
+            if at.get("again", {}).get(k) == now[k]:
+                return False  # replaced once and back by an undo, so it is no more than what stood there
+            if now[k] != at.get("left", {}).get(k, now[k]):
                 return True
             if was["now"].get(k) != now[k]:
                 return False  # that change wrote it
-            left = was.get("left", {})
+            at = was
         return False
-    return {k: next((x["now"][k] for x in steps if k in moved(x) and x["wrote"][k] == then["wrote"][k]), then["now"][k]) for k in keys if not stays(k)}
+
+    def untouched(k):
+        """Whether none of these steps wrote it: then what is back stays."""
+        return k in again and all(after.get("left", {}).get(k) == was["now"].get(k) for was, after in zip(steps, [*steps[1:], here]))
+    return {k: next((x["now"][k] for x in itertools.takewhile(lambda x: x["wrote"].get(k) == then["wrote"][k], steps) if k in moved(x)), now[k] if untouched(k) else then["now"][k]) for k in keys if not stays(k)}
 
 
 def differs(p):
@@ -536,7 +546,7 @@ def _slide(p, nt, w):
     wrote, hand = json.loads(nt.get("wrote", "{}")), by_hand(p.wid)
     asked, before = wants(w), wants(old) if old else {}
     values = {k: nt.nodes[k].outputs[0].default_value for k in SLIDERS}
-    notes = {k: nt.get(k) for k in ("wrote", "left")}
+    notes = {k: nt.get(k) for k in ("wrote", "left", "again")}
     then = (p.step or {}).get("weather") or {"now": {}, "wrote": {}}
 
     def undo():
@@ -560,3 +570,9 @@ def _slide(p, nt, w):
     nt["wrote"] = json.dumps(wrote)
     left = then.get("left", {}) if p.way in ("undo", "redo") else {}  # the last change is now another one: what stands there since that one is yours
     nt["left"] = json.dumps({k: left.get(k, nt.nodes[k].outputs[0].default_value) for k in SLIDERS})
+    # a value of yours that a change replaced and its undo brought back: going on back goes over it, as going back at once does
+    again = {**then.get("again", {}), **{k: v for k, v in returns.items() if p.way == "undo" and (v != values[k] or json.loads(notes["again"] or "{}").get(k) == v)}} if p.way in ("undo", "redo") else {}
+    if again:
+        nt["again"] = json.dumps(again)
+    elif "again" in nt:
+        del nt["again"]

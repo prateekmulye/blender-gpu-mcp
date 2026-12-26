@@ -38,7 +38,9 @@ test_every_direction_and_grid_is_whole (__main__.Tunnel.test_every_direction_and
 test_it_goes_right_through (__main__.Tunnel.test_it_goes_right_through) ... ok
 test_a_sharp_turn_is_rounded_and_never_folds_the_rock (__main__.Turns.test_a_sharp_turn_is_rounded_and_never_folds_the_rock) ... ok
 test_a_turn_with_no_room_is_asked_about (__main__.Turns.test_a_turn_with_no_room_is_asked_about) ... ok
-test_a_carved_cave_keeps_its_carving (__main__.Yours.test_a_carved_cave_keeps_its_carving) ... ok
+test_a_carved_cave_keeps_its_carving (__main__.Yours.test_a_carved_cave_keeps_its_carving) ... ./addon/gpu_mcp_bridge/ops_editable.py:1767: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(x, q.identifier)
+ok
 test_a_cave_made_again_after_its_mouth_was_shut_is_open (__main__.Yours.test_a_cave_made_again_after_its_mouth_was_shut_is_open) ... ok
 test_a_ground_moved_to_a_new_middle_forgets_the_pull (__main__.Yours.test_a_ground_moved_to_a_new_middle_forgets_the_pull) ... ok
 test_a_look_at_a_world_without_it_changes_nothing (__main__.Yours.test_a_look_at_a_world_without_it_changes_nothing) ... ok
@@ -57,7 +59,7 @@ test_the_rock_follows_a_rim_pulled_sideways (__main__.Yours.test_the_rock_follow
 test_undo_and_redo (__main__.Yours.test_undo_and_redo) ... ok
 
 ----------------------------------------------------------------------
-Ran 47 tests in 83.048s
+Ran 47 tests in 79.259s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

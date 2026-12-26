@@ -1,0 +1,401 @@
+"""Blender-side proof that a style leaves nothing behind and loses nothing: a building changed to another way of building is
+the one that would have been built that way, and every way back gives the whole scene again, with all that was done by hand.
+
+"The same" is not what the tool says. tests/whole.py reads every object of the scene in full: points, faces, which face wears
+which material, UVs, attributes, weights, modifiers, own properties, names, collections, settings, motion.
+
+    "$BLENDER_PATH" -b --factory-startup --python-exit-code 1 --python tests/world_same.py -- [TestClass ...]
+"""
+# proof: in-blender
+import random
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import bpy
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import whole as H
+import world_styles as W
+from building_faults import Body
+from gpu_mcp_bridge import building_math as B
+from gpu_mcp_bridge import building_parts as P
+from gpu_mcp_bridge import editable_math as M
+from gpu_mcp_bridge import ops
+from gpu_mcp_bridge import ops_building as OB
+from gpu_mcp_bridge import ops_editable as E
+
+call, part, answer, ours = W.call, W.part, W.answer, W.ours
+WAYS = list(B.CONSTRUCTIONS)
+LAND = {"size": 40, "resolution": 129, "seed": 3, "ground": {"relief": 0}}
+built = lambda way: {"style": {"construction": way} if way else None}
+
+
+def new(**spec):
+    bpy.ops.wm.read_homefile(use_empty=True)
+    return answer("take", spec={**LAND, **spec})
+
+
+class Case(unittest.TestCase):
+    maxDiff = None
+
+    def same(self, want, what="", **k):
+        self.assertEqual(H.differs(want, H.scene(**k)), [], what)
+
+
+class Built(Case):
+    """A changed building against one freshly built, for every style and every way of building."""
+
+    def test_changed_is_what_would_have_been_built(self):
+        seen = set()
+        for i, style in enumerate(B.STYLES):
+            for way in (WAYS[i % 6], WAYS[(i + 3) % 6]):
+                row = {"id": "a", "at": [0, 0], "style": style, **({"inside": "furnished"} if way == WAYS[i % 6] and style not in ("stall", "shed", "pagoda") else {})}
+                with self.subTest(style=style, way=way, inside=row.get("inside")):
+                    new(buildings=[row], **built(way))
+                    fresh = H.scene(names=False)
+                    new(buildings=[row])
+                    plain = H.scene(names=False)
+                    answer("take", change=built(way))
+                    self.same(fresh, "changed is not built", names=False)
+                    now, other = H.scene(), WAYS[(WAYS.index(way) + 1) % 6]
+                    answer("take", change=built(other))
+                    answer("take", undo=True)
+                    self.same(now, f"undo of {other}")
+                    answer("take", change=built(None))
+                    self.same(plain, "the first way again", names=False)
+                    seen.add((style, way))
+        self.assertEqual((len({s for s, _w in seen}), len({w for _s, w in seen})), (len(B.STYLES), 6))
+
+    def test_a_house_repainted_wrongly_is_seen(self):
+        """The check itself: one face with another material of the same list is a difference."""
+        new(buildings=[{"id": "a", "at": [0, 0], "style": "house"}])
+        was = H.scene()
+        face = part("a.base").data.polygons[0]
+        face.material_index = (face.material_index + 1) % len(part("a.base").data.materials)
+        self.assertEqual(H.differs(was, H.scene()), ["a.base: worn"])
+
+
+def _link(c):
+    bpy.context.scene.collection.objects.link(c)
+    return c
+
+
+def _own_collection(o, only=False):
+    c = bpy.data.collections.new("Hero set")
+    bpy.context.scene.collection.children.link(c)
+    for old in list(o.users_collection) if only else []:
+        old.objects.unlink(o)
+    c.objects.link(o)
+
+
+def _smooth(o):
+    o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
+    o.data.update()
+
+
+def _keyed(o):
+    o.keyframe_insert("location", frame=1)
+    o.location.x += 1
+    o.keyframe_insert("location", frame=9)
+    bpy.context.scene.frame_set(1)
+
+
+def _limit(o):
+    c = o.constraints.new("LIMIT_LOCATION")
+    c.use_min_x, c.min_x = True, -99
+
+
+def _slot(o):
+    o.material_slots[0].link = "OBJECT"
+    o.material_slots[0].material = bpy.data.materials.new("Slot mine")
+
+
+def _copy(o, linked=False):
+    c = o.copy()
+    c.data = o.data if linked else o.data.copy()
+    _link(c).location.x += 9
+
+
+HANDS = {
+    **W.HANDS,
+    "own property": lambda o: o.__setitem__("note", "keep me"), "own property of the mesh": lambda o: o.data.__setitem__("note", "keep me"),
+    "name": lambda o: setattr(o, "name", "My piece"), "name of the mesh": lambda o: setattr(o.data, "name", "My mesh"),
+    "collection": _own_collection, "moved to a collection": lambda o: _own_collection(o, True), "driver": lambda o: setattr(o.driver_add("pass_index").driver, "expression", "frame"),
+    "not rendered": lambda o: setattr(o, "hide_render", True), "not shown": lambda o: setattr(o, "hide_viewport", True), "eye": lambda o: o.hide_set(True),
+    "not selectable": lambda o: setattr(o, "hide_select", True), "lock": lambda o: setattr(o, "lock_location", (True, False, False)),
+    "object colour": lambda o: setattr(o, "color", (1, 0, 0, 1)), "smooth": _smooth, "pass": lambda o: setattr(o, "pass_index", 5), "no shadow": lambda o: setattr(o, "visible_shadow", False),
+    "wire": lambda o: setattr(o, "display_type", "WIRE"), "child": lambda o: setattr(_link(bpy.data.objects.new("Lamp hook", None)), "parent", o),
+    "parent": lambda o: setattr(o, "parent", _link(bpy.data.objects.new("Rig", None))), "uv": lambda o: setattr(o.data.uv_layers.new(name="Mine").uv[2], "vector", (0.3, 0.4)),
+    "crease": lambda o: setattr(o.data.attributes.new("crease_edge", "FLOAT", "EDGE").data[3], "value", 0.8), "seam": lambda o: setattr(o.data.edges[4], "use_seam", True),
+    "sharp": lambda o: setattr(o.data.edges[4], "use_edge_sharp", not o.data.edges[4].use_edge_sharp), "keyframes": _keyed, "constraint": _limit, "slot material": _slot,
+    "scale": lambda o: setattr(o, "scale", (1.1, 1, 1)), "turn": lambda o: setattr(o.rotation_euler, "z", 0.1), "delta": lambda o: setattr(o, "delta_location", (0, 0, 0.2)),
+    "copy": _copy, "linked copy": lambda o: _copy(o, True), "delete": lambda o: bpy.data.objects.remove(o)}
+TWO = {"buildings": [{"id": "a", "at": [0, 0], "style": "house"}, {"id": "t", "at": [14, 0], "style": "temple"}], "style": {"construction": "timber_frame"}}
+CASES = {"goes away": ("a.roof.tiles", built("adobe")), "another shape": ("a.front.1.wall", built("adobe")), "another colour": ("a.front.1.wall", {"buildings": [{"id": "a", "colors": {"wall": "#2050c0"}}]}),
+         "other materials": ("t.front.frieze", built("hull")), "another palette": ("a.front.1.wall", {"style": {"palette": "sand"}})}
+
+
+class Byhand(Case):
+    """Everything an artist can do to a part, on parts that go away, change shape or change colour, and then every way back and forth."""
+
+    def walk(self, kinds, turn):
+        for i, kind in enumerate(kinds):
+            for case in [list(CASES)[(i + turn) % 5]] + (["goes away"] if (i + turn) % 5 else []):
+                said = "take" if i % 4 == 3 else "keep"
+                ident, ask = CASES[case]
+                with self.subTest(kind=kind, case=case, said=said):
+                    new(**TWO)
+                    HANDS[kind](part(ident))
+                    bpy.context.view_layer.update()
+                    before = H.scene()
+                    asked = [k for k in answer(said, change=ask)["asked"] if k.startswith(ident + ":")]
+                    after = H.scene()
+                    if case == "goes away" and kind not in ("delete", "copy", "linked copy"):
+                        self.assertTrue(asked, "it went away and nobody was asked")
+                    for way, want in (({"undo": True}, before), ({"redo": True}, after), ({"back_to": 0}, before), ({"undo": True}, after), ({"undo": True}, before)):
+                        if "back_to" in way:
+                            way = {"back_to": E._book(E._root("World"))["history"][0]["revision"]}
+                        answer(said, **way)
+                        self.same(want, way)
+                    if kind == "delete":
+                        answer("take", change=built("stone"))
+                        answer("take", change=built("timber_frame"))
+                        self.assertNotIn(ident, ours(), "what was taken away stays away")
+
+    def test_the_first_half(self):
+        self.walk(list(HANDS)[: len(HANDS) // 2], 0)
+
+    def test_the_second_half(self):
+        self.walk(list(HANDS)[len(HANDS) // 2:], 2)
+
+    def test_a_copy_of_a_part_that_goes_away_is_never_taken_for_it(self):
+        for linked in (False, True):
+            new(**TWO)
+            _copy(part("a.roof.tiles"), linked)
+            s = [H.scene()]
+            for way in ("adobe", "stone", "hull"):
+                answer("keep", change=built(way))
+                s.append(H.scene())
+            for want in s[-2::-1]:
+                answer("keep", undo=True)
+                self.same(want)
+
+    def test_a_part_you_kept_stays_as_it_is_through_two_styles_and_back(self):
+        new(buildings=[{"id": "t", "at": [0, 0], "style": "temple"}])
+        o = part("t.front.frieze")
+        o.data.vertices[0].co.z += 0.1
+        mine, s = H.whole(o)["worn"], [H.scene()]
+        for way in ("stone", "hull", None):
+            answer("keep", change=built(way))
+            self.assertEqual(H.whole(part("t.front.frieze"))["worn"], mine, way)
+            s.append(H.scene())
+        for i in (2, 1, 0):
+            answer("keep", undo=True)
+            self.same(s[i], f"undo to {i}")
+        for i in (1, 2, 3):
+            answer("keep", redo=True)
+            self.same(s[i], f"redo to {i}")
+
+    def test_a_material_added_behind_the_others_takes_the_place_of_none(self):
+        """Another way of building has fewer materials on the door. Going back, each face wears its own again."""
+        new(buildings=[{"id": "a", "at": [0, 0], "style": "cottage"}], **built("joinery"))
+        o = part("a.front.1.0.door")
+        self.assertEqual(len(o.data.materials), 2)
+        W.HANDS["material"](o)
+        before = H.wears(o)
+        rev = E._book(E._root("World"))["revision"]
+        answer("keep", change={"style": {"palette": "moss"}})
+        answer("keep", back_to=rev)
+        answer("keep", change=built("industrial"))
+        self.assertLess(len({x for x in H.wears(part("a.front.1.0.door"))}), 3)
+        answer("keep", undo=True)
+        self.assertEqual(H.wears(part("a.front.1.0.door")), before)
+
+    def test_a_linked_copy_follows_again_when_both_steps_are_done_again(self):
+        new(buildings=[{"id": "a", "at": [0, 0], "style": "cottage"}], **built("stone"))
+        answer("take", change=built("hull"))
+        _copy(part("a.roof.frame"), linked=True)
+        s = [H.scene()]
+        answer("keep", change={"buildings": [{"id": "a", "colors": {"wall": "#c05020", "wood": "#101010"}}]})
+        s.append(H.scene())
+        for want in (s[0], None):
+            answer("keep", undo=True)
+            if want:
+                self.same(want)
+        for want in s:
+            answer("keep", redo=True)
+            self.same(want)
+
+    def test_two_roofs_in_one_place_are_asked_about(self):
+        new(buildings=[{"id": "a", "at": [0, 0], "style": "cottage"}])
+        part("a.roof.tiles").location.z += 0.4
+        bpy.context.view_layer.update()
+        answer("keep", change=built("adobe"))
+        found = call("world_plan", world="World", change=built("timber_frame"))["conflicts"]
+        self.assertEqual([(c["id"], c["kind"]) for c in found if c["id"].endswith(":stands")], [("a.roof.tiles:stands", "yours_stands")])
+
+
+class Earlier(Case):
+    """A file whose buildings were made by an earlier version, which gave other points for the same words."""
+
+    def setUp(self):
+        real = OB._made
+
+        def older(*a, **k):
+            m = real(*a, **k)
+            co = np.array(m["co"], np.float32).reshape(-1, 3)
+            co[:, 2] *= 1.02
+            return {**m, "co": co}
+
+        self.build(older)
+
+    def build(self, older):
+        E.MADE.clear()
+        with mock.patch.object(M, "MADE_BY", 1), mock.patch.object(OB, "_made", older):
+            new(buildings=[{"id": "a", "at": [0, 0], "style": "house"}])
+        E.MADE.clear()
+        self.first = H.scene()
+
+    def points(self):
+        return {i: H.whole(o)["points"] for i, o in ours().items()}
+
+    def test_colours_alone_move_no_point(self):
+        was = self.points()
+        answer("keep", change={"style": {"palette": "moss"}})
+        self.assertEqual(self.points(), was)
+        self.assertTrue(H.differs(self.first, H.scene()))
+        answer("keep", undo=True)
+        self.same(self.first)
+
+    def test_a_part_with_other_faces_is_made_again_and_named(self):
+        """Its new colours can't be put on its old faces one by one. No other part moves."""
+        frame, real = len(part("a.roof.frame").data.polygons), OB._made
+
+        def older(kit, *a, **k):
+            if sum(len(x) for x in kit.slot) == frame:  # one more piece of wood, as this version no longer makes it
+                kit.box((0, 0, 9), (0.1, 0, 0), (0, 0.1, 0), (0, 0, 0.1))
+            return real(kit, *a, **k)
+
+        self.build(older)
+        self.assertEqual(len(part("a.roof.frame").data.polygons), frame + 6)
+        was = self.points()
+        got = answer("keep", change={"style": {"palette": "moss"}})
+        now = self.points()
+        self.assertEqual([i for i in was if now[i] != was[i]], ["a.roof.frame"])
+        self.assertIn("1 part made by an earlier version of this add-on (a.roof.frame) will be made again", " ".join(got["notes"]))
+        answer("keep", undo=True)
+        self.same(self.first)
+
+    def test_another_way_of_building_says_so_and_undo_gives_the_old_file_back(self):
+        got = answer("keep", change=built("adobe"))
+        self.assertIn("earlier version", " ".join(got["notes"]))
+        after = H.scene()
+        for way, want in (({"undo": True}, self.first), ({"redo": True}, after), ({"undo": True}, self.first)):
+            answer("keep", **way)
+            self.same(want, way)
+
+
+class Inside(Case):
+    """Seen from within the rooms, and with the porches and roofs that the default form does not have."""
+
+    @staticmethod
+    def hanging(b):
+        """Parts of the shell that come into a room below its ceiling, and how far they hang down."""
+        p, out = b.plan, {}
+        for st in range(p.storeys):
+            high = p.inside.ceiling(st)
+            if high is None:
+                continue
+            z, (x0, y0, x1, y1) = p.floor + st * p.high, p.inside.inner[st]
+            for i, name in enumerate(b.names):
+                if name.startswith("inside") or any(x in name for x in ("door", "window", "leaf", "chimney")):
+                    continue
+                edges = np.array(sorted({(f[j - 1], f[j]) for n, f in enumerate(b.faces) if b.of[n] == i for j in range(len(f))}))
+                t = np.linspace(0, 1, 12)[:, None, None]  # a beam can cross the room with both its ends outside
+                v = (b.co[edges[:, 0]] * (1 - t) + b.co[edges[:, 1]] * t).reshape(-1, 3)
+                hit = v[(v[:, 0] > x0 + 0.02) & (v[:, 0] < x1 - 0.02) & (v[:, 1] > y0 + 0.02) & (v[:, 1] < y1 - 0.02) & (v[:, 2] > z - 0.1) & (v[:, 2] < z + high - 0.04)]
+                if len(hit) and hit[:, 2].min() > z + 0.5:  # what stands on the floor, as the posts of a pagoda, may be there
+                    out[name, st] = round(float(z + high - hit[:, 2].min()), 2)
+        return out
+
+    def test_no_rafter_hangs_in_a_room(self):
+        seen = 0
+        for style in B.STYLES:
+            for way in (None, *WAYS):
+                try:
+                    b = Body(style=style, construction=way, inside="rooms")
+                except ValueError:
+                    continue  # too small for rooms with walls like these, which is refused with words
+                with self.subTest(style=style, way=way):
+                    self.assertEqual(self.hanging(b), {})
+                seen += 1
+        self.assertGreater(seen, 50)
+
+    def test_porches_and_other_roofs_are_whole(self):
+        for style in ("cottage", "house"):
+            for way in (None, "stone", "hull"):
+                for form in ({"porch": "front", "roof": "shed"}, {"porch": "front", "roof": "flat"}, {"roof": "hip"}, {"roof": "hipgable", "inside": "rooms"}):
+                    with self.subTest(style=style, way=way, **form):
+                        b = Body(style=style, construction=way, **form)
+                        self.assertEqual({k: v for k, v in b.through_the_roof(0.16).items() if v > 0.03 and not k.endswith(".frame")}, {}, "through the roof")
+                        back = {k: v for k, v in b.inside_out(0.12).items() if v > 3 and not k[0].endswith((".tiles", ".ridge", ".frame"))}  # under an edge one sees the tiles from below
+                        self.assertEqual(back, {}, "shows its back")
+
+
+    def test_the_ends_of_a_porch_never_lie_in_one_plane_with_those_of_the_roof(self):
+        """Two boards in one plane flicker, or render black where they cross."""
+        for style in ("cottage", "house", "townhouse", "shop"):
+            for way in (None, *WAYS):
+                for roof in (None, "shed"):
+                    p = B.Plan({**B.DEFAULTS, "id": "a", "construction": way, "palette": None, "style": style, "porch": "front", "roof": roof}, 1)
+                    made = {name: np.asarray(make().done()["co"], float)[:, 0].max() for name, make, _at, _turn in P.parts(p) if name in ("roof.frame", "porch_roof.frame")}
+                    if len(made) == 2:
+                        with self.subTest(style=style, way=way, roof=roof):
+                            self.assertGreater(abs(made["roof.frame"] - made["porch_roof.frame"]), 0.02)
+
+
+class Histories(Case):
+    """Steps drawn at random: work by hand, styles, colours, undo, redo and going back, each compared with the scene that stood there before."""
+
+    def history(self, seed):
+        r = random.Random(seed)
+        new(buildings=[{"id": "a", "at": [0, 0], "style": "cottage"}], style={"construction": "timber_frame"})
+        lost = lambda got: [k for k in got["asked"] if k.rpartition(":")[2] in ("remove", "data", "shape", "place", "paint", "stands")]
+        for _step in range(7):
+            did, past = r.choice(["change", "change", "change", "undo", "back"]), E._book(E._root("World"))["history"]
+            if r.random() < 0.4:
+                HANDS[r.choice(list(HANDS))](part(r.choice([i for i in sorted(ours()) if "." in i])))
+                bpy.context.view_layer.update()
+            said, before = r.choice(["keep", "keep", "take"]), H.scene()
+            if did == "change":
+                got = answer(said, change=r.choice([built(r.choice([*WAYS, None])), {"style": {"palette": r.choice(["moss", "asphalt", "sand", "station", None])}}, {"buildings": [{"id": "a", "colors": {"wall": r.choice(["#2050c0", "#c05020"])}}]}]))
+                back, forth = {"undo": True}, {"redo": True}
+            elif did == "back" and len(past) > 1:
+                got, back, forth = answer(said, back_to=r.choice(past)["revision"]), {"undo": True}, {"redo": True}
+            elif past:
+                got, back, forth = answer(said, undo=True), {"redo": True}, {"undo": True}
+                if lost(got):
+                    continue  # it was asked about work by hand and answered, so the way forward is another
+            else:
+                continue
+            if not got["changed"]:
+                self.same(before, "nothing changed")
+                continue
+            after = H.scene()
+            for way, want in ((back, before), (forth, after)):
+                answer(said, **way)
+                self.same(want, (did, way))
+
+    def test_every_step_can_be_walked_back_and_forth(self):
+        for seed in range(12):
+            with self.subTest(seed=seed):
+                self.history(seed)
+
+
+if __name__ == "__main__":
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    out = unittest.main(argv=["world_same", *args], verbosity=2, exit=False)
+    sys.exit(not out.result.wasSuccessful())

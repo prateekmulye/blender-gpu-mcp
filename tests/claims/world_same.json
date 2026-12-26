@@ -1,0 +1,32 @@
+[
+ {
+  "claim": "A place changed to a way of building is the same as one built that way, in every point, face, material, map and mark, for all styles of house and all six ways",
+  "test": "tests/world_same.py",
+  "line": "self.same(fresh, \"changed is not built\", names=False)"
+ },
+ {
+  "claim": "41 kinds of work by hand on parts that a style changes or removes, from paint, seams and drivers to copies and deletions: undo, redo and going back each give the whole scene as it stood, and what would go away is asked about",
+  "test": "tests/world_same.py",
+  "line": "self.assertTrue(asked, \"it went away and nobody was asked\")"
+ },
+ {
+  "claim": "A copy of a part that a style takes away is never taken for the part itself, through three styles and back",
+  "test": "tests/world_same.py",
+  "line": "self.same(want)"
+ },
+ {
+  "claim": "In a file from an earlier version of the add-on, changing colors moves no point of a building where the parts still have the same faces",
+  "test": "tests/world_same.py",
+  "line": "self.assertEqual(self.points(), was)"
+ },
+ {
+  "claim": "No rafter or beam hangs into a room below its ceiling, in every style with rooms and every way of building",
+  "test": "tests/world_same.py",
+  "line": "self.assertEqual(self.hanging(b), {})"
+ },
+ {
+  "claim": "Random rows of hand work, styles, colors, undo, redo and going back give every earlier scene again, compared whole",
+  "test": "tests/world_same.py",
+  "line": "self.same(want, (did, way))"
+ }
+]

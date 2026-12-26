@@ -442,8 +442,8 @@ def _some(tris, n=160):
     return p[np.linspace(0, len(p) - 1, min(n, len(p))).astype(int)].tolist()
 
 
-def _rebuilt(before, fresh, single):
-    """What another way of building changes besides the look, in words: smaller rooms, windows there is no space for, and where it does nothing."""
+def _rebuilt(before, fresh, single, out_of=()):
+    """What another way of building changes besides the look, in words: smaller rooms, windows and furniture there is no space for, and where it does nothing."""
     smaller, lost, same, open_, tight = [], [], [], [], []
     for q in fresh:
         new, name = q["plan"], q["plan"].b.get("construction")
@@ -458,7 +458,7 @@ def _rebuilt(before, fresh, single):
         if a and b < a * 0.99:
             smaller.append((q["id"], a, b))
         lost += [f"{q['id']} {k}" for k in gone]
-        tight += [f"{q['id']} {side} from {a:.2f} to {b:.2f} m" for side, a, b in new.tighter()]
+        tight += [f"{q['id']} {side} from {a:.2f} to {b:.2f} m" for side, a, b in new.tighter(old)]
     more = lambda rows: ", ".join(rows[:6]) + (f" and {len(rows) - 6} more" if len(rows) > 6 else "")
     out = []
     if smaller:
@@ -467,6 +467,9 @@ def _rebuilt(before, fresh, single):
         out.append("thicker walls leave no space for a window in these bays, which are plain wall now: " + more(lost))
     if tight:
         out.append("thicker walls at a corner leave less space for a door, so these doorways get narrower: " + more(tight))
+    left = [i for i in out_of if ".inside." in i and i.rpartition(".")[2].rstrip("0123456789") in R.THINGS and any(i.startswith(x[0] + ".") for x in smaller)]
+    if left:
+        out.append("the smaller rooms leave no space for this furniture, which is taken out: " + more(left))
     if open_:
         out.append(f"{more(open_)}: has open walls, so this construction changes nothing on it")
     if same:
@@ -481,7 +484,7 @@ def _look(p, old, held, clash):
     before = {q["id"]: (q["plan"].b, q["at"], q["turn"], q["level"]) for q in was.lots} if was else {}
     fresh = [q for q in site.lots if before.get(q["id"]) != (q["plan"].b, q["at"], q["turn"], q["level"])]
     if p.way not in ("undo", "back_to"):
-        p.notes += _rebuilt({q["id"]: q["plan"] for q in was.lots} if was else {}, fresh, {x["id"] for x in spec["buildings"]})
+        p.notes += _rebuilt({q["id"]: q["plan"] for q in was.lots} if was else {}, fresh, {x["id"] for x in spec["buildings"]}, [i for i in p.book["parts"] if i not in {x.id for x in p.parts}] if p.book else ())
     rects = {q["id"]: T.corners(q["plan"].plot(), q["at"], q["turn"]) for q in site.lots}
     # --- does it stand on dry land that is there
     names = {q["id"] for q in fresh}

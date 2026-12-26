@@ -1,18 +1,18 @@
 {
  "suite": "tests/faults_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/faults_blender.py",
- "date": "2026-12-25 09:02 UTC",
- "seconds": 7,
- "commit": "475e616ce19e",
+ "date": "2026-12-26 01:45 UTC",
+ "seconds": 5,
+ "commit": "e2a6007678a2",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "0b4dc7783c0175f7",
- "product": "1a06223189fc6630",
+ "product": "c8f0f8fbcff3e3ea",
  "calls": 0,
  "refused": 0,
  "claims": [

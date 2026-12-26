@@ -99,8 +99,12 @@ class Body:
                 side = mathutils.Vector((math.cos(a), math.sin(a), 0))
                 for u in np.arange(-r, r, step * 3):
                     for v in np.arange(-r, r, step * 3):
-                        p, n, f, _d = self.tree.ray_cast(mathutils.Vector(mid) - d * r * 1.5 + side * u + side.cross(d) * v, d)
+                        eye = mathutils.Vector(mid) - d * r * 1.5 + side * u + side.cross(d) * v
+                        p, n, f, _d = self.tree.ray_cast(eye, d)
                         if p is not None and n.dot(d) > 0.02:
+                            beside = self.tree.ray_cast(eye + side * 4e-3, d)  # between two walls that meet a ray may slip through, and nobody sees that
+                            if beside[0] is None or beside[1].dot(d) <= 0.02:
+                                continue
                             k = self.part(f), self.look[f][0]
                             out[k] = out.get(k, 0) + 1
         return out

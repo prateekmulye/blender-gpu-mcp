@@ -9,19 +9,66 @@ test_large_ones (__main__.Bodies.test_large_ones) ... /opt/bl/app/5.3/python/lib
 ok
 test_temples_and_houses (__main__.Bodies.test_temples_and_houses) ... ok
 test_towers_and_shops (__main__.Bodies.test_towers_and_shops) ... ok
-test_a_construction_that_does_nothing_says_so (__main__.Construction.test_a_construction_that_does_nothing_says_so) ... ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+test_a_centimetre_too_narrow_is_refused_too (__main__.Construction.test_a_centimetre_too_narrow_is_refused_too)
+The reply leaves out what is under 2 cm. The refusal does not. ... ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 ok
+test_a_construction_that_does_nothing_says_so (__main__.Construction.test_a_construction_that_does_nothing_says_so) ... ok
+test_a_doorway_that_gets_wider_is_not_called_narrower (__main__.Construction.test_a_doorway_that_gets_wider_is_not_called_narrower)
+Compared with the building as it stood, and not with the one its style would have without any construction. ... ok
 test_a_doorway_that_thick_walls_make_narrower_is_named (__main__.Construction.test_a_doorway_that_thick_walls_make_narrower_is_named) ... ok
+test_a_file_for_other_programs_says_what_it_cannot_hold (__main__.Construction.test_a_file_for_other_programs_says_what_it_cannot_hold) ... ./addon/gpu_mcp_bridge/ops.py:2406: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if m and m.use_nodes and any(n.type == "NORMAL_MAP" for n in m.node_tree.nodes):
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+INFO Draco is available, use library at /opt/bl/app/lib/libbf_intern_draco_bridge.so
+INFO MeshOptimizer is available, use library at /opt/bl/app/lib/libbf_intern_meshopt_bridge.so
+01:25:06 | INFO: Starting glTF 2.0 export
+01:25:06 | INFO: Extracting primitive: World a front 1 0 door
+01:25:06 | INFO: Primitives created: 4
+01:25:06 | INFO: Extracting primitive: World a front 1 0 leaf1
+01:25:06 | INFO: Primitives created: 2
+01:25:06 | INFO: Extracting primitive: World a front 1 1 window
+01:25:06 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+01:25:06 | INFO: Primitives created: 3
+01:25:06 | INFO: Extracting primitive: World a front 1 -1 window
+01:25:06 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+01:25:06 | INFO: Primitives created: 3
+01:25:06 | INFO: Extracting primitive: World a front 1 wall
+01:25:06 | INFO: Primitives created: 1
+01:25:06 | INFO: Extracting primitive: World a front 2 0 window
+01:25:06 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+01:25:06 | INFO: Primitives created: 3
+01:25:06 | INFO: Extracting primitive: World a front 2 1 window
+01:25:06 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+01:25:06 | INFO: Primitives created: 3
+01:25:06 | INFO: Extracting primitive: World a front 2 -1 window
+01:25:06 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+01:25:06 | INFO: Primitives created: 3
+01:25:06 | INFO: Extracting primitive: World a front 2 wall
+01:25:06 | INFO: Primitives created: 1
+01:25:06 | INFO: Finished glTF 2.0 export in 0.07404398918151855 s
+
+01:25:06 | INFO: Starting glTF 2.0 export
+01:25:06 | INFO: Extracting primitive: World ground
+01:25:06 | INFO: Primitives created: 1
+01:25:06 | INFO: Finished glTF 2.0 export in 0.05186200141906738 s
+ok
 test_a_hand_changed_part_is_kept_or_asked_about (__main__.Construction.test_a_hand_changed_part_is_kept_or_asked_about) ... ok
 test_a_hull_is_no_cottage_inside (__main__.Construction.test_a_hull_is_no_cottage_inside)
 The rooms and their things stay where they are, but there are no beams, boards, fire or flower pots on a chimney. ... ok
+test_a_porthole_sits_in_a_plain_plate (__main__.Construction.test_a_porthole_sits_in_a_plain_plate)
+The seams of the wall's metal would not meet those of a plate of its own. ... ok
 test_a_stall_stays_a_stall (__main__.Construction.test_a_stall_stays_a_stall) ... ok
 test_a_town_of_hulls_has_no_wood_or_cobbles (__main__.Construction.test_a_town_of_hulls_has_no_wood_or_cobbles)
 Its square, stalls, benches and barrels are of metal as well, in the same places, and what was there comes back. ... ok
 test_a_way_of_its_own_is_given_back_with_null (__main__.Construction.test_a_way_of_its_own_is_given_back_with_null) ... ok
 test_back_to_none_and_undo_give_the_same_bytes (__main__.Construction.test_back_to_none_and_undo_give_the_same_bytes) ... ok
 test_every_construction_keeps_the_plan (__main__.Construction.test_every_construction_keeps_the_plan) ... ok
+test_furniture_that_is_taken_out_is_named (__main__.Construction.test_furniture_that_is_taken_out_is_named) ... ok
 test_metal_covers_every_part_of_a_roof (__main__.Construction.test_metal_covers_every_part_of_a_roof)
 A half-hipped roof is wider above than at the top of its lower slope. Look straight down on all of it. ... ok
 test_no_doorway_gets_too_narrow_to_walk_through (__main__.Construction.test_no_doorway_gets_too_narrow_to_walk_through) ... ok
@@ -45,7 +92,9 @@ One candidate of this land has a rank so low that the smallest density still tak
 test_none_and_more (__main__.Density.test_none_and_more) ... ok
 test_none_is_another_wish_than_almost_none (__main__.Density.test_none_is_another_wish_than_almost_none)
 Both are too few to tell apart by the number, so the layer has to be looked at again. ... ok
-test_a_mood_gives_the_sun_and_sky_back_as_you_had_set_them (__main__.Hands.test_a_mood_gives_the_sun_and_sky_back_as_you_had_set_them) ... ok
+test_a_mood_gives_the_sun_and_sky_back_as_you_had_set_them (__main__.Hands.test_a_mood_gives_the_sun_and_sky_back_as_you_had_set_them) ... ./addon/gpu_mcp_bridge/ops_editable.py:1767: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(x, q.identifier)
+ok
 test_a_sun_that_was_taken_away_comes_back_as_you_had_set_it (__main__.Hands.test_a_sun_that_was_taken_away_comes_back_as_you_had_set_it)
 Also where other changes came before or after the one that took it, and where a mood had gone over it first. ... ok
 test_a_wall_you_kept_does_not_turn_to_brick_later (__main__.Hands.test_a_wall_you_kept_does_not_turn_to_brick_later)
@@ -63,7 +112,9 @@ test_a_plan_for_a_mood_does_not_hold_after_a_slider_of_the_weather_was_moved (__
 A dry mood takes the weather away, and with it what somebody set by hand, so the plan has to say it and be about that. ... ok
 test_an_add_on_from_before_styles_stops_at_a_styled_world (__main__.Mood.test_an_add_on_from_before_styles_stops_at_a_styled_world)
 It only knows a newer world by a list it has never heard of; otherwise it would colour the ground its own way. ... ok
-test_orbit_is_a_black_sky_with_stars (__main__.Mood.test_orbit_is_a_black_sky_with_stars) ... 05:05.097  render           | Saved: 'TMP/tmpi_wp33j1/sky.png'
+test_morning_and_evening_are_two_different_lights (__main__.Mood.test_morning_and_evening_are_two_different_lights)
+The morning is higher, whiter and stronger, so nobody takes one for the other. ... ok
+test_orbit_is_a_black_sky_with_stars (__main__.Mood.test_orbit_is_a_black_sky_with_stars) ... 05:22.787  render           | Saved: 'TMP/tmp0ege139n/sky.png'
 ok
 test_what_is_said_beside_it_wins (__main__.Mood.test_what_is_said_beside_it_wins) ... ok
 test_a_colour_brighter_than_paint_can_be_is_still_ours (__main__.Paint.test_a_colour_brighter_than_paint_can_be_is_still_ours)
@@ -92,10 +143,12 @@ test_four_places_from_new_words_and_seeds (__main__.Whole.test_four_places_from_
 No name of a place is known to the tool: four descriptions, each with two seeds, and each swapped to the style of the next. ... ok
 
 ----------------------------------------------------------------------
-Ran 65 tests in 372.401s
+Ran 71 tests in 413.902s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+
+Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge

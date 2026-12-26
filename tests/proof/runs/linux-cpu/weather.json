@@ -1,9 +1,9 @@
 {
  "suite": "tests/weather.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/weather.py",
- "date": "2026-12-25 22:24 UTC",
- "seconds": 153,
- "commit": "fe35d02cf839",
+ "date": "2026-12-26 01:26 UTC",
+ "seconds": 179,
+ "commit": "e2a6007678a2",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "6a4ade3bbb82bc82",
- "product": "351b8363816970f5",
+ "tests": "71d31af07f254d12",
+ "product": "c8f0f8fbcff3e3ea",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -167,22 +167,30 @@
   },
   {
    "claim": "An older version of the add-on refuses to undo a step that holds a slider you set by hand, instead of losing it",
-   "line": "self.assertEqual([E._unknown(h[\"spec\"]) for h in book()[\"history\"]], [[], [], [\"kept_by_hand\"]])",
+   "line": "self.assertEqual([E._unknown(h[\"spec\"]) for h in book()[\"history\"]], [[\"kept_by_hand\"]] * 3)  # going back to an earlier one would go over it as well",
    "times": 1,
    "checks": [
     {
      "what": "[E._unknown(h['spec']) for h in book()['history']]",
      "measured": [
-      [],
-      [],
+      [
+       "kept_by_hand"
+      ],
+      [
+       "kept_by_hand"
+      ],
       [
        "kept_by_hand"
       ]
      ],
      "is": "==",
      "limit": [
-      [],
-      [],
+      [
+       "kept_by_hand"
+      ],
+      [
+       "kept_by_hand"
+      ],
       [
        "kept_by_hand"
       ]

@@ -82,8 +82,8 @@ fn style() -> Value {
     json!({"type":["object","null"],"additionalProperties":false,"description":"The look of the whole place, in four choices that don't depend on each other. Changing one leaves every path, building, storey, door, the layout of rooms and every object of yours where it is; null takes one away, and style null all but the mood.","properties":{
         "construction":one(&["joinery","timber_frame","stone","industrial","adobe","hull"], "How every building is made: joinery is East Asian timber with paper windows, industrial brick and steel, adobe thick clay walls with flat roofs, hull metal plates with portholes. Thicker walls make rooms smaller, and the reply says how much. What you set on a building yourself wins."),
         "palette":one(&["moss","asphalt","sand","station"], "Colors of ground, leaves, stones and buildings: damp forest, wet city, desert, grey metal."),
-        "density":{"type":["number","null"],"minimum":0,"maximum":4,"description":"How much of every layer of plants stands: 0.3 sparse, 1 as the layers say. Fewer are some of the same plants."},
-        "mood":one(&["hazy_morning","golden_evening","dusk_after_rain","desert_noon","orbit"], "Fills in light and weather once. Say light or weather beside it to change that part.")}})
+        "density":{"type":["number","null"],"minimum":0,"maximum":4,"description":"How much of every layer of plants stands: 0.3 sparse, 1 as the layers say, also where a layer gives a number. Fewer are some of the same plants."},
+        "mood":one(&["clear_morning","golden_evening","dusk_after_rain","desert_noon","orbit"], "Fills in light and weather once. Say light or weather beside it to change that part.")}})
 }
 
 fn description(what: &str) -> Value {

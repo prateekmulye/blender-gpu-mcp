@@ -374,7 +374,7 @@ def _disc(k, z, r, y, mat, tint, n=32):
 
 
 def _porthole(p, k, w, t, y0, deep, lit, tag):
-    """A round pane in a plate that fills the square hole, held by a raised ring."""
+    """A round pane in a bolted plate that fills the square hole, held by a raised ring. The plate is plain: seams on it would not meet those of the wall."""
     c, trim = p.colors["wall"], p.colors["trim"]
     r, n, z = min(w, t / 2) * 0.86, 32, t / 2
     a = np.arange(n) * math.tau / n
@@ -384,10 +384,13 @@ def _porthole(p, k, w, t, y0, deep, lit, tag):
     for y, way in ((y0, 1), (deep, -1)):  # the plate, seen from both sides
         co = np.vstack([np.stack([out * ca, np.full(n, y), z + out * sa], -1), np.stack([r * ca, np.full(n, y), z + r * sa], -1)])
         f = np.stack([j, (j + 1) % n, (j + 1) % n + n, j + n], -1)
-        k.add(co, f[:, ::way], slot=k.m("panel"), tint=c)
+        k.add(co, f[:, ::way], slot=k.m("enamel"), tint=c * 0.9)
     co = np.vstack([np.stack([out * ca, np.full(n, y), z + out * sa], -1) for y in (y0, 0.01)])  # its edge, back to the wall
-    k.add(co, np.stack([j, j + n, (j + 1) % n + n, (j + 1) % n], -1), slot=k.m("panel"), tint=c)
-    _round(k, z, [(r, y0), (r, deep)], "panel", c * 0.8)
+    k.add(co, np.stack([j, j + n, (j + 1) % n + n, (j + 1) % n], -1), slot=k.m("enamel"), tint=c * 0.9)
+    _round(k, z, [(r, y0), (r, deep)], "enamel", c * 0.8)
+    for x in (-1, 1):
+        for v in (0.06, t - 0.06):
+            k.block(x * (w - 0.06) - 0.016, x * (w - 0.06) + 0.016, y0 - 0.012, y0, v - 0.016, v + 0.016, "enamel", c * 0.6)
     _round(k, z, [(r * 1.13, y0), (r * 1.11, y0 - 0.05), (r * 1.0, y0 - 0.06), (r * 0.94, y0 - 0.02), (r * 0.94, y0 + 0.07)], "enamel", trim)
     for i in range(8):
         u = (i + 0.5) * math.tau / 8
@@ -763,11 +766,12 @@ def deck(p, form, small):
             k.sheet(np.stack([inn - UP * board, inn]), "timber", c, flip=True)
         # rafters, spaced from the middle so that a longer roof keeps the ones it had
         gap = 0.32 if sweep else 0.55
+        wall = p.thick - 0.02 if p.inside and p.inside.ceiling(p.storeys - 1) is not None else 0.35  # in a house with rooms they end inside the wall, else they would hang in the room
         if p.full or sweep:
             m = int((f.half - 0.1) / gap)
             for i in range(-m, m + 1):
                 x = i * gap
-                far = min(float(f.depth(x)), form.eave + 0.35 if form.kind not in ("lean", "skirt") else form.run)
+                far = min(float(f.depth(x)), form.eave + wall if form.kind not in ("lean", "skirt") else form.run)
                 if far < 0.25:
                     continue
                 ds = np.linspace(0.07, far, 4 if form.curve else 2)

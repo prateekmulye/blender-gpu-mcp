@@ -188,17 +188,18 @@ class Plan:
             self.inside = Inside(self)
         elif b.get("rooms"):
             raise ValueError("rooms says what rooms are used for; set inside to rooms or furnished as well")
-        tight = [(side, b) for side, a, b in self.tighter() if b < WALK <= a] if row else []
+        tight = [(side, b) for side, a, b in self.tighter(least=0.0) if b < WALK <= a] if row else []
         if tight:
             raise ValueError(f"the doorway at its {tight[0][0]} would be only {tight[0][1]:.2f} m wide")
 
-    def tighter(self):
-        """The outer doors that thicker walls at a corner leave less space for: which, and how wide without and with them."""
-        if not self.twin:
+    def tighter(self, before=None, least=0.02):
+        """The outer doors that are narrower than in the same building before, or without its way of building: which, and how wide then and now."""
+        before = before or self.twin
+        if not before:
             return []
         holes = lambda q: {(side, st, h["k"]): h["w"] for side in ("front", "back", "left", "right") for st in range(q.storeys) for i in range(len(q.side(side, st)[3])) for h in [q.opening(side, st, i)] if h and h["kind"] == "door"}
-        old, new = holes(self.twin), holes(self)
-        return [(k[0], float(w), float(new[k])) for k, w in old.items() if k in new and new[k] < w - 0.02]
+        old, new = holes(before), holes(self)
+        return [(k[0], float(w), float(new[k])) for k, w in old.items() if k in new and new[k] < w - least]
 
     def half(self, storey):
         """Half the width and half the depth of a storey (0 is the ground floor)."""
@@ -317,7 +318,8 @@ class Plan:
         if s["porch"] == "front" and not s["skirts"]:
             a, c = self.half(0)
             top = self.floor + min(self.high - 0.1, 2.9)
-            out.append(("porch_roof", Form("lean", a, c, self.porch + 0.35, top, 16.0, 0.0, 0.0, False, self.thick, run=self.porch + 0.35)))
+            side = 0.3 if s["roof"] == "flat" or abs(s["eave"] - 0.3) > 0.04 else 0.25  # never in one plane with the edge of the roof above
+            out.append(("porch_roof", Form("lean", a, c, self.porch + 0.35, top, 16.0, 0.0, 0.0, False, self.thick, run=self.porch + 0.35, side=side)))
         return out
 
     # ------------------------------------------------ the ground it takes
@@ -358,7 +360,7 @@ class Form:
     Height depends only on d and on how far it is to the end of the eave, so two faces that meet on a hip line
     agree there, curved or not. The ridge runs along x; across turns the whole roof by a quarter."""
 
-    def __init__(self, kind, a, c, eave, plate, pitch, curve, lift, across, wall, run=None):
+    def __init__(self, kind, a, c, eave, plate, pitch, curve, lift, across, wall, run=None, side=0.3):
         self.kind, self.a, self.c, self.eave, self.across = kind, a, c, eave, across
         self.A, self.C = a + eave, c + eave
         self.run = run or (2 * self.C if kind == "shed" else self.C)
@@ -380,7 +382,8 @@ class Form:
             r = self.run
             self.faces = [Face(i, h, o, [(0, r, h, h - r)]) for i, h, o in ((0, A, C), (1, C, A), (2, A, C), (3, C, A))]
         elif kind in ("shed", "lean"):
-            self.faces = [Face(0, a + (eave if kind == "shed" else 0.3), C, [(0, self.run, a + (eave if kind == "shed" else 0.3),) + (a + (eave if kind == "shed" else 0.3),)])]
+            over = eave if kind == "shed" else side
+            self.faces = [Face(0, a + over, C, [(0, self.run, a + over, a + over)])]
         else:  # gable
             self.faces = [Face(0, A, C, [(0, C, A, A)]), Face(2, A, C, [(0, C, A, A)])]
 
