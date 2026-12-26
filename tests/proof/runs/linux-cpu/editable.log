@@ -8,23 +8,23 @@
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-00:01.214  blend            | Read blend: "TMP/tmphznku3cm/before.blend"
-.....00:03.687  blend            | Read blend: "TMP/tmphznku3cm/between.blend"
+00:01.167  blend            | Read blend: "TMP/tmp8zf2tyts/before.blend"
+.....00:03.676  blend            | Read blend: "TMP/tmp8zf2tyts/between.blend"
 ............/addon/gpu_mcp_bridge/ops_editable.py:1860: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   v = getattr(x, q.identifier)
 ......../addon/gpu_mcp_bridge/ops_editable.py:1860: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
   v = getattr(x, q.identifier)
-.......00:41.328  render           | Saved: 'TMP/tmphznku3cm/options/last/now.png'
-00:41.699  render           | Saved: 'TMP/tmphznku3cm/options/last/narrow.png'
-00:42.063  render           | Saved: 'TMP/tmphznku3cm/options/last/wide.png'
-.......................00:48.561  blend            | Read blend: "TMP/tmphznku3cm/rests.blend"
-00:48.595  blend            | Read blend: "TMP/tmphznku3cm/rests.blend"
-.00:49.163  blend            | Read blend: "TMP/tmphznku3cm/deleted.blend"
-.00:49.357  blend            | Read blend: "TMP/tmphznku3cm/left-open.blend"
-.00:49.610  blend            | Read blend: "TMP/tmphznku3cm/moved/world.blend"
+.......00:42.157  render           | Saved: 'TMP/tmp8zf2tyts/options/last/now.png'
+00:42.524  render           | Saved: 'TMP/tmp8zf2tyts/options/last/narrow.png'
+00:42.839  render           | Saved: 'TMP/tmp8zf2tyts/options/last/wide.png'
+.......................00:49.163  blend            | Read blend: "TMP/tmp8zf2tyts/rests.blend"
+00:49.199  blend            | Read blend: "TMP/tmp8zf2tyts/rests.blend"
+.00:49.792  blend            | Read blend: "TMP/tmp8zf2tyts/deleted.blend"
+.00:49.983  blend            | Read blend: "TMP/tmp8zf2tyts/left-open.blend"
+.00:50.236  blend            | Read blend: "TMP/tmp8zf2tyts/moved/world.blend"
 .......................
 ----------------------------------------------------------------------
-Ran 79 tests in 57.427s
+Ran 79 tests in 57.678s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

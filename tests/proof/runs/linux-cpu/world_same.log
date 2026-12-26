@@ -33,26 +33,28 @@ test_the_second_half (__main__.Byhand.test_the_second_half) ... ok
 test_two_roofs_in_one_place_are_asked_about (__main__.Byhand.test_two_roofs_in_one_place_are_asked_about) ... ok
 test_what_is_added_after_going_back_is_asked_about_or_stays (__main__.Byhand.test_what_is_added_after_going_back_is_asked_about_or_stays)
 Going back brought a part of yours. What you add to it then is new, also where only a full look can tell. ... ok
+test_what_you_change_on_your_own_constraints_and_modifiers_is_noticed (__main__.Byhand.test_what_you_change_on_your_own_constraints_and_modifiers_is_noticed)
+They were there when the part came back; another target, another input or another point of a curve is new all the same. ... ok
 test_what_you_kept_when_a_step_was_undone_is_taken_in_again (__main__.Byhand.test_what_you_kept_when_a_step_was_undone_is_taken_in_again) ... ok
 test_your_copy_of_a_material_stays_on_your_part_and_goes_nowhere_else (__main__.Byhand.test_your_copy_of_a_material_stays_on_your_part_and_goes_nowhere_else)
-Also when nothing else wears the first one, and the file was saved and opened in between. ... 10:28.075  blend            | Read blend: "TMP/tmp_tqrawbm/world.blend"
-10:28.387  blend            | Read blend: "TMP/tmpqqdt_lqw/world.blend"
-10:28.678  blend            | Read blend: "TMP/tmpc_3nlx9w/world.blend"
-10:31.007  blend            | Read blend: "TMP/tmp9tx1pdlt/world.blend"
-10:31.328  blend            | Read blend: "TMP/tmp3ox6w4bz/world.blend"
-10:31.628  blend            | Read blend: "TMP/tmpdawl46iq/world.blend"
-10:34.527  blend            | Read blend: "TMP/tmprqd_9u7s/world.blend"
-10:34.905  blend            | Read blend: "TMP/tmpx60ij7bp/world.blend"
-10:35.246  blend            | Read blend: "TMP/tmp478x5p5n/world.blend"
-10:37.948  blend            | Read blend: "TMP/tmpcpk5gwmp/world.blend"
-10:38.274  blend            | Read blend: "TMP/tmp0hb7chbq/world.blend"
-10:38.582  blend            | Read blend: "TMP/tmpk7jku6tp/world.blend"
-10:40.978  blend            | Read blend: "TMP/tmpyqvjxs9j/world.blend"
-10:41.281  blend            | Read blend: "TMP/tmppaxatxrp/world.blend"
-10:41.570  blend            | Read blend: "TMP/tmpc_29rbl7/world.blend"
-10:44.484  blend            | Read blend: "TMP/tmpy32hcvtn/world.blend"
-10:44.877  blend            | Read blend: "TMP/tmpfykhu0wv/world.blend"
-10:45.208  blend            | Read blend: "TMP/tmpadueu3zi/world.blend"
+Also when nothing else wears the first one, and the file was saved and opened in between. ... 11:06.838  blend            | Read blend: "TMP/tmpyfllgml2/world.blend"
+11:07.255  blend            | Read blend: "TMP/tmpymixzpb0/world.blend"
+11:07.656  blend            | Read blend: "TMP/tmp8bnw19gt/world.blend"
+11:10.698  blend            | Read blend: "TMP/tmpjnj2x5m5/world.blend"
+11:11.178  blend            | Read blend: "TMP/tmp0abcbx3z/world.blend"
+11:11.585  blend            | Read blend: "TMP/tmp2rljy3ia/world.blend"
+11:14.818  blend            | Read blend: "TMP/tmp4x5g0oq4/world.blend"
+11:15.328  blend            | Read blend: "TMP/tmpzd5yuipu/world.blend"
+11:15.834  blend            | Read blend: "TMP/tmp1v1y2rhn/world.blend"
+11:18.900  blend            | Read blend: "TMP/tmpuk7w2hf8/world.blend"
+11:19.360  blend            | Read blend: "TMP/tmpv9qfxie2/world.blend"
+11:19.729  blend            | Read blend: "TMP/tmpfe4hatee/world.blend"
+11:23.009  blend            | Read blend: "TMP/tmpwwehdhea/world.blend"
+11:23.469  blend            | Read blend: "TMP/tmpcmtfe0z2/world.blend"
+11:23.844  blend            | Read blend: "TMP/tmpv71pkq93/world.blend"
+11:26.829  blend            | Read blend: "TMP/tmpry38k57x/world.blend"
+11:27.233  blend            | Read blend: "TMP/tmpcb7gdocn/world.blend"
+11:27.560  blend            | Read blend: "TMP/tmpx_ney4sw/world.blend"
 ok
 test_a_linked_copy_comes_back_with_its_colours_and_its_tie (__main__.Earlier.test_a_linked_copy_comes_back_with_its_colours_and_its_tie) ... ok
 test_a_part_with_other_faces_is_made_again_and_named (__main__.Earlier.test_a_part_with_other_faces_is_made_again_and_named)
@@ -69,28 +71,28 @@ Undo asks about it. With a yes it makes way, stays in the file, and is named. ..
   v = getattr(x, q.identifier)
 ./addon/gpu_mcp_bridge/ops_editable.py:1860: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
   v = getattr(x, q.identifier)
-12:13.552  blend            | Read blend: "TMP/tmpuwv7e8gf/world.blend"
+13:04.723  blend            | Read blend: "TMP/tmpygl6rfj2/world.blend"
 ok
-test_a_sky_you_kept_outlives_everything (__main__.Sky.test_a_sky_you_kept_outlives_everything) ... 12:13.734  blend            | Read blend: "TMP/tmpxeqm_a4s/world.blend"
-12:13.838  blend            | Read blend: "TMP/tmppzespdmq/world.blend"
-12:13.885  blend            | Read blend: "TMP/tmp3nv2ecf1/world.blend"
-12:13.986  blend            | Read blend: "TMP/tmpe5wysf1t/world.blend"
-12:14.032  blend            | Read blend: "TMP/tmpqbxhms6r/world.blend"
+test_a_sky_you_kept_outlives_everything (__main__.Sky.test_a_sky_you_kept_outlives_everything) ... 13:04.937  blend            | Read blend: "TMP/tmp5d1skgrp/world.blend"
+13:05.050  blend            | Read blend: "TMP/tmpgnzqa79j/world.blend"
+13:05.117  blend            | Read blend: "TMP/tmp65p_8wj1/world.blend"
+13:05.283  blend            | Read blend: "TMP/tmp_hgv_9sa/world.blend"
+13:05.327  blend            | Read blend: "TMP/tmpk0_v9q13/world.blend"
 ok
 test_every_change_to_it_is_asked_about_and_comes_back (__main__.Sky.test_every_change_to_it_is_asked_about_and_comes_back) ... ./tests/whole.py:29: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
   v = getattr(x, k)
 ./tests/whole.py:29: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   v = getattr(x, k)
 ok
-test_nobody_is_asked_about_a_sky_nobody_touched (__main__.Sky.test_nobody_is_asked_about_a_sky_nobody_touched) ... 12:51.927  blend            | Read blend: "TMP/tmpfey49294/world.blend"
-12:51.976  blend            | Read blend: "TMP/tmpt7ff63zl/world.blend"
-12:52.017  blend            | Read blend: "TMP/tmpy8pzh2eb/world.blend"
-12:52.065  blend            | Read blend: "TMP/tmpb7wzkqe7/world.blend"
-12:52.107  blend            | Read blend: "TMP/tmpfl0e5813/world.blend"
+test_nobody_is_asked_about_a_sky_nobody_touched (__main__.Sky.test_nobody_is_asked_about_a_sky_nobody_touched) ... 13:46.770  blend            | Read blend: "TMP/tmpjpmq2jyi/world.blend"
+13:46.813  blend            | Read blend: "TMP/tmpjt36xzrf/world.blend"
+13:46.860  blend            | Read blend: "TMP/tmpe4ulwdeq/world.blend"
+13:46.907  blend            | Read blend: "TMP/tmpnuetp_w7/world.blend"
+13:46.949  blend            | Read blend: "TMP/tmp8zrlfkex/world.blend"
 ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 771.570s
+Ran 33 tests in 826.379s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

@@ -30,36 +30,36 @@ Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 INFO Draco is available, use library at /opt/bl/app/lib/libbf_intern_draco_bridge.so
 INFO MeshOptimizer is available, use library at /opt/bl/app/lib/libbf_intern_meshopt_bridge.so
-04:34:41 | INFO: Starting glTF 2.0 export
-04:34:41 | INFO: Extracting primitive: World a front 1 0 door
-04:34:41 | INFO: Primitives created: 4
-04:34:41 | INFO: Extracting primitive: World a front 1 0 leaf1
-04:34:41 | INFO: Primitives created: 2
-04:34:41 | INFO: Extracting primitive: World a front 1 1 window
-04:34:41 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
-04:34:41 | INFO: Primitives created: 3
-04:34:41 | INFO: Extracting primitive: World a front 1 -1 window
-04:34:41 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
-04:34:41 | INFO: Primitives created: 3
-04:34:41 | INFO: Extracting primitive: World a front 1 wall
-04:34:41 | INFO: Primitives created: 1
-04:34:41 | INFO: Extracting primitive: World a front 2 0 window
-04:34:41 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
-04:34:41 | INFO: Primitives created: 3
-04:34:41 | INFO: Extracting primitive: World a front 2 1 window
-04:34:41 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
-04:34:41 | INFO: Primitives created: 3
-04:34:41 | INFO: Extracting primitive: World a front 2 -1 window
-04:34:41 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
-04:34:41 | INFO: Primitives created: 3
-04:34:41 | INFO: Extracting primitive: World a front 2 wall
-04:34:41 | INFO: Primitives created: 1
-04:34:41 | INFO: Finished glTF 2.0 export in 0.04500770568847656 s
+05:46:30 | INFO: Starting glTF 2.0 export
+05:46:30 | INFO: Extracting primitive: World a front 1 0 door
+05:46:30 | INFO: Primitives created: 4
+05:46:30 | INFO: Extracting primitive: World a front 1 0 leaf1
+05:46:30 | INFO: Primitives created: 2
+05:46:30 | INFO: Extracting primitive: World a front 1 1 window
+05:46:30 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+05:46:30 | INFO: Primitives created: 3
+05:46:30 | INFO: Extracting primitive: World a front 1 -1 window
+05:46:30 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+05:46:30 | INFO: Primitives created: 3
+05:46:30 | INFO: Extracting primitive: World a front 1 wall
+05:46:30 | INFO: Primitives created: 1
+05:46:30 | INFO: Extracting primitive: World a front 2 0 window
+05:46:30 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+05:46:30 | INFO: Primitives created: 3
+05:46:30 | INFO: Extracting primitive: World a front 2 1 window
+05:46:30 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+05:46:30 | INFO: Primitives created: 3
+05:46:30 | INFO: Extracting primitive: World a front 2 -1 window
+05:46:30 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+05:46:30 | INFO: Primitives created: 3
+05:46:30 | INFO: Extracting primitive: World a front 2 wall
+05:46:30 | INFO: Primitives created: 1
+05:46:30 | INFO: Finished glTF 2.0 export in 0.05393075942993164 s
 
-04:34:41 | INFO: Starting glTF 2.0 export
-04:34:41 | INFO: Extracting primitive: World ground
-04:34:41 | INFO: Primitives created: 1
-04:34:41 | INFO: Finished glTF 2.0 export in 0.04425048828125 s
+05:46:30 | INFO: Starting glTF 2.0 export
+05:46:30 | INFO: Extracting primitive: World ground
+05:46:30 | INFO: Primitives created: 1
+05:46:30 | INFO: Finished glTF 2.0 export in 0.052668094635009766 s
 ok
 test_a_hand_changed_part_is_kept_or_asked_about (__main__.Construction.test_a_hand_changed_part_is_kept_or_asked_about) ... ok
 test_a_hull_is_no_cottage_inside (__main__.Construction.test_a_hull_is_no_cottage_inside)
@@ -122,7 +122,7 @@ test_an_add_on_from_before_styles_stops_at_a_styled_world (__main__.Mood.test_an
 It only knows a newer world by a list it has never heard of; otherwise it would colour the ground its own way. ... ok
 test_morning_and_evening_are_two_different_lights (__main__.Mood.test_morning_and_evening_are_two_different_lights)
 The morning is higher, whiter and stronger, so nobody takes one for the other. ... ok
-test_orbit_is_a_black_sky_with_stars (__main__.Mood.test_orbit_is_a_black_sky_with_stars) ... 08:10.128  render           | Saved: 'TMP/tmpb4kpvpbj/sky.png'
+test_orbit_is_a_black_sky_with_stars (__main__.Mood.test_orbit_is_a_black_sky_with_stars) ... 07:41.653  render           | Saved: 'TMP/tmpduzl6a21/sky.png'
 ok
 test_what_is_said_beside_it_wins (__main__.Mood.test_what_is_said_beside_it_wins) ... ok
 test_a_colour_brighter_than_paint_can_be_is_still_ours (__main__.Paint.test_a_colour_brighter_than_paint_can_be_is_still_ours)
@@ -151,7 +151,7 @@ test_four_places_from_new_words_and_seeds (__main__.Whole.test_four_places_from_
 No name of a place is known to the tool: four descriptions, each with two seeds, and each swapped to the style of the next. ... ok
 
 ----------------------------------------------------------------------
-Ran 77 tests in 582.035s
+Ran 77 tests in 546.867s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

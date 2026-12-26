@@ -17,43 +17,43 @@
 Info: No orphaned data-blocks to purge
 INFO Draco is available, use library at /opt/bl/app/lib/libbf_intern_draco_bridge.so
 INFO MeshOptimizer is available, use library at /opt/bl/app/lib/libbf_intern_meshopt_bridge.so
-04:37:55 | INFO: Starting glTF 2.0 export
-04:37:55 | INFO: Extracting primitive: Post
-04:37:55 | INFO: Primitives created: 1
-04:37:55 | INFO: Finished glTF 2.0 export in 0.0041964054107666016 s
+05:55:14 | INFO: Starting glTF 2.0 export
+05:55:14 | INFO: Extracting primitive: Post
+05:55:14 | INFO: Primitives created: 1
+05:55:14 | INFO: Finished glTF 2.0 export in 0.0034732818603515625 s
 ./addon/gpu_mcp_bridge/ops_kits.py:490: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not m or not m.use_nodes:
 
-04:37:55 | INFO: Data are loaded, start creating Blender stuff
-04:37:55 | INFO: Blender create Mesh node Post
-04:37:55 | INFO: glTF import finished in 0.00s
+05:55:14 | INFO: Data are loaded, start creating Blender stuff
+05:55:14 | INFO: Blender create Mesh node Post
+05:55:14 | INFO: glTF import finished in 0.00s
 Info: No orphaned data-blocks to purge
-04:37:55 | INFO: Data are loaded, start creating Blender stuff
-04:37:55 | INFO: Blender create Mesh node Post
-04:37:55 | INFO: glTF import finished in 0.00s
-04:37:55 | INFO: Data are loaded, start creating Blender stuff
-04:37:55 | INFO: Blender create Mesh node Post
-04:37:55 | INFO: glTF import finished in 0.00s
-04:37:55 | INFO: Data are loaded, start creating Blender stuff
-04:37:55 | INFO: Blender create Mesh node Post
-04:37:55 | INFO: glTF import finished in 0.00s
+05:55:14 | INFO: Data are loaded, start creating Blender stuff
+05:55:14 | INFO: Blender create Mesh node Post
+05:55:14 | INFO: glTF import finished in 0.00s
+05:55:15 | INFO: Data are loaded, start creating Blender stuff
+05:55:15 | INFO: Blender create Mesh node Post
+05:55:15 | INFO: glTF import finished in 0.00s
+05:55:15 | INFO: Data are loaded, start creating Blender stuff
+05:55:15 | INFO: Blender create Mesh node Post
+05:55:15 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
-04:37:55 | INFO: Data are loaded, start creating Blender stuff
-04:37:55 | INFO: Blender create Mesh node Post
-04:37:55 | INFO: glTF import finished in 0.00s
-04:37:55 | INFO: Data are loaded, start creating Blender stuff
-04:37:55 | INFO: Blender create Mesh node Post
-04:37:55 | INFO: glTF import finished in 0.00s
-04:37:55 | INFO: Data are loaded, start creating Blender stuff
-04:37:55 | INFO: Blender create Mesh node Post
-04:37:55 | INFO: glTF import finished in 0.00s
+05:55:15 | INFO: Data are loaded, start creating Blender stuff
+05:55:15 | INFO: Blender create Mesh node Post
+05:55:15 | INFO: glTF import finished in 0.00s
+05:55:15 | INFO: Data are loaded, start creating Blender stuff
+05:55:15 | INFO: Blender create Mesh node Post
+05:55:15 | INFO: glTF import finished in 0.00s
+05:55:15 | INFO: Data are loaded, start creating Blender stuff
+05:55:15 | INFO: Blender create Mesh node Post
+05:55:15 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
-04:37:56 | INFO: Data are loaded, start creating Blender stuff
-04:37:56 | INFO: Blender create Mesh node Post
-04:37:56 | INFO: glTF import finished in 0.00s
-04:37:56 | INFO: Data are loaded, start creating Blender stuff
-04:37:56 | INFO: Blender create Mesh node Post
-04:37:56 | INFO: glTF import finished in 0.00s
+05:55:15 | INFO: Data are loaded, start creating Blender stuff
+05:55:15 | INFO: Blender create Mesh node Post
+05:55:15 | INFO: glTF import finished in 0.00s
+05:55:15 | INFO: Data are loaded, start creating Blender stuff
+05:55:15 | INFO: Blender create Mesh node Post
+05:55:15 | INFO: glTF import finished in 0.00s
 ...............Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
@@ -70,31 +70,31 @@ Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
-04:37:56 | INFO: Data are loaded, start creating Blender stuff
-04:37:56 | INFO: Blender create Mesh node Post
-04:37:56 | INFO: glTF import finished in 0.00s
-04:37:56 | INFO: Data are loaded, start creating Blender stuff
-04:37:56 | INFO: Blender create Mesh node Post
-04:37:56 | INFO: glTF import finished in 0.00s
+05:55:16 | INFO: Data are loaded, start creating Blender stuff
+05:55:16 | INFO: Blender create Mesh node Post
+05:55:16 | INFO: glTF import finished in 0.00s
+05:55:16 | INFO: Data are loaded, start creating Blender stuff
+05:55:16 | INFO: Blender create Mesh node Post
+05:55:16 | INFO: glTF import finished in 0.00s
 ..Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
-04:37:57 | INFO: Data are loaded, start creating Blender stuff
-04:37:57 | INFO: Blender create Mesh node Post
-04:37:57 | INFO: glTF import finished in 0.00s
-04:37:57 | INFO: Data are loaded, start creating Blender stuff
-04:37:57 | INFO: Blender create Mesh node Post
-04:37:57 | INFO: glTF import finished in 0.00s
+05:55:16 | INFO: Data are loaded, start creating Blender stuff
+05:55:16 | INFO: Blender create Mesh node Post
+05:55:16 | INFO: glTF import finished in 0.00s
+05:55:16 | INFO: Data are loaded, start creating Blender stuff
+05:55:16 | INFO: Blender create Mesh node Post
+05:55:16 | INFO: glTF import finished in 0.00s
 ..Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
-04:37:57 | INFO: Data are loaded, start creating Blender stuff
-04:37:57 | INFO: Blender create Mesh node Post
-04:37:57 | INFO: glTF import finished in 0.00s
+05:55:16 | INFO: Data are loaded, start creating Blender stuff
+05:55:16 | INFO: Blender create Mesh node Post
+05:55:16 | INFO: glTF import finished in 0.00s
 ...Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
-04:37:57 | INFO: Data are loaded, start creating Blender stuff
-04:37:57 | INFO: Blender create Mesh node Post
-04:37:57 | INFO: glTF import finished in 0.00s
+05:55:16 | INFO: Data are loaded, start creating Blender stuff
+05:55:16 | INFO: Blender create Mesh node Post
+05:55:16 | INFO: glTF import finished in 0.00s
 ....../addon/gpu_mcp_bridge/ops_style.py:777: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   group = sc.compositing_node_group
 ./addon/gpu_mcp_bridge/ops_style.py:885: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
@@ -110,115 +110,115 @@ Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
-04:37:59 | INFO: Data are loaded, start creating Blender stuff
-04:37:59 | INFO: Blender create Mesh node Post
-04:37:59 | INFO: glTF import finished in 0.00s
+05:55:18 | INFO: Data are loaded, start creating Blender stuff
+05:55:18 | INFO: Blender create Mesh node Post
+05:55:18 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
-04:37:59 | INFO: Data are loaded, start creating Blender stuff
-04:37:59 | INFO: Blender create Mesh node Post
-04:37:59 | INFO: glTF import finished in 0.00s
-04:37:59 | INFO: Data are loaded, start creating Blender stuff
-04:37:59 | INFO: Blender create Mesh node Post
-04:37:59 | INFO: glTF import finished in 0.00s
+05:55:18 | INFO: Data are loaded, start creating Blender stuff
+05:55:18 | INFO: Blender create Mesh node Post
+05:55:18 | INFO: glTF import finished in 0.00s
+05:55:18 | INFO: Data are loaded, start creating Blender stuff
+05:55:18 | INFO: Blender create Mesh node Post
+05:55:18 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
-04:38:19 | INFO: Starting glTF 2.0 export
-04:38:19 | INFO: Extracting primitive: Kiste ö
-04:38:19 | INFO: Primitives created: 1
-04:38:19 | INFO: Finished glTF 2.0 export in 0.004008769989013672 s
+05:55:36 | INFO: Starting glTF 2.0 export
+05:55:36 | INFO: Extracting primitive: Kiste ö
+05:55:36 | INFO: Primitives created: 1
+05:55:36 | INFO: Finished glTF 2.0 export in 0.0033779144287109375 s
 
-04:38:20 | INFO: Data are loaded, start creating Blender stuff
-04:38:20 | INFO: Blender create Mesh node Kiste ö
-04:38:20 | INFO: glTF import finished in 0.01s
+05:55:37 | INFO: Data are loaded, start creating Blender stuff
+05:55:37 | INFO: Blender create Mesh node Kiste ö
+05:55:37 | INFO: glTF import finished in 0.01s
 Info: No orphaned data-blocks to purge
-04:38:22 | INFO: Data are loaded, start creating Blender stuff
-04:38:22 | INFO: Blender create Mesh node Kiste ö
-04:38:22 | INFO: glTF import finished in 0.00s
+05:55:39 | INFO: Data are loaded, start creating Blender stuff
+05:55:39 | INFO: Blender create Mesh node Kiste ö
+05:55:39 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
-04:38:34 | INFO: Data are loaded, start creating Blender stuff
-04:38:34 | INFO: Blender create Mesh node Post
-04:38:34 | INFO: glTF import finished in 0.00s
+05:55:50 | INFO: Data are loaded, start creating Blender stuff
+05:55:50 | INFO: Blender create Mesh node Post
+05:55:50 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
-04:38:34 | INFO: Data are loaded, start creating Blender stuff
-04:38:34 | INFO: Blender create Mesh node Post
-04:38:34 | INFO: glTF import finished in 0.00s
+05:55:50 | INFO: Data are loaded, start creating Blender stuff
+05:55:50 | INFO: Blender create Mesh node Post
+05:55:50 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
-04:38:34 | INFO: Data are loaded, start creating Blender stuff
-04:38:34 | INFO: Blender create Mesh node Post
-04:38:34 | INFO: glTF import finished in 0.00s
-04:38:34 | INFO: Data are loaded, start creating Blender stuff
-04:38:34 | INFO: Blender create Mesh node Post
-04:38:34 | INFO: glTF import finished in 0.00s
+05:55:51 | INFO: Data are loaded, start creating Blender stuff
+05:55:51 | INFO: Blender create Mesh node Post
+05:55:51 | INFO: glTF import finished in 0.00s
+05:55:51 | INFO: Data are loaded, start creating Blender stuff
+05:55:51 | INFO: Blender create Mesh node Post
+05:55:51 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
-04:38:35 | INFO: Data are loaded, start creating Blender stuff
-04:38:35 | INFO: Blender create Mesh node Post
-04:38:35 | INFO: glTF import finished in 0.00s
+05:55:51 | INFO: Data are loaded, start creating Blender stuff
+05:55:51 | INFO: Blender create Mesh node Post
+05:55:51 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
-04:38:35 | INFO: Data are loaded, start creating Blender stuff
-04:38:35 | INFO: Blender create Mesh node Post
-04:38:35 | INFO: glTF import finished in 0.00s
-04:38:35 | INFO: Data are loaded, start creating Blender stuff
-04:38:35 | INFO: Blender create Mesh node Post
-04:38:35 | INFO: glTF import finished in 0.00s
+05:55:51 | INFO: Data are loaded, start creating Blender stuff
+05:55:51 | INFO: Blender create Mesh node Post
+05:55:51 | INFO: glTF import finished in 0.00s
+05:55:51 | INFO: Data are loaded, start creating Blender stuff
+05:55:51 | INFO: Blender create Mesh node Post
+05:55:51 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
-04:38:35 | INFO: Data are loaded, start creating Blender stuff
-04:38:35 | INFO: Blender create Mesh node Post
-04:38:35 | INFO: glTF import finished in 0.01s
-04:38:35 | INFO: Data are loaded, start creating Blender stuff
-04:38:35 | INFO: Blender create Mesh node Post
-04:38:35 | INFO: glTF import finished in 0.00s
+05:55:51 | INFO: Data are loaded, start creating Blender stuff
+05:55:51 | INFO: Blender create Mesh node Post
+05:55:51 | INFO: glTF import finished in 0.00s
+05:55:51 | INFO: Data are loaded, start creating Blender stuff
+05:55:51 | INFO: Blender create Mesh node Post
+05:55:51 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
-04:38:35 | INFO: Data are loaded, start creating Blender stuff
-04:38:35 | INFO: Blender create Mesh node Post
-04:38:35 | INFO: glTF import finished in 0.00s
-00:41.070  blend            | Read blend: "TMP/tmpjhpqhsd4/user-test_the_kit_stays_as_it_was_whatever_is_done_to_the_world/mine.blend"
+05:55:51 | INFO: Data are loaded, start creating Blender stuff
+05:55:51 | INFO: Blender create Mesh node Post
+05:55:51 | INFO: glTF import finished in 0.00s
+00:37.693  blend            | Read blend: "TMP/tmp_q24t4d_/user-test_the_kit_stays_as_it_was_whatever_is_done_to_the_world/mine.blend"
 .Info: Saved as "mine.blend"
 Info: No orphaned data-blocks to purge
-04:38:35 | INFO: Data are loaded, start creating Blender stuff
-04:38:35 | INFO: Blender create Mesh node Post
-04:38:35 | INFO: glTF import finished in 0.00s
+05:55:51 | INFO: Data are loaded, start creating Blender stuff
+05:55:51 | INFO: Blender create Mesh node Post
+05:55:51 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
-04:38:36 | INFO: Starting glTF 2.0 export
-04:38:36 | INFO: Extracting primitive: Post
-04:38:36 | INFO: Primitives created: 1
-04:38:36 | INFO: Finished glTF 2.0 export in 0.004709959030151367 s
+05:55:52 | INFO: Starting glTF 2.0 export
+05:55:52 | INFO: Extracting primitive: Post
+05:55:52 | INFO: Primitives created: 1
+05:55:52 | INFO: Finished glTF 2.0 export in 0.004147052764892578 s
 
-04:38:36 | INFO: Data are loaded, start creating Blender stuff
-04:38:36 | INFO: Blender create Mesh node Post
-04:38:36 | INFO: glTF import finished in 0.00s
+05:55:52 | INFO: Data are loaded, start creating Blender stuff
+05:55:52 | INFO: Blender create Mesh node Post
+05:55:52 | INFO: glTF import finished in 0.00s
 ...Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
-04:38:40 | INFO: Starting glTF 2.0 export
-04:38:40 | INFO: Extracting primitive: Post
-04:38:40 | INFO: Primitives created: 1
-04:38:40 | INFO: Finished glTF 2.0 export in 0.0036470890045166016 s
+05:55:57 | INFO: Starting glTF 2.0 export
+05:55:57 | INFO: Extracting primitive: Post
+05:55:57 | INFO: Primitives created: 1
+05:55:57 | INFO: Finished glTF 2.0 export in 0.0033631324768066406 s
 
-04:38:40 | INFO: Data are loaded, start creating Blender stuff
-04:38:40 | INFO: Blender create Mesh node Post
-04:38:40 | INFO: glTF import finished in 0.00s
+05:55:57 | INFO: Data are loaded, start creating Blender stuff
+05:55:57 | INFO: Blender create Mesh node Post
+05:55:57 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
-04:38:40 | INFO: Starting glTF 2.0 export
-04:38:40 | INFO: Extracting primitive: Post
-04:38:40 | INFO: Primitives created: 1
-04:38:40 | INFO: Finished glTF 2.0 export in 0.008044719696044922 s
+05:55:57 | INFO: Starting glTF 2.0 export
+05:55:57 | INFO: Extracting primitive: Post
+05:55:57 | INFO: Primitives created: 1
+05:55:57 | INFO: Finished glTF 2.0 export in 0.002907276153564453 s
 
-04:38:40 | INFO: Data are loaded, start creating Blender stuff
-04:38:40 | INFO: Blender create Mesh node Post
-04:38:40 | INFO: glTF import finished in 0.00s
+05:55:57 | INFO: Data are loaded, start creating Blender stuff
+05:55:57 | INFO: Blender create Mesh node Post
+05:55:57 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
-04:38:40 | INFO: Starting glTF 2.0 export
-04:38:40 | INFO: Extracting primitive: Post
-04:38:40 | INFO: Primitives created: 1
-04:38:40 | INFO: Finished glTF 2.0 export in 0.003282308578491211 s
+05:55:57 | INFO: Starting glTF 2.0 export
+05:55:57 | INFO: Extracting primitive: Post
+05:55:57 | INFO: Primitives created: 1
+05:55:57 | INFO: Finished glTF 2.0 export in 0.003635406494140625 s
 
-04:38:40 | INFO: Data are loaded, start creating Blender stuff
-04:38:40 | INFO: Blender create Mesh node Post
-04:38:40 | INFO: glTF import finished in 0.00s
-04:38:40 | INFO: Data are loaded, start creating Blender stuff
-04:38:40 | INFO: Blender create Mesh node Post
-04:38:40 | INFO: glTF import finished in 0.00s
+05:55:57 | INFO: Data are loaded, start creating Blender stuff
+05:55:57 | INFO: Blender create Mesh node Post
+05:55:57 | INFO: glTF import finished in 0.00s
+05:55:57 | INFO: Data are loaded, start creating Blender stuff
+05:55:57 | INFO: Blender create Mesh node Post
+05:55:57 | INFO: glTF import finished in 0.00s
 ...........Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
@@ -231,24 +231,24 @@ Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
-04:38:43 | INFO: Data are loaded, start creating Blender stuff
-04:38:43 | INFO: Blender create Mesh node Post
-04:38:43 | INFO: glTF import finished in 0.00s
+05:56:00 | INFO: Data are loaded, start creating Blender stuff
+05:56:00 | INFO: Blender create Mesh node Post
+05:56:00 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
-04:38:43 | INFO: Data are loaded, start creating Blender stuff
-04:38:43 | INFO: Blender create Mesh node Post
-04:38:43 | INFO: glTF import finished in 0.00s
+05:56:00 | INFO: Data are loaded, start creating Blender stuff
+05:56:00 | INFO: Blender create Mesh node Post
+05:56:00 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
-04:38:43 | INFO: Data are loaded, start creating Blender stuff
-04:38:43 | INFO: Blender create Mesh node Post
-04:38:43 | INFO: glTF import finished in 0.00s
+05:56:00 | INFO: Data are loaded, start creating Blender stuff
+05:56:00 | INFO: Blender create Mesh node Post
+05:56:00 | INFO: glTF import finished in 0.00s
 .Info: No orphaned data-blocks to purge
-04:38:43 | INFO: Data are loaded, start creating Blender stuff
-04:38:43 | INFO: Blender create Mesh node Post
-04:38:43 | INFO: glTF import finished in 0.00s
+05:56:00 | INFO: Data are loaded, start creating Blender stuff
+05:56:00 | INFO: Blender create Mesh node Post
+05:56:00 | INFO: glTF import finished in 0.00s
 ..
 ----------------------------------------------------------------------
-Ran 62 tests in 48.766s
+Ran 62 tests in 46.578s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

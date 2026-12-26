@@ -1,9 +1,9 @@
 {
  "suite": "tests/world_same.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/world_same.py",
- "date": "2026-12-26 05:12 UTC",
- "seconds": 772,
- "commit": "0171050efada",
+ "date": "2026-12-26 05:55 UTC",
+ "seconds": 827,
+ "commit": "1476d752d708",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "e1358076850cc805",
- "product": "d44cf5768e87326c",
+ "tests": "f9bad23a604ca035",
+ "product": "58661d1331786a7d",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -51,6 +51,19 @@
    "line": "self.same(want, (did, said, way))",
    "times": 120,
    "checks": []
+  },
+  {
+   "claim": "After going back, another target, weight, input, angle or curve point on your own constraints and modifiers is noticed, and undo asks before it would be lost",
+   "line": "self.assertEqual(bool(asked), kind != \"nothing\")",
+   "times": 8,
+   "checks": [
+    {
+     "what": "bool(asked)",
+     "measured": true,
+     "is": "==",
+     "limit": true
+    }
+   ]
   }
  ]
 }
