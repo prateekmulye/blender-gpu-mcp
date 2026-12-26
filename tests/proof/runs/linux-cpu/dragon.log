@@ -55,7 +55,7 @@ ok  water_spray: {"drops":1300,"frames":[146,294],"splashes":[{"drop_mm":[6.9,47
 err water_spray: an object named Splash already exists; replace makes this spray again
 err water_spray: Long has no bone named wing
 ok  water_spray: {"drops":4000,"frames":[275,343],"splashes":[{"drop_mm":[15.7,178.4],"drops":4000,"t":11.4}],"spray":"Fall"}
-ok  water_spray: {"drops":4000,"frames":[275,343],"splashes":[{"drop_mm":[7.4,10],"drops":4000,"frames":[275,323],"haze":"Fall Haze 1","t":11.4}],"spray":"Fall"}
+ok  water_spray: {"drops":4000,"frames":[275,343],"render":"volume bounces raised to 4 for white vapour; haze_light above 0 does without","splashes":[{"drop_mm":[7.4,10],"drops":4000,"fra
 ok  water_spray: {"drops":4000,"frames":[275,343],"splashes":[{"drop_mm":[15.7,178.4],"drops":4000,"t":11.4}],"spray":"Fall"}
 ok  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\":[\"edit_keys\"]}",
 err water_spray: haze needs a single splash with at: it hangs where something hard hit the water
@@ -88,9 +88,6 @@ ok  dragon_act: {"dragon":"Unflown","fish":[],"frames":[1,49],"head_off_target_c
 ok  camera_shots: {"frame_end":337,"shots":[{"camera":"Still","fastest_move_m_s":0,"fastest_turn_deg_s":33.4,"frames":[3,24]}]}
 ok  camera_shots: {"frame_end":337,"shots":[{"camera":"Still","fastest_move_m_s":0,"fastest_turn_deg_s":187.7,"frames":[3,24]}]}
 ok  markers: {"markers":[{"camera":"Wide","frame":1,"name":"Wide"},{"camera":"Close","frame":121,"name":"Close"}]}
-ok  camera_shots: {"frame_end":337,"shots":[{"camera":"Shaken","fastest_move_m_s":0.2,"fastest_turn_deg_s":18,"frames":[3,48]}]}
-ok  camera_shots: {"frame_end":337,"shots":[{"camera":"Shaken","fastest_move_m_s":19.7,"fastest_turn_deg_s":24.7,"frames":[3,48]}]}
-ok  markers: {"markers":[{"camera":"Wide","frame":1,"name":"Wide"},{"camera":"Close","frame":121,"name":"Close"}]}
 err camera_shots: Long has no bone named wing
 ok  add_light: {"energy":3,"name":"Sunny"}
 ok  sun_glow: {"distance_m":9000,"note":"cameras need to see that far: camera_lens clip_end","sun":"Sun Glow","toward":[0,-0.866,0.5]}
@@ -99,5 +96,53 @@ ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_o
 ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
 ok  sun_glow: {"distance_m":9000,"note":"cameras need to see that far: camera_lens clip_end","sun":"Dawn","toward":[0,-0.866,0.5]}
 ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
-ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":14.74,"si
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":13.82,"si
+ok  reset_scene: {"ok":true}
+ok  water_spray: {"drops":200,"frames":[26,61],"render":"volume bounces raised to 4 for white vapour; haze_light above 0 does without","splashes":[{"drop_mm":[10.9,65.6],"drops":200,"fram
+ok  water_spray: {"drops":200,"frames":[26,61],"splashes":[{"drop_mm":[10.9,65.6],"drops":200,"frames":[25,145],"haze":"Old Haze 1","t":1}],"spray":"Old"}
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":5,"scene":"Scene","worlds_you_can_edit":[]}
+ok  water_spray: {"drops":200,"frames":[26,61],"splashes":[{"drop_mm":[10.9,65.6],"drops":200,"t":1}],"spray":"Sp"}
+ok  water_spray: {"drops":200,"frames":[26,61],"splashes":[{"drop_mm":[10.9,65.6],"drops":200,"t":1}],"spray":"Old"}
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":5,"scene":"Scene","worlds_you_can_edit":[]}
+ok  water_spray: {"drops":200,"frames":[50,85],"splashes":[{"drop_mm":[10.9,65.6],"drops":200,"frames":[49,169],"haze":"Old Haze 1","t":2}],"spray":"Big Fall"}
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":5,"scene":"Scene","worlds_you_can_edit":[]}
+ok  water_spray: {"drops":200,"frames":[26,61],"kept":["Old Haze 1 Move"],"note":"changed by hand on vapour that was made again or taken away: kept in the file, not in use","splashes":[{"
+ok  water_spray: {"drops":200,"frames":[26,61],"kept":["Repainted"],"note":"changed by hand on vapour that was made again or taken away: kept in the file, not in use","splashes":[{"drop_m
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":4,"scene":"Scene","worlds_you_can_edit":[]}
+ok  reset_scene: {"ok":true}
+ok  water_spray: {"drops":200,"frames":[26,61],"render":"volume bounces raised to 4 for white vapour; haze_light above 0 does without","splashes":[{"drop_mm":[10.9,65.6],"drops":200,"fram
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":2,"scene":"Scene","worlds_you_can_edit":[]}
+ok  water_spray: {"drops":200,"frames":[26,61],"splashes":[{"drop_mm":[10.9,65.6],"drops":200,"t":1}],"spray":"Sp"}
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":1,"scene":"Scene","worlds_you_can_edit":[]}
+ok  water_spray: {"drops":200,"frames":[26,61],"splashes":[{"drop_mm":[10.9,65.6],"drops":200,"t":1}],"spray":"Sp.001"}
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":1,"scene":"Scene","worlds_you_can_edit":[]}
+ok  reset_scene: {"ok":true}
+ok  water_spray: {"drops":200,"frames":[26,61],"render":"volume bounces raised to 4 for white vapour; haze_light above 0 does without","splashes":[{"drop_mm":[10.9,65.6],"drops":200,"fram
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":3,"scene":"Scene","worlds_you_can_edit":[]}
+ok  water_spray: {"drops":200,"frames":[26,61],"splashes":[{"drop_mm":[10.9,65.6],"drops":200,"t":1}],"spray":"Twin"}
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":3,"scene":"Scene","worlds_you_can_edit":[]}
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Sp Haze 1","size":[1,1,1],"top":0.5}
+ok  water_spray: {"drops":200,"frames":[26,61],"render":"volume bounces raised to 4 for white vapour; haze_light above 0 does without","splashes":[{"drop_mm":[10.9,65.6],"drops":200,"fram
+ok  water_spray: {"drops":200,"frames":[26,61],"splashes":[{"drop_mm":[10.9,65.6],"drops":200,"t":1}],"spray":"Sp"}
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":2,"scene":"Scene","worlds_you_can_edit":[]}
+ok  camera_shots: {"frame_end":432,"shots":[{"camera":"Shaken 2","fastest_move_m_s":0,"fastest_turn_deg_s":22.7,"frames":[1,72]},{"camera":"Shaken 5","fastest_move_m_s":0,"fastest_turn_deg
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":"Shaken 100","missing_images":[],"missing_linked_files":[],"objects":8,"scene":"Scene","worlds_you_can_edit":[]}
+ok  reset_scene: {"ok":true}
+ok  dragon_new: {"armature":"Ember","bones":94,"length_m":26,"objects":["Ember Body","Ember Mane"],"vertices":102804}
+ok  dragon_act: {"dragon":"Ember","fish":[],"frames":[1,97],"head_off_target_cm":0,"most_lean_deg":4,"most_pull_g":0.65,"speed_m_s":[2.6,5],"splashes":[]}
+ok  dragon_fire: {"fire":"Blaze","frames":[11,91],"light":"Blaze Light","reach_m":9}
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":5,"scene":"Scene","worlds_you_can_edit":[]}
 DRAGON CHECK PASSED
