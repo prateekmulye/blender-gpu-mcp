@@ -1,0 +1,68 @@
+{
+ "suite": "tests/live_render_after.py",
+ "command": "python3 tests/live_render_after.py target/release/blender-gpu-mcp",
+ "date": "2026-12-26 02:03 UTC",
+ "seconds": 92,
+ "commit": "ff038184989c",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "d4e76a0bdb6f6738",
+ "product": "1e3c671403bdb7d8",
+ "calls": 21,
+ "refused": 2,
+ "claims": [
+  {
+   "claim": "A sequence or a pack for a video model shows the right moments also when the timeline plays as it begins",
+   "line": "check(f\"with the timeline playing, the first picture is the same ({tool})\"",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "A timeline that a render stopped plays on afterwards",
+   "line": "check(f\"and it plays on afterwards ({tool})\"",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "Going back from the large view, or to another workspace, right after a render brings the 3D view back",
+   "line": "check(\"a click on Back to Previous right after a render brings the 3D view back\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A click or key on a finished picture only brings the scene back and changes nothing in it",
+   "line": "check(\"a click on the picture brings the scene back and does nothing else\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A file saved while a finished picture is shown opens with the 3D view",
+   "line": "check(\"a file saved while the picture is shown opens with the 3D view\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Closing the window that Blender renders in leaves no unfinished picture, and the reply says so",
+   "line": "check(\"when its window is closed the reply says so\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "After another file was opened in the middle of a sequence, no reply says how to render the rest from the new scene",
+   "line": "check(\"after another file was opened no reply says how to render the rest\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A pack for a video model leaves the scene its own samples",
+   "line": "check(\"a pack for a video model leaves the scene its own samples\"",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

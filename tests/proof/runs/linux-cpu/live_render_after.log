@@ -1,0 +1,23 @@
+  13 s ok   the picture is still shown when the artist goes on
+  13 s ok   a click on the picture brings the scene back and does nothing else
+  15 s ok   the picture is still shown when the artist goes on
+  15 s ok   and so does a key pressed over it
+  17 s ok   the picture is still shown when the artist goes on
+  27 s ok   a click on Back to Previous right after a render brings the 3D view back
+  28 s ok   the picture is still shown when the artist goes on
+  33 s ok   and so does a click on another workspace
+  34 s ok   the picture is still shown when the artist goes on
+  42 s ok   the 3D view comes back too when a script leaves the large view
+  43 s ok   the picture is still shown when the artist goes on
+  52 s ok   or shows another workspace for a while
+  54 s ok   the picture is still shown when the artist goes on
+  55 s ok   a file saved while the picture is shown opens with the 3D view
+  67 s ok   with the timeline playing, the first picture is the same (render_animation)
+  67 s ok   and it plays on afterwards (render_animation)
+  77 s ok   with the timeline playing, the first picture is the same (layers_render)
+  77 s ok   and it plays on afterwards (layers_render)
+  87 s ok   with the timeline playing, the first picture is the same (handoff_pack)
+  87 s ok   and it plays on afterwards (handoff_pack)
+  87 s ok   a pack for a video model leaves the scene its own samples
+  90 s ok   when its window is closed the reply says so
+  92 s ok   after another file was opened no reply says how to render the rest
