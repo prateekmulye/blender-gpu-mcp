@@ -14,7 +14,7 @@
    "refused": 0
   },
   "handoff_pack": {
-   "ok": 0,
+   "ok": 4,
    "refused": 1
   },
   "layers_render": {
@@ -30,12 +30,12 @@
    "refused": 0
   },
   "render": {
-   "ok": 4,
+   "ok": 8,
    "refused": 3
   },
   "render_animation": {
-   "ok": 10,
-   "refused": 12
+   "ok": 15,
+   "refused": 13
   },
   "render_passes": {
    "ok": 0,

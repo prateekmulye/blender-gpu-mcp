@@ -1,30 +1,32 @@
   14 s ok   the picture is still shown when the artist goes on
   15 s ok   a click on the picture brings the scene back and does nothing else
-  18 s ok   the picture is still shown when the artist goes on
-  19 s ok   and so does a key pressed over it
-  32 s ok   the picture is still shown when the artist goes on
-  39 s ok   a click on Back to Previous right after a render brings the 3D view back
+  17 s ok   the picture is still shown when the artist goes on
+  18 s ok   and so does a key pressed over it
+  20 s ok   the picture is still shown when the artist goes on
+  38 s ok   a click on Back to Previous right after a render brings the 3D view back
   41 s ok   the picture is still shown when the artist goes on
-  46 s ok   and so does a click on another workspace
-  48 s ok   the picture is still shown when the artist goes on
-  56 s ok   the 3D view comes back too when a script leaves the large view
-  58 s ok   the picture is still shown when the artist goes on
-  68 s ok   or shows another workspace for a while
-  70 s ok   the picture is still shown when the artist goes on
-  72 s ok   a file saved while the picture is shown opens with the 3D view
-  92 s ok   with the timeline playing, the first picture is the same (render_animation)
-  92 s ok   and it plays on afterwards (render_animation)
- 103 s ok   with the timeline playing, the first picture is the same (layers_render)
- 103 s ok   and it plays on afterwards (layers_render)
- 115 s ok   with the timeline playing, the first picture is the same (handoff_pack)
- 115 s ok   and it plays on afterwards (handoff_pack)
- 115 s ok   a pack for a video model leaves the scene its own samples
- 152 s ok   the time left is never more than the pictures still to come can take
- 155 s ok   when its window is closed the reply says so
- 156 s ok   after the window was turned to another scene a render is refused once, by name
- 157 s ok   and the assistant can go back
- 158 s ok   or go on there when it asks again
- 160 s ok   work done by hand just before the window was turned is told
- 162 s ok   also when they turned it back before the assistant looked
- 163 s ok   and when it only read in the other scene, which is not called the one it works in
- 167 s ok   after another file was opened no reply says how to render the rest
+  47 s ok   and so does a click on another workspace
+  50 s ok   the picture is still shown when the artist goes on
+  58 s ok   the 3D view comes back too when a script leaves the large view
+  60 s ok   the picture is still shown when the artist goes on
+  70 s ok   or shows another workspace for a while
+  72 s ok   the picture is still shown when the artist goes on
+  75 s ok   a file saved while the picture is shown opens with the 3D view
+  94 s ok   with the timeline playing, the first picture is the same (render_animation)
+  94 s ok   and it plays on afterwards (render_animation)
+ 105 s ok   with the timeline playing, the first picture is the same (layers_render)
+ 105 s ok   and it plays on afterwards (layers_render)
+ 118 s ok   with the timeline playing, the first picture is the same (handoff_pack)
+ 118 s ok   and it plays on afterwards (handoff_pack)
+ 118 s ok   a pack for a video model leaves the scene its own samples
+ 154 s ok   the time left is never more than the pictures still to come can take
+ 157 s ok   when its window is closed the reply says so
+ 159 s ok   after the window was turned to another scene a render is refused once, by name
+ 160 s ok   and the assistant can go back
+ 162 s ok   or go on there when it asks again
+ 164 s ok   what an animation moves in another frame is not told as work done by hand
+ 165 s ok   but a move by hand there is
+ 167 s ok   work done by hand just before the window was turned is told
+ 169 s ok   also when they turned it back before the assistant looked
+ 170 s ok   and when it only read in the other scene, which is not called the one it works in
+ 174 s ok   after another file was opened no reply says how to render the rest

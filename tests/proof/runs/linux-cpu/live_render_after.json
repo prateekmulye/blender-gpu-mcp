@@ -1,9 +1,9 @@
 {
  "suite": "tests/live_render_after.py",
  "command": "python3 tests/live_render_after.py target/release/blender-gpu-mcp",
- "date": "2026-12-26 05:34 UTC",
- "seconds": 167,
- "commit": "e7bb0b78d6ee",
+ "date": "2026-12-26 07:34 UTC",
+ "seconds": 174,
+ "commit": "ca98d17b0149",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,9 +11,9 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "bba82d949e6458c3",
- "product": "d895c24477df5379",
- "calls": 29,
+ "tests": "fef110ea4c8047d9",
+ "product": "372837fe8cda399c",
+ "calls": 34,
  "refused": 6,
  "claims": [
   {
@@ -85,6 +85,12 @@
   {
    "claim": "The same holds when the window was turned back before the assistant looked",
    "line": "check(\"also when they turned it back before the assistant looked\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "What an animation moves in another frame is not told as work done by hand",
+   "line": "check(\"what an animation moves in another frame",
    "times": 1,
    "checks": []
   }

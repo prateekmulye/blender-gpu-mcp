@@ -14,15 +14,15 @@
    "refused": 0
   },
   "handoff_pack": {
-   "ok": 4,
+   "ok": 8,
    "refused": 0
   },
   "render": {
-   "ok": 4,
+   "ok": 8,
    "refused": 8
   },
   "render_animation": {
-   "ok": 5,
+   "ok": 13,
    "refused": 0
   },
   "set_camera": {

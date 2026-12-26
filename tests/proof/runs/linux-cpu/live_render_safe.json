@@ -1,9 +1,9 @@
 {
  "suite": "tests/live_render_safe.py",
  "command": "python3 tests/live_render_safe.py target/release/blender-gpu-mcp",
- "date": "2026-12-26 05:35 UTC",
- "seconds": 224,
- "commit": "e7bb0b78d6ee",
+ "date": "2026-12-26 07:36 UTC",
+ "seconds": 298,
+ "commit": "ca98d17b0149",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "c1e07c62c0a161e6",
- "product": "d895c24477df5379",
- "calls": 38,
- "refused": 22,
+ "tests": "0f75876e9ec56cb8",
+ "product": "372837fe8cda399c",
+ "calls": 51,
+ "refused": 23,
  "claims": [
   {
    "claim": "In the open window a render always takes the assistant's own scene, also when another window shows a different one",
@@ -80,6 +80,18 @@
    "claim": "A picture that a full disk cut off never replaces an earlier one, and the reply says why",
    "line": "check(f\"a picture that a full disk cut off replaces nothing, and the reply says why ({tool})\"",
    "times": 5,
+   "checks": []
+  },
+  {
+   "claim": "An Esc pressed before a render does not stop it, also when the mouse moves",
+   "line": "check(\"an Esc from before a render does not stop it",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "After an Esc the same render can be made again at once",
+   "line": "check(\"after an Esc the same render can be made",
+   "times": 1,
    "checks": []
   }
  ]

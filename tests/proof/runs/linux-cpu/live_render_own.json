@@ -1,9 +1,9 @@
 {
  "suite": "tests/live_render_own.py",
  "command": "python3 tests/live_render_own.py target/release/blender-gpu-mcp",
- "date": "2026-12-26 05:37 UTC",
- "seconds": 59,
- "commit": "7df4548b7856",
+ "date": "2026-12-26 07:34 UTC",
+ "seconds": 132,
+ "commit": "ca98d17b0149",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,9 +11,9 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "d16ff0eff26f2b2b",
- "product": "d895c24477df5379",
- "calls": 17,
+ "tests": "5d38154906e10a81",
+ "product": "372837fe8cda399c",
+ "calls": 33,
  "refused": 8,
  "claims": [
   {
@@ -25,6 +25,12 @@
   {
    "claim": "In a Blender that the artist opened, a line at the bottom says that a render runs and that Esc stops it",
    "line": "check(\"the line at the bottom of Blender says",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The same holds in a Blender that the artist opened, also with two windows",
+   "line": "check(\"nor with two windows\"",
    "times": 1,
    "checks": []
   }

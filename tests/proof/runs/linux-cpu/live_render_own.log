@@ -1,9 +1,11 @@
-  18 s ok   Esc stops a render (WINDOW)
-  22 s ok   windows, areas, screens and settings are as before, whatever Blender is set to do with a render (WINDOW)
-  35 s ok   Esc stops a render (SCREEN)
-  37 s ok   windows, areas, screens and settings are as before, whatever Blender is set to do with a render (SCREEN)
-  44 s ok   Esc stops a render (AREA)
-  46 s ok   windows, areas, screens and settings are as before, whatever Blender is set to do with a render (AREA)
+  17 s ok   Esc stops a render (WINDOW)
+  21 s ok   windows, areas, screens and settings are as before, whatever Blender is set to do with a render (WINDOW)
+  30 s ok   Esc stops a render (SCREEN)
+  32 s ok   windows, areas, screens and settings are as before, whatever Blender is set to do with a render (SCREEN)
+  41 s ok   Esc stops a render (AREA)
+  44 s ok   windows, areas, screens and settings are as before, whatever Blender is set to do with a render (AREA)
   54 s ok   Esc stops a render (NONE)
-  57 s ok   windows, areas, screens and settings are as before, whatever Blender is set to do with a render (NONE)
+  56 s ok   windows, areas, screens and settings are as before, whatever Blender is set to do with a render (NONE)
   58 s ok   the line at the bottom of Blender says that a render runs and how to stop it
+ 101 s ok   an Esc from before a render does not stop it, also not while the mouse moves
+ 131 s ok   nor with two windows

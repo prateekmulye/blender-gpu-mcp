@@ -17,12 +17,16 @@
    "ok": 2,
    "refused": 0
   },
+  "keyframe": {
+   "ok": 2,
+   "refused": 0
+  },
   "layers_render": {
    "ok": 2,
    "refused": 0
   },
   "list_objects": {
-   "ok": 3,
+   "ok": 6,
    "refused": 0
   },
   "render": {

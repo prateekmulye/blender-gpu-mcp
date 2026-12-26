@@ -1,27 +1,30 @@
-  19 s ok   a key pressed again and again during a sequence deletes nothing (quick pictures)
-  23 s ok   a key pressed again and again during a sequence deletes nothing (slow pictures)
-  38 s ok   nor when another step follows at once (batch 1)
-  44 s ok   nor when another step follows at once (batch 2)
-  52 s ok   nor when another step follows at once (batch 3)
-  54 s ok   the same key works again afterwards
-  61 s ok   after an Esc the reply counts the pictures in the folder and names the start for the rest
-  76 s ok   a call from that start makes only the others
-  85 s ok   an Esc over earlier pictures leaves them all, and the reply says so
- 111 s ok   an Esc just as one picture ends and the next begins stops the sequence
- 114 s ok   an Esc in a video leaves nothing, and the reply says so
- 123 s ok   an Esc in a pack for a video model leaves nothing, and the reply says so
- 144 s ok   after an Esc in layers the reply names the frames for the rest
- 152 s ok   an Esc in view_render leaves nothing, and the reply says so
- 154 s ok   an Esc in render_passes leaves nothing, and the reply says so
- 156 s ok   an Esc before the first picture begins counts
- 164 s ok   a picture that a full disk cut off replaces nothing, and the reply says why (render)
- 167 s ok   a picture that a full disk cut off replaces nothing, and the reply says why (render_animation)
- 168 s ok   a picture that a full disk cut off replaces nothing, and the reply says why (render_passes)
- 170 s ok   a picture that a full disk cut off replaces nothing, and the reply says why (layers_render)
- 172 s ok   a picture that a full disk cut off replaces nothing, and the reply says why (view_render)
- 203 s ok   with another scene in a second window, the assistant's own scene is rendered
- 215 s ok   a window that is turned to another scene in the middle changes nothing
- 215 s ok   no picture of the other scene is written over
- 219 s ok   the checkbox turns the showing off
- 222 s ok   a render that another file cut short leaves no half picture and says why
- 224 s ok   and the next render works
+  20 s ok   a key pressed again and again during a sequence deletes nothing (quick pictures)
+  24 s ok   a key pressed again and again during a sequence deletes nothing (slow pictures)
+  40 s ok   nor when another step follows at once (batch 1)
+  47 s ok   nor when another step follows at once (batch 2)
+  55 s ok   nor when another step follows at once (batch 3)
+  58 s ok   the same key works again afterwards
+  67 s ok   after an Esc the reply counts the pictures in the folder and names the start for the rest
+  80 s ok   a call from that start makes only the others
+  90 s ok   an Esc over earlier pictures leaves them all, and the reply says so
+ 122 s ok   an Esc just as one picture ends and the next begins stops the sequence
+ 130 s ok   after an Esc the same render can be made while the mouse moves
+ 206 s ok   an Esc from before a render does not stop it, also not while the mouse moves
+ 215 s ok   an Esc stops a sequence while the mouse moves
+ 218 s ok   an Esc in a video leaves nothing, and the reply says so
+ 224 s ok   an Esc in a pack for a video model leaves nothing, and the reply says so
+ 241 s ok   after an Esc in layers the reply names the frames for the rest
+ 244 s ok   an Esc in view_render leaves nothing, and the reply says so
+ 248 s ok   an Esc in render_passes leaves nothing, and the reply says so
+ 250 s ok   an Esc before the first picture begins counts
+ 260 s ok   a picture that a full disk cut off replaces nothing, and the reply says why (render)
+ 263 s ok   a picture that a full disk cut off replaces nothing, and the reply says why (render_animation)
+ 265 s ok   a picture that a full disk cut off replaces nothing, and the reply says why (render_passes)
+ 267 s ok   a picture that a full disk cut off replaces nothing, and the reply says why (layers_render)
+ 269 s ok   a picture that a full disk cut off replaces nothing, and the reply says why (view_render)
+ 289 s ok   with another scene in a second window, the assistant's own scene is rendered
+ 293 s ok   a window that is turned to another scene in the middle changes nothing
+ 293 s ok   no picture of the other scene is written over
+ 294 s ok   the checkbox turns the showing off
+ 297 s ok   a render that another file cut short leaves no half picture and says why
+ 298 s ok   and the next render works
