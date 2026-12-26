@@ -16,6 +16,7 @@ import json
 import time
 
 import bpy
+import numpy as np
 from bpy.app.handlers import persistent
 
 from .ops import _fcurves
@@ -39,7 +40,9 @@ class _Hands:
         self.call = None        # what the running request touched
         self.maybe = set()      # session_uid of objects and materials that something outside a request touched
         self.shaped = set()     # shapes that changed without their object's own numbers changing
-        self.keyed = set()      # actions whose keys changed
+        self.keyed = set()      # actions that Blender reported, maybe because their keys changed
+        self.keys = {}          # the keys of every action, to tell
+        self.points = {}        # the same for shapes that an animation moves by their shape keys
         self.frames = {}        # the frame of each scene when everything was compared
         self.unsaved = unsaved  # the artist changed the scene since the last autosave
         self.slipped = unsaved  # and the server has not written it down as a step
@@ -68,8 +71,14 @@ class _Hands:
     def settle(self):
         """All that changed is known now."""
         self.maybe.clear()
-        self.shaped.clear()
+        for a in bpy.data.actions:
+            if a.session_uid in self.keyed or a.session_uid not in self.keys:
+                self.keys[a.session_uid] = _keys(a)
         self.keyed.clear()
+        for m in bpy.data.meshes:
+            if _moves(m.shape_keys) and (m.session_uid in self.shaped or m.session_uid not in self.points):
+                self.points[m.session_uid] = _points(m)
+        self.shaped.clear()
         self.frames = {s.session_uid: s.frame_current_final for s in bpy.data.scenes}
 
 
@@ -119,8 +128,10 @@ def _row(i, scene=None):
         return out
     d = i.data
     turn = i.matrix_basis.to_euler() if i.rotation_mode in ("QUATERNION", "AXIS_ANGLE") else i.rotation_euler
+    shift = i.delta_rotation_quaternion.to_euler() if i.rotation_mode == "QUATERNION" else i.delta_rotation_euler
     out = {"kind": "object", "name": i.name, "location": _nums(i.location), "rotation": _nums(x * 57.29578 for x in turn),
-           "scale": _nums(i.scale), "parent": i.parent.name if i.parent else None, "hidden": _hidden(i, scene),
+           "scale": _nums(i.scale), "delta location": _nums(i.delta_location), "delta rotation": _nums(x * 57.29578 for x in shift),
+           "delta scale": _nums(i.delta_scale), "parent": i.parent.name if i.parent else None, "hidden": _hidden(i, scene),
            "modifiers": [m.name for m in i.modifiers], "materials": [s.material.name if s.material else None for s in i.material_slots]}
     if i.type == "MESH":
         out["points"] = len(d.vertices)
@@ -132,35 +143,128 @@ def _row(i, scene=None):
 
 
 PATHS = {"location": ("location",), "rotation": ("rotation_euler", "rotation_quaternion", "rotation_axis_angle"), "scale": ("scale",),
-         "energy": ("energy",), "color": ("color",), "lens": ("lens",)}
+         "delta location": ("delta_location",), "delta rotation": ("delta_rotation_euler", "delta_rotation_quaternion"), "delta scale": ("delta_scale",)}
+PLACES = {"render": "render.", "color": "view_settings.", "scene": "", "eevee": "eevee.", "cycles": "cycles."}
 
 
-def _animated(o, word, was, now, scene):
-    """Another frame is shown, and this value is what the object's animation says there: nobody moved it by hand."""
-    h = _h
-    if h.frames.get(scene.session_uid) == scene.frame_current_final:
-        return False
-    parts = set()  # of the value, that an animation sets
-    for thing in (o, o.data):
-        ad = getattr(thing, "animation_data", None)
-        if ad is None:
-            continue
-        driven = {(d.data_path, d.array_index) for d in ad.drivers if d.data_path in PATHS.get(word, ())}
-        parts |= driven
-        if ad.action is None or ad.action.session_uid in h.keyed:
-            continue
-        for f in _fcurves(ad):
-            path, i = f.data_path, f.array_index
-            if path not in PATHS.get(word, ()) or (path, i) in driven:
+def _keys(action):
+    """All keys of an action, to see later whether somebody changed them."""
+    out = []
+    for f in (f for layer in action.layers for strip in layer.strips for bag in strip.channelbags for f in bag.fcurves):
+        n = len(f.keyframe_points)
+        co, how = np.empty(n * 2, np.float32), np.empty(n, np.int32)
+        for part in ("co", "handle_left", "handle_right"):
+            f.keyframe_points.foreach_get(part, co)
+            out.append(hash(co.tobytes()))
+        f.keyframe_points.foreach_get("interpolation", how)
+        out.append((f.data_path, f.array_index, f.mute, f.extrapolation, len(f.modifiers), hash(how.tobytes())))
+    return hash(tuple(out))
+
+
+def _strips(strips):
+    for s in strips:
+        yield s
+        yield from _strips(s.strips)
+
+
+def _played(ad, paths, frames):
+    """What an animation gives the numbers at these paths in these frames: {(path, index): values}, with None instead
+    of the values where layers are mixed, or a driver decides, and this can't be worked out here."""
+    out = {}
+
+    def add(curves, at):
+        for f in curves:
+            key = (f.data_path, f.array_index)
+            if f.data_path in paths and not f.mute and not f.is_empty and not (f.group and f.group.mute):
+                yield key, at and [f.evaluate(t) for t in at]
+
+    if ad is None:
+        return out
+    changed = _h.keyed if _h else ()  # what the artist does to the keys is their work, also in another frame
+    solo = any(t.is_solo for t in ad.nla_tracks)
+    for track in ad.nla_tracks if ad.use_nla else ():
+        for s in () if track.mute or solo and not track.is_solo else _strips(track.strips):
+            if s.mute or s.action is None or s.action.session_uid in changed:
                 continue
-            v = getattr(thing, path)
-            if abs((v[i] if hasattr(v, "__len__") else v) - f.evaluate(scene.frame_current_final)) > 1e-3:
-                return False
+            at = None
+            if s in track.strips[:] and s.blend_type == "REPLACE" and not (
+                    s.use_animated_influence or s.use_animated_time or s.use_auto_blend or s.blend_in or s.blend_out or s.use_reverse
+                    or s.repeat != 1) and all(s.frame_start <= t <= s.frame_end for t in frames):
+                at = [s.action_frame_start + (t - s.frame_start) / s.scale for t in frames]
+            for key, values in add(_fcurves(s), at):
+                out[key] = None if key in out else values
+    if ad.action is not None and ad.action.session_uid not in changed:
+        alone = ad.action_blend_type == "REPLACE" and ad.action_influence == 1 and not ad.use_tweak_mode
+        out.update(add(_fcurves(ad), frames if alone else None))
+    out.update(((d.data_path, d.array_index), None) for d in ad.drivers if d.data_path in paths and not d.mute)
+    return out
+
+
+def _animated(places, was, now, scenes):
+    """This value changed because another frame is shown: nobody did it by hand. places: [(what has the value, its path)],
+    scenes: the ones it may be shown in."""
+    frames = [s.frame_current_final for s in scenes]
+    parts = set()  # of the value, that an animation sets
+    for thing, path in places:
+        for (path, i), values in _played(thing.animation_data, (path,), frames).items():
+            v = thing.path_resolve(path)
+            v = v[i] if hasattr(v, "__len__") and not isinstance(v, str) else v
+            if values is not None and not isinstance(v, str):
+                near = max(1e-3, abs(v) * 1e-6) if isinstance(v, float) else 1
+                if all(abs(v - x) > near for x in values):
+                    return False
             parts.add((path, i))
-    if not parts or not isinstance(now, list) or any(p in ("rotation_quaternion", "rotation_axis_angle") for p, _ in parts):
+    if not parts or not isinstance(now, list) or any(p.endswith(("_quaternion", "_axis_angle")) for p, _ in parts):
         return bool(parts)
     # The others have to be as they were.
     return all(a == b for i, (a, b) in enumerate(zip(was, now)) if all(k != i for _, k in parts))
+
+
+def _places(i, word):
+    """Where Blender keeps what _row tells by this word."""
+    if isinstance(i, bpy.types.Material):
+        node = next((n for n in i.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if i.node_tree else None
+        at = node.inputs.get(word.title()) if node else None
+        return [(i.node_tree, at.path_from_id("default_value"))] if at else []
+    return [(i, p) for p in PATHS.get(word, ())] or ([(i.data, word)] if word in ("energy", "color", "lens") else [])
+
+
+def _moves(i):
+    ad = getattr(i, "animation_data", None)
+    return ad is not None and (ad.action is not None or len(ad.drivers) or len(ad.nla_tracks))
+
+
+def _points(mesh):
+    """The shape of a mesh and of all its shape keys, apart from how much an animation shows of each."""
+    keys, out = mesh.shape_keys, []
+    for points in [mesh.vertices] + [k.data for k in keys.key_blocks]:
+        co = np.empty(len(points) * 3, np.float32)
+        points.foreach_get("co", co)
+        out.append(hash(co.tobytes()))
+    for k in keys.key_blocks:
+        out.append((k.name, None if _animated([(keys, k.path_from_id("value"))], k.value, k.value, bpy.data.scenes) else round(k.value, 3)))
+    return hash(tuple(out))
+
+
+def _plays(data):
+    """In another frame Blender reports a shape, a light or a camera as changed when only its animation played."""
+    if isinstance(data, bpy.types.Mesh):
+        return _moves(data.shape_keys) and _h.points.get(data.session_uid) == _points(data)
+    return _moves(data)
+
+
+def _moving(scenes):
+    """The objects and materials that may look different in another frame of these scenes."""
+    if not scenes:
+        return set()
+    return ({o.session_uid for s in scenes for o in s.objects if _moves(o) or _moves(o.data)}
+            | {m.session_uid for m in bpy.data.materials if _moves(m.node_tree)})
+
+
+def _cut(scene):
+    """The camera that the markers of the timeline choose for this frame."""
+    cuts = sorted((m.frame, m.camera.name) for m in scene.timeline_markers if m.camera)
+    return ([c for f, c in cuts if f <= scene.frame_current] or [cuts[0][1]])[-1] if cuts else None
 
 
 def _settings(s):
@@ -176,6 +280,11 @@ def _settings(s):
     out["scene camera"] = s.camera.name if s.camera else None
     out["scene world"] = s.world.name if s.world else None
     return out
+
+
+def _set_by_animation(s, word, v):
+    where, name = word.split(" ", 1)
+    return name != "world" and _animated([(s, PLACES[where] + name)], v, v, [s])
 
 
 def _picked():
@@ -210,9 +319,13 @@ def _on_change(scene, graph):
         return
     for u in graph.updates:
         i = u.id.original
+        if isinstance(i, bpy.types.Action):
+            h.keyed.add(i.session_uid)
         if h.call is not None:
             if isinstance(i, bpy.types.Object) and (u.is_updated_geometry or u.is_updated_transform):
                 h.call["objects"].add(i.name)
+            elif isinstance(i, bpy.types.Mesh):
+                h.shaped.add(i.session_uid)
             elif isinstance(i, bpy.types.Material):
                 h.call["materials"].add(i.name)
         elif isinstance(i, (bpy.types.Object, bpy.types.Material)):
@@ -220,8 +333,6 @@ def _on_change(scene, graph):
         elif not isinstance(i, (bpy.types.Scene, bpy.types.Collection, bpy.types.WindowManager, bpy.types.Screen)):
             h.unsaved = h.slipped = h.ever = True
             h.last = time.monotonic()
-            if isinstance(i, bpy.types.Action):
-                h.keyed.add(i.session_uid)
             if isinstance(i, (bpy.types.Mesh, bpy.types.Curve, bpy.types.Light, bpy.types.Camera)):
                 h.maybe |= {o.session_uid for o in scene.objects if o.data == i}
                 h.shaped.add(i.session_uid)
@@ -253,26 +364,35 @@ def _news():
         if now["kind"] == "object":
             out.append((f"added {now['name']}{where} at {_short(now['location'])}", {now["name"]}))
     glance()
-    if h.strayed:
-        h.maybe |= here.keys()
-        h.strayed = False
+    # In another frame an animation has set its values anew, and Blender doesn't report which.
+    moved = [s for s in bpy.data.scenes if h.strayed or h.frames.get(s.session_uid) != s.frame_current_final]
+    h.keyed -= {a.session_uid for a in bpy.data.actions if a.session_uid in h.keyed and h.keys.get(a.session_uid) == _keys(a)}
+    h.maybe |= here.keys() if h.strayed else _moving(moved)
+    h.strayed = False
+    homes = {}  # the scenes that an object is in
+    for s in bpy.data.scenes if moved else ():
+        for o in s.objects:
+            homes.setdefault(o.session_uid, []).append(s)
     for uid in h.maybe & here.keys():
         was, (now, where) = h.things[uid], look(uid)
         h.things[uid] = now
-        changed = [k for k in now if was.get(k) != now[k] and not (uid in found and _animated(here[uid], k, was.get(k), now[k], found[uid][1]))]
+        scenes = homes.get(uid, bpy.data.scenes)
+        played = any(s in moved for s in scenes)
+        changed = [k for k in now if was.get(k) != now[k] and not (played and _animated(_places(here[uid], k), was.get(k), now[k], scenes))]
         parts = [f"{k} {_short(was.get(k))} to {_short(now[k])}" for k in changed]
         data = getattr(here[uid], "data", None)
-        if not changed and data is not None and data.session_uid in h.shaped:
+        if not changed and data is not None and data.session_uid in h.shaped and not (played and _plays(data)):
             parts = ["its shape was edited"]
         if parts:
             out.append((f"{was['name']}{where}: {', '.join(parts)}", {was["name"], now["name"]}))
-    h.settle()
     for s in bpy.data.scenes:
         was, now = h.sets.get(s.session_uid), _settings(s)
-        if was is not None and now != was:
-            parts = [f"{k} {_short(was.get(k))} to {_short(v)}" for k, v in now.items() if was.get(k) != v]
+        parts = [f"{k} {_short(was.get(k))} to {_short(v)}" for k, v in now.items() if was.get(k) != v and not (
+            s in moved and (v == _cut(s) if k == "scene camera" else _set_by_animation(s, k, v)))] if was is not None else []
+        if parts:
             out.append((("" if s == shown else f"in the scene {s.name!r} ") + ", ".join(parts[:4]), set()))
         h.sets[s.session_uid] = now
+    h.settle()
     if out:
         h.unsaved = h.slipped = h.ever = True
         h.last = time.monotonic()
@@ -396,13 +516,14 @@ def _learn(call):
     for u in call["all"] - now.keys():
         h.things.pop(u, None)
     touched = set(call["objects"])
+    moving = _moving([s for s in bpy.data.scenes if h.frames.get(s.session_uid) != s.frame_current_final])
     for u, (o, scene) in now.items():
         if u not in call["all"] or u not in h.things or h.things[u]["name"] != o.name:
             touched.add(o.name)
-        if o.name in touched:
+        if o.name in touched or u in moving:
             h.things[u] = _row(o, scene)
     for m in bpy.data.materials:
-        if m.name in call["materials"] or m.session_uid not in h.things:
+        if m.name in call["materials"] or m.session_uid in moving or m.session_uid not in h.things:
             h.things[m.session_uid] = _row(m)
     h.picked = _picked()
     h.sets = {s.session_uid: _settings(s) for s in bpy.data.scenes}
@@ -454,6 +575,8 @@ def end(req, reply):
         h.unseen, h.news = set(), []
     elif op not in QUIET:  # the server's own requests change nothing, and must not make this forget what was done by hand
         _learn(call)
+        if op == "scene_use" and not reply.get("ok"):
+            h.asked = None  # it wanted to go somewhere, so what comes next is not a yes to the scene in the window
     if op == "session_save":
         if reply.get("ok") and args.get("autosave"):
             reply["result"]["by_hand"] = h.slipped

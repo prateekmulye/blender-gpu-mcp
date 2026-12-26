@@ -255,9 +255,89 @@ bpy.context.scene.frame_set(10)
     said, t = s.try_("transform", name="Floor", location=[0, 0, 0])
     check("a move by hand beside a value that a driver sets is told", not said and "Floor: location" in t and "4.0" in t, t[:300])
 
-    # Settings in a scene that the window did not show until then, and a scene that is not there.
     turn = "bpy.context.window_manager.windows[0].scene = bpy.data.scenes['{}']"
-    artist("bpy.data.scenes.new('Third')")
+    # The assistant has looked in the new frame, and then something else about the object is changed or only touched.
+    artist("bpy.context.scene.frame_set(5)")
+    t = s.do("list_objects")
+    artist("bpy.data.objects['Head'].scale.x = 1.5")
+    more = s.do("list_objects")
+    check("what is changed by hand on an animated object is told alone, without what the animation did", "By hand" not in t and "Head: scale" in more and "location" not in more.split("\n")[0], (t[:200], more[:300]))
+    artist("bpy.context.scene.frame_set(25)")
+    s.do("list_objects")
+    artist("bpy.data.objects['Head'].update_tag(refresh={'OBJECT'})\nbpy.data.objects['Head'].animation_data.action.update_tag()")
+    said, t = s.try_("transform", name="Head", scale=[1, 1, 1])
+    check("touching an animated object without changing it stops nothing", said and "By hand" not in t, t[:300])
+    artist("bpy.context.scene.frame_set(8)\no = bpy.data.objects['Head']\no.location.z = 6\no.keyframe_insert('location', frame=8)")
+    t = s.do("list_objects")
+    check("a key that is set by hand in another frame is told", "Head: location" in t and "6.0" in t.split("\n")[0], t[:300])
+
+    # Strips, a muted curve, a material, the exposure and cuts between cameras play as well.
+    artist("""
+c = bpy.context.scene
+def cube(n):
+    o = bpy.data.objects.new(n, bpy.data.objects['Floor'].data.copy())
+    c.collection.objects.link(o)
+    return o
+def move(o, i, a, b):
+    for n, v in ((1, a), (40, b)):
+        o.location[i] = v
+        o.keyframe_insert('location', index=i, frame=n)
+o = cube('Strip')
+move(o, 0, 0, 5)
+a, o.animation_data.action = o.animation_data.action, None
+o.animation_data.nla_tracks.new().strips.new('s', 1, a)
+o = cube('Face')
+o.shape_key_add(name='rest')
+k = o.shape_key_add(name='smile')
+k.data[0].co.z = 2
+for n, v in ((1, 0), (40, 1)):
+    k.value = v
+    k.keyframe_insert('value', frame=n)
+o = cube('Muted')
+move(o, 0, 0, 9)
+move(o, 1, 0, 9)
+o.animation_data.action.layers[0].strips[0].channelbags[0].fcurves[0].mute = True
+o.location.x = 1
+m = bpy.data.materials.new('Glow')
+m.use_nodes = True
+rough = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Roughness']
+k = bpy.data.objects.new('Second', bpy.data.cameras.new('Second'))
+c.collection.objects.link(k)
+c.timeline_markers.new('a', frame=1).camera = c.camera
+c.timeline_markers.new('b', frame=20).camera = k
+for n, v in ((1, 0), (40, 1)):
+    rough.default_value = c.view_settings.exposure = v
+    rough.keyframe_insert('default_value', frame=n)
+    c.keyframe_insert('view_settings.exposure', frame=n)
+c.frame_set(10)
+""")
+    s.do("list_objects")
+    artist("bpy.context.scene.frame_set(30)\nbpy.data.objects['Face'].data.update_tag()")
+    plain = s.do("list_objects")
+    artist("bpy.context.scene.frame_set(15)\n" + turn.format("Other"))
+    time.sleep(0.5)
+    artist(turn.format("Scene"))
+    turned = s.do("list_objects")
+    check("nor what strips, materials, the exposure and cuts between cameras play", "By hand" not in plain + turned, (plain[:400], turned[:400]))
+    artist("""
+c = bpy.context.scene
+c.frame_set(35)
+bpy.context.view_layer.update()
+bpy.data.objects['Strip'].location.x = 7.5
+bpy.data.objects['Muted'].location.x = 6.5
+bpy.data.objects['Strip'].delta_scale.z = 2.5
+next(n for n in bpy.data.materials['Glow'].node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Roughness'].default_value = 0.123
+c.view_settings.exposure = 3.5
+""")
+    t = s.do("list_objects").split("\n")[0]
+    check("and what is changed by hand on top of each of them is told", all(w in t for w in ("Strip: location", "7.5", "delta scale", "2.5", "Muted: location", "6.5", "Glow: roughness", "0.123", "color exposure", "3.5")) and "camera" not in t, t[:600])
+
+    artist("bpy.context.scene.frame_set(20)\nm = bpy.data.objects['Face'].data\nm.shape_keys.key_blocks['smile'].data[1].co.z = 3\nm.update()\nm.update_tag()")
+    t = s.do("list_objects")
+    check("so is a shape that is edited by hand while its shape keys play", "Face: its shape was edited" in t, t[:300])
+
+    # Settings in a scene that the window did not show until then, and a scene that is not there.
+    artist("bpy.context.scene.timeline_markers.clear()\nbpy.data.scenes.new('Third')")
     s.do("list_objects")
     artist(turn.format("Third") + "\nbpy.context.window_manager.windows[0].scene.render.resolution_x = 777")
     t = s.do("list_objects")
@@ -265,6 +345,9 @@ bpy.context.scene.frame_set(10)
     s.no("scene_use", name="Nowhere")
     said, t = s.try_("add_primitive", name="Lost", kind="cube")
     check("after a scene was not found the assistant is still asked which one it means", not said and "'Third'" in t and artist("said = 'Lost' not in bpy.data.objects"), t)
+    s.no("scene_use", name="Nowhere")
+    said, t = s.try_("add_primitive", name="Lost", kind="cube")
+    check("also when it tried to go back after it was asked", not said and "'Third'" in t and artist("said = 'Lost' not in bpy.data.objects"), t)
     s.do("scene_use", name="Scene")
 
     # What they did just before they turned the window is told, and so is what they did in the scene that is not shown.

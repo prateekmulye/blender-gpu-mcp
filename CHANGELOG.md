@@ -22,6 +22,7 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 - Fixed: an Esc pressed just as one picture of a sequence ended and the next began could be lost.
 - A background job whose render the artist stops with Esc now counts as stopped, not as failed, and the assistant is told to ask them before it goes on.
 - Fixed: what was changed by hand just before the window was turned to another scene was never told, and could be overwritten.
+- Fixed: what an animation plays in another frame (keys, strips, drivers, materials, the exposure, cuts between cameras) was told as work done by hand, and the assistant's next step was refused for it. What you really change by hand on top of it is told, delta transforms too.
 - Fixed: `handoff_pack` left its own sample count, noise removal and look on the scene.
 - Fixed: a window that looked through the camera, as after `set_camera`, drew itself without a pause and kept a processor core busy.
 - An *Assistant* tab in Blender's 3D view: a proposed change waits there with what it would touch and cost, and the artist says yes or no, leaves a part out, answers a question about their own work, sees where it is, takes the last change back or keeps a part for themselves. It keeps windows, selection and unsaved work, refuses a proposal the scene has moved away from, and tells the assistant.

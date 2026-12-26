@@ -185,7 +185,7 @@ def start(port, workspace, token=None):
     if _state["server"]:
         raise RuntimeError("The bridge is already running.")
     if _ending:
-        raise RuntimeError("The last render is still ending. Try again in a moment.")
+        raise RuntimeError("The last render is still ending. Esc in Blender's window ends it at once. Then try again.")
     own, token = token is not None, token or read_token()
     if not token:
         raise RuntimeError("No valid token. Run `blender-gpu-mcp token` in a terminal first.")
