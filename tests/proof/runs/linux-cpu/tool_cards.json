@@ -1,9 +1,9 @@
 {
  "suite": "tests/tool_cards.py",
  "command": "python3 tests/tool_cards.py target/release/blender-gpu-mcp",
- "date": "2026-12-26 02:05 UTC",
+ "date": "2026-12-26 04:36 UTC",
  "seconds": 5,
- "commit": "b850bf572073",
+ "commit": "00fe036e6aee",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "cd898b67831a97f8",
- "product": "17a9fa9b7f19d6da",
+ "product": "f1e1855ba970232d",
  "calls": 314,
  "refused": 2,
  "claims": [

@@ -17,6 +17,10 @@
    "ok": 5,
    "refused": 5
   },
+  "checkpoint": {
+   "ok": 1,
+   "refused": 0
+  },
   "describe": {
    "ok": 2,
    "refused": 0
@@ -38,7 +42,7 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 1,
+   "ok": 3,
    "refused": 0
   },
   "markers": {
@@ -62,7 +66,7 @@
    "refused": 0
   },
   "open_blend": {
-   "ok": 36,
+   "ok": 40,
    "refused": 0
   },
   "plants_clear": {
@@ -78,11 +82,11 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 14,
+   "ok": 16,
    "refused": 0
   },
   "save_blend": {
-   "ok": 37,
+   "ok": 41,
    "refused": 0
   },
   "set_camera": {
@@ -102,7 +106,7 @@
    "refused": 1
   },
   "water_spray": {
-   "ok": 86,
+   "ok": 117,
    "refused": 4
   }
  }

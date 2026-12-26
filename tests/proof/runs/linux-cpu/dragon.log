@@ -97,7 +97,7 @@ ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_o
 ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
 ok  sun_glow: {"distance_m":9000,"note":"cameras need to see that far: camera_lens clip_end","sun":"Dawn","toward":[0,-0.866,0.5]}
 ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
-ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":12.04,"si
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":11.46,"si
 ok  reset_scene: {"ok":true}
 ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
 ok  save_blend: {"output":"hand.blend"}
@@ -136,8 +136,19 @@ ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vap
 ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
 ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
 ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
+ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
+ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
+ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
+ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
+ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
+ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
+ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
+ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
+ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
+ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
+ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
 ok  save_blend: {"output":"hand.blend"}
-ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":50,"scene":"Scene","worlds_you_can_edit":[]}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":73,"scene":"Scene","worlds_you_can_edit":[]}
 ok  water_spray: {"drops":200,"frames":[26,61],"splashes":[{"drop_mm":[10.4,19.5],"drops":200,"t":1}],"spray":"S0"}
 ok  water_spray: {"drops":200,"frames":[26,61],"splashes":[{"drop_mm":[10.4,19.5],"drops":200,"t":1}],"spray":"S1"}
 ok  water_spray: {"drops":200,"frames":[26,61],"not_touched":["S2 Haze 1"],"not_touched_note":"vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is;
@@ -162,8 +173,42 @@ ok  water_spray: {"drops":200,"frames":[26,61],"not_touched":["S20 Haze 1"],"not
 ok  water_spray: {"drops":200,"frames":[26,61],"not_touched":["S21 Haze 1"],"not_touched_note":"vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is
 ok  water_spray: {"drops":200,"frames":[26,61],"not_touched":["S22 Haze 1"],"not_touched_note":"vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is
 ok  water_spray: {"drops":200,"frames":[26,61],"not_touched":["S23 Haze 1"],"not_touched_note":"vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is
+ok  water_spray: {"drops":200,"frames":[26,61],"not_touched":["S24 Haze 1"],"not_touched_note":"vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is
+ok  water_spray: {"drops":200,"frames":[26,61],"not_touched":["S25 Haze 1"],"not_touched_note":"vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is
+ok  water_spray: {"drops":200,"frames":[26,61],"not_touched":["S26 Haze 1"],"not_touched_note":"vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is
+ok  water_spray: {"drops":200,"frames":[26,61],"not_touched":["S27 Haze 1"],"not_touched_note":"vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is
+ok  water_spray: {"drops":200,"frames":[26,61],"not_touched":["S28 Haze 1"],"not_touched_note":"vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is
+ok  water_spray: {"drops":200,"frames":[26,61],"not_touched":["S29 Haze 1"],"not_touched_note":"vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is
+ok  water_spray: {"drops":200,"frames":[26,61],"not_touched":["S30 Haze 1"],"not_touched_note":"vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is
+ok  water_spray: {"drops":200,"frames":[26,61],"not_touched":["S31 Haze 1"],"not_touched_note":"vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is
+ok  water_spray: {"drops":200,"frames":[26,61],"not_touched":["S32 Haze 1"],"not_touched_note":"vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is
+ok  water_spray: {"drops":200,"frames":[26,61],"not_touched":["S33 Haze 1"],"not_touched_note":"vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is
+ok  water_spray: {"drops":200,"frames":[26,61],"not_touched":["S34 Haze 1"],"not_touched_note":"vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is
 ok  save_blend: {"output":"hand.blend"}
-ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":48,"scene":"Scene","worlds_you_can_edit":[]}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":71,"scene":"Scene","worlds_you_can_edit":[]}
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":71,"scene":"Scene","worlds_you_can_edit":[]}
+ok  changed one by one: 325 settings; could not be changed here: ['ActionSlot.target_id_type', 'AnimData.action_slot', 'AnimData.use_tweak_mode', 'FCurve.group', 'ID.asset_data', 'Material.use_nodes', 'Mesh.texspace_location', 'Mesh.texspace_size', 'Mesh.use_paint_bone_selection', 'Mesh.uv_layer_clone', 'Mesh.uv_layer_clone_index', 'Mesh.uv_layer_stencil', 'Mesh.uv_layer_stencil_index', 'Node.bl_h
+ok  reset_scene: {"ok":true}
+ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":2,"scene":"Scene","worlds_you_can_edit":[]}
+ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
+ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
+ok  reset_scene: {"ok":true}
+ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":2,"scene":"Scene","worlds_you_can_edit":[]}
+ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":2,"scene":"Scene","worlds_you_can_edit":[]}
+ok  water_spray: {"drops":200,"frames":[26,61],"splashes":[{"drop_mm":[10.4,19.5],"drops":200,"t":1}],"spray":"Sp"}
+ok  list_objects: {"objects":[{"bottom":3.01,"color":"white","location":[20,0,3],"materials":["Water Drops"],"modifiers":["NODES"],"name":"Sp","rotation_deg":[0,0,90],"scale":[1,1,1],"top"
+ok  checkpoint: Took back 162 water_spray Sp {"name":"Sp","replace":true,"splashes":[{"at":[0,0,0],"drops":200,"hard":4,"t":1,"width":1}]}. The scene is back at how it was before that ch
+ok  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\":[\"edit_keys\"]}",
+ok  water_spray: {"drops":50,"frames":[26,47],"splashes":[{"drop_mm":[3095.5,5771.5],"drops":50,"t":1}],"spray":"Size 0"}
+ok  water_spray: {"drops":50,"frames":[26,160],"splashes":[{"drop_mm":[3788,5657.8],"drops":50,"t":1}],"spray":"Size 1"}
+ok  water_spray: {"drops":50,"frames":[26,30],"splashes":[{"drop_mm":[0.2,0.4],"drops":50,"t":1}],"spray":"Size 2"}
 ok  reset_scene: {"ok":true}
 ok  water_spray: {"drops":200,"eevee":"Scene renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there","fr
 ok  save_blend: {"output":"hand.blend"}
