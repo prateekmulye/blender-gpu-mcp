@@ -17,7 +17,7 @@ from . import view_math as V
 from .ops import BOUNDED_TYPES, OpError, _choice, _configure_render, _int, _mesh_stats, _num, _obj, _path, _render_used, _scene, _vec, _write_preview, by_steps
 from .ops_handoff import _Saved
 from .ops_interchange import _bundled
-from .outputs import STAGE, commit
+from .outputs import STAGE, commit, trouble, whole
 from .render_scope import Scope
 
 LEAST, MOST = 16, 8192  # pixels on one side of one picture
@@ -232,9 +232,12 @@ def _round(args, scene, kind):
 # ---------------------------------------------------------------- taking the pictures
 
 def _read(path, w, h):
+    if os.path.isfile(path):
+        whole(path)
     f = _bundled("OpenImageIO").ImageInput.open(path) if os.path.isfile(path) else None
     if not f:
-        raise OpError("Blender wrote no picture. Any earlier file is unchanged")
+        why = trouble(path)
+        raise OpError(f"Blender wrote no picture{': ' + why if why else ''}. Any earlier file is unchanged")
     try:
         s = f.spec()
         a = np.asarray(f.read_image("uint8"), np.uint8).reshape(s.height, s.width, s.nchannels)
@@ -256,7 +259,9 @@ def _write(path, a, dpi):
         s.attribute("ResolutionUnit", "in")
     f = oiio.ImageOutput.create(path)
     if not f or not f.open(path, s) or not f.write_image(a) or not f.close():
-        raise OpError("the picture could not be written")
+        why = trouble(path)
+        raise OpError(f"the picture could not be written{': ' + why if why else ''}. Any earlier file is unchanged")
+    whole(path)
 
 
 def _even(sv, scene, made, m):

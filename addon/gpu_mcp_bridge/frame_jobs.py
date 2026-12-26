@@ -7,9 +7,9 @@ Frames that replace earlier ones wait until all of them are ready.
 The server says which step of the session the scene is at (a ticket). The
 same call at the same step means the same pictures, so a call that comes again
 after a crash or a lost connection renders only the frames that are missing or
-damaged. In a window the artist can change anything between two calls, so there
-only a new Blender takes over what the one before it left. Without a ticket (a
-Blender that the artist opened) nothing is reused.
+damaged. An open Blender gets no ticket and reuses nothing: the artist can
+change anything there between two calls, and no list of what to look for is
+complete.
 """
 
 import hashlib
@@ -80,14 +80,14 @@ class Job:
             if other.is_dir() and other.path != self.dir and self._note(other.path).get("step") != step:
                 shutil.rmtree(other.path, ignore_errors=True)
         note = self._note(self.dir)
-        if note and (bpy.app.background or note.get("pid") != os.getpid()):
+        if note:
             self.fresh, self.replaces = False, note["replaces"]
             self._read()
         else:
             shutil.rmtree(self.dir, ignore_errors=True)
             os.makedirs(self.dir)
         with open(os.path.join(self.dir, "job.part"), "w", encoding="utf-8") as f:
-            json.dump({"step": step, "replaces": self.replaces, "pid": os.getpid()}, f)
+            json.dump({"step": step, "replaces": self.replaces}, f)
         os.replace(os.path.join(self.dir, "job.part"), os.path.join(self.dir, "job.json"))
 
     @staticmethod
@@ -134,9 +134,11 @@ class Job:
 
     def finished(self, frame):
         """Blender has written this frame. Returns False when it wrote nothing."""
-        made = [p for f, p in self.paths if f == frame and os.path.isfile(self.waiting(p)) and os.path.getsize(self.waiting(p))]
+        made = [p for f, p in self.paths if f == frame and os.path.isfile(self.waiting(p))]
         if not made:
             return False
+        for p in made:
+            outputs.whole(self.waiting(p))
         if self.keep:
             with open(os.path.join(self.dir, "done.jsonl"), "a", encoding="utf-8") as f:
                 f.write(json.dumps({"frame": frame, "files": {p: _sha256(self.waiting(p)) for p in made}}) + "\n")
@@ -155,19 +157,19 @@ class Job:
             outputs.commit(moves, spare)
             shutil.rmtree(spare, ignore_errors=True)
 
-    def said(self, sc, frames, names_start=False):
-        """What a call that was ended leaves behind, and how to go on."""
+    def said(self, frames, rest, skips=False):
+        """What a call that was ended leaves behind, and how to go on. rest: the argument that renders from a frame on. skips: the scene leaves existing pictures alone."""
         n, left = len(self.done), [f for f in frames if f not in self.done]
         if not n:
             return "No frame was finished, and earlier files are unchanged"
         have = f"{n} of {len(frames)} frames are finished"
-        if self.keep and bpy.app.background:
+        if self.keep:
             return f"{have} and kept: the same call renders the others"
         if self.replaces:
             return f"{have}, but new pictures replace earlier ones only when all are there: the earlier ones are unchanged, and the same call renders all again"
-        if not sc.render.use_overwrite:
+        if skips:
             return f"{have} and in place: the same call renders the others"
-        go_on = f": to render only the others, make the call with start {left[0]}" if names_start and left and max(self.done) < left[0] else ""
+        go_on = f": to render only the others, make the call with {rest(left[0])}" if left and max(self.done) < left[0] else ""
         return f"{have} and in place. The same call would render them again{go_on}"
 
     def drop(self):
@@ -209,7 +211,8 @@ def render(sc, args, paths, prefix):
 
         def keep(f):
             if not job.finished(f):
-                raise ops.Stopped(f"Blender wrote no picture for frame {f}")
+                why = next((w for g, p in paths if g == f and (w := outputs.trouble(job.waiting(p)))), "it gives no reason")
+                raise ops.Stopped(f"Blender wrote no picture for frame {f}: {why}")
             made.append(f)
 
         for i, f in enumerate(todo):
@@ -228,7 +231,7 @@ def render(sc, args, paths, prefix):
         if old:
             old.remember(made)
     except ops.Stopped as e:
-        e.kept = job.said(sc, frames, names_start=True)
+        e.kept = job.said(frames, lambda f: f"start {f}", skips=not r.use_overwrite)
         raise
     finally:
         job.drop()

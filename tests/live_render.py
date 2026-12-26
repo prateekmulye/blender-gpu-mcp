@@ -131,7 +131,7 @@ try:
     got = look()
     check("the work goes on in the scene", got["kind"] == "VIEW_3D" and not got["locked"], got)
 
-    # Blender ends in the middle of a sequence: the same call goes on with the pictures that are missing.
+    # Blender ends in the middle of a sequence. Nothing shows whether the artist changes something before the call comes again, so nothing is taken over.
     begin("render_animation", frames="long/f_", **seq)
     until(lambda g: len(pictures("long")) >= 2 and g["runs"])
     for pid in d.pids():
@@ -139,20 +139,14 @@ try:
     ok, t = answer()
     kept = pictures("long")
     check("a Blender that ends in the middle is noticed", not ok and 2 <= len(kept) < 8, (t, kept))
-    got = json.loads(s.do("render_animation", frames="long/f_", **seq).split("\n")[-1])
-    check("the same call makes only the missing pictures", got.get("kept") == len(kept) and len(pictures("long")) == 8, got)
-
-    # The same again, but the artist changes the light before the call is repeated.
-    small = {**seq, "end": 5, "width": 240, "height": 136}
-    begin("render_animation", frames="lit/f_", **small)
-    until(lambda g: len(pictures("lit")) >= 2 and g["runs"])
-    for pid in d.pids():
-        os.kill(pid, signal.SIGKILL)
-    answer()
+    before = {p: (ws / "long" / p).stat().st_mtime_ns for p in kept}
     s.do("list_objects")
-    artist("bpy.data.lights['Lamp'].energy = 200\nsaid = 1")
-    got = json.loads(s.do("render_animation", frames="lit/f_", **small).split("\n")[-1])
-    check("no older picture is taken over after a change by hand", not got.get("kept") and len(pictures("lit")) == 5, got)
+    artist("bpy.data.objects['Head'].hide_render = True\nsaid = 1")
+    t = s.do("render_animation", frames="long/f_", **seq)
+    got = json.loads(t.split("\n")[-1])
+    check("after a crash and a change by hand no older picture is taken over", got["written"] == len(pictures("long")) == 8 and "kept" not in got and all((ws / "long" / p).stat().st_mtime_ns > was for p, was in before.items()), (t, got))
+    artist("bpy.data.objects['Head'].hide_render = False\nsaid = 1")
+    small = {**seq, "end": 5, "width": 240, "height": 136}
 
     # Quick pictures: an Esc between two of them counts as well.
     quick = {"start": 1, "end": 80, "engine": "workbench", "width": 320, "height": 180}
@@ -200,7 +194,7 @@ try:
     begin("render_animation", frames="full/f_", **seq)
     until(lambda g: len(pictures("full")) >= 2 and g["runs"])
     for g in ws.rglob("*"):
-        if g.is_dir() and g.parent.name == "frames":
+        if g.is_dir() and g.name.startswith(".bgmcp-render-"):
             for i in range(len(pictures("full")) + 1, 9):
                 (g / f"f_{i:04}.png").mkdir(exist_ok=True)
     ok, t = answer()

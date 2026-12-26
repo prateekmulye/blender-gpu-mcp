@@ -10,8 +10,7 @@
  {"claim": "A render is seen in the open window while it is made, and the picture gets sharper on the screen", "test": "tests/live_render.py", "line": "check(\"and it gets sharper\"", "short": "A render is seen in the open window while it is made", "headline": 18},
  {"claim": "Esc stops a render in the open window, and the assistant is told", "test": "tests/live_render.py", "line": "check(\"Esc stops a render, and the assistant is told\""},
  {"claim": "Stopping a sequence by hand keeps its finished pictures", "test": "tests/live_render.py", "line": "check(\"the finished pictures are kept\""},
- {"claim": "When Blender ends in the middle of a sequence in the open window, the same call makes only the missing pictures", "test": "tests/live_render.py", "line": "check(\"the same call makes only the missing pictures\""},
- {"claim": "After a crash in the open window, no older picture of a sequence is taken over once the artist has changed something", "test": "tests/live_render.py", "line": "check(\"no older picture is taken over after a change by hand\""},
+ {"claim": "When Blender ends in the middle of a sequence in the open window, no older picture is mixed with new ones: the same call renders all again", "test": "tests/live_render.py", "line": "check(\"after a crash and a change by hand no older picture is taken over\""},
  {"claim": "When the assistant leaves during a sequence, the window finishes the current picture and shows the scene again", "test": "tests/live_render.py", "line": "check(\"when the assistant leaves, the render ends after the current picture and the scene comes back\""},
  {"claim": "A picture rendered in the open window has the same pixels as one rendered without a window", "test": "tests/live_render.py", "line": "check(\"the file is the same as without a window\""},
  {"claim": "A video that is being rendered ends at once when the assistant leaves, and no half of it stays", "test": "tests/live_render.py", "line": "check(\"a video ends at once when the assistant leaves, and no half of it stays\""},
@@ -26,5 +25,8 @@
  {"claim": "After an Esc in a new sequence, the reply counts the pictures in the folder and names the start for the rest", "test": "tests/live_render_safe.py", "line": "check(\"after an Esc the reply counts the pictures in the folder and names the start for the rest\""},
  {"claim": "An Esc in a sequence over earlier pictures leaves them all as they were", "test": "tests/live_render_safe.py", "line": "check(\"an Esc over earlier pictures leaves them all, and the reply says so\""},
  {"claim": "A stopped video leaves no file, and the reply says so", "test": "tests/live_render_safe.py", "line": "check(\"an Esc in a video leaves nothing, and the reply says so\""},
- {"claim": "Opening another file during a render leaves no half picture", "test": "tests/live_render_safe.py", "line": "check(\"a render that another file cut short leaves no half picture and says why\""}
+ {"claim": "Opening another file during a render leaves no half picture", "test": "tests/live_render_safe.py", "line": "check(\"a render that another file cut short leaves no half picture and says why\""},
+ {"claim": "The same holds in a batch, when the next step follows at once", "test": "tests/live_render_safe.py", "line": "check(f\"nor when another step follows at once (batch {i + 1})\""},
+ {"claim": "An Esc pressed while Blender still gets the scene ready stops the render", "test": "tests/live_render_safe.py", "line": "check(\"an Esc before the first picture begins counts\""},
+ {"claim": "A picture that a full disk cut off never replaces an earlier one, and the reply says why", "test": "tests/live_render_safe.py", "line": "check(f\"a picture that a full disk cut off replaces nothing, and the reply says why ({tool})\""}
 ]

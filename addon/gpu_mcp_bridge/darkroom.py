@@ -11,7 +11,6 @@ end up in some of the pictures. The picture can be moved and zoomed, and Esc sto
 
 import os
 import re
-import tempfile
 import time
 
 import bpy
@@ -19,18 +18,19 @@ import gpu
 import numpy as np
 from gpu_extras.batch import batch_for_shader
 
-from . import answers, ops, watch
+from . import answers, ops, outputs, watch
 
 STAYS = 8.0   # seconds the finished picture stays, unless the work goes on before
 LOOKS = 0.5   # seconds between two drawings of the words: drawing takes from the render
 TELLS = 10.0  # seconds between two words to whoever waits for the render
-TRIES = 4 << 20  # bytes written to see whether the disk takes a picture
 STRIP = 12    # finished pictures shown at once
 SMALL = 240   # pixels across, for one of them
 ASKS = 0.3    # seconds between two looks whether the render should end
 CLEARED = 5.0  # seconds Blender may take to clear a finished render away
 QUICK = 0.3   # a picture of a sequence that takes less is gone before anyone has looked at it
-LATE = 0.2    # seconds after the last picture in which keys pressed during it may still come in
+LATE = 0.2    # seconds after the last picture in which keys pressed during it may still come in,
+ROUNDS = 3    # and rounds of Blender's own loop
+HARMLESS = ("MOUSEMOVE", "INBETWEEN_MOUSEMOVE", "WINDOW_DEACTIVATE", "NONE")  # the mouse may move
 BURST = 0.4   # so the next ones are made without being shown, for as many seconds
 HANDLERS = ("render_stats", "render_post", "render_complete", "render_cancel")
 STOPPED = "The render was stopped in Blender by the artist, with Esc"
@@ -109,16 +109,9 @@ class Shot:
 def _fault(scene):
     """Why the picture can't be written, or None. Blender ends a render for that or for Esc, and tells nobody which it was."""
     try:
-        path = bpy.path.abspath(scene.render.frame_path(frame=scene.frame_current))
-        if os.path.isdir(path):
-            return "there is a folder in the place of the picture"
-        with tempfile.TemporaryFile(dir=os.path.dirname(path)) as f:
-            f.write(bytes(TRIES))
-    except OSError as e:
-        return e.strerror or str(e)
+        return outputs.trouble(bpy.path.abspath(scene.render.frame_path(frame=scene.frame_current)))
     except RuntimeError:
-        pass
-    return None
+        return None
 
 
 def _window():
@@ -165,14 +158,21 @@ class Halt:
         self.made = []
 
 
+class Ear:
+    """Hears Esc for one request, from when the live view says that it comes."""
+
+    def __init__(self):
+        self.heard = None   # when Esc was pressed
+
+
 class BGMCP_OT_listen(bpy.types.Operator):
     """Hears Esc during the whole work, and keeps every other key and click from the scene. Blender locks its window only while a picture is rendered, so between two pictures they would come through. Blender itself listens only while one picture is rendered, and forgets an Esc when the next one begins. While it renders, it keeps the key to itself."""
     bl_idname = "bgmcp.listen"
     bl_label = "Listen for Esc"
     bl_options = {"INTERNAL"}
 
-    work = None   # who is listening now
-    until = 0.0   # and this long after the work
+    ear = None    # who is listening now
+    free = True   # nothing pressed during the last work is still on its way
     turn = 0      # the newest listener goes first, so each picture gets one and the earlier ones end
 
     def invoke(self, context, _event):
@@ -182,21 +182,50 @@ class BGMCP_OT_listen(bpy.types.Operator):
 
     def modal(self, _context, event):
         cls = BGMCP_OT_listen
-        if cls.work is not None and event.type == "ESC" and event.value == "PRESS" and not cls.work.heard:
-            cls.work.heard = time.monotonic()
-        if cls.work is None and time.monotonic() > cls.until:
-            return {"FINISHED", "PASS_THROUGH"}
-        if self.mine != cls.turn:
+        if cls.ear is not None and event.type == "ESC" and event.value == "PRESS" and not cls.ear.heard:
+            cls.ear.heard = time.monotonic()
+        if cls.ear is None and cls.free or self.mine != cls.turn:
             return {"FINISHED", "PASS_THROUGH"}  # to the newest one
-        return {"PASS_THROUGH"} if event.value == "NOTHING" else {"RUNNING_MODAL"}  # the mouse may move and clocks may tick
+        return {"PASS_THROUGH"} if event.type in HARMLESS or event.type.startswith("TIMER") else {"RUNNING_MODAL"}
 
 
-def _listen(work):
-    BGMCP_OT_listen.work = work
+def _listen(ear):
+    BGMCP_OT_listen.ear, BGMCP_OT_listen.free = ear, False
     BGMCP_OT_listen.turn += 1
     for w in bpy.context.window_manager.windows:
         with bpy.context.temp_override(window=w):
             bpy.ops.bgmcp.listen("INVOKE_DEFAULT")
+
+
+def expect(req):
+    """A request is about to run. If it renders, listen from now on: the live view already says so."""
+    op = req.get("op") if isinstance(req, dict) else None
+    if BGMCP_OT_listen.ear is None and isinstance(op, str) and hasattr(ops.OPS.get(op), "steps") and not bpy.app.background:
+        try:
+            _listen(Ear())
+        except Exception as e:  # noqa: BLE001 - it renders all the same
+            print("keys are not held back during the render:", f"{type(e).__name__}: {e}", flush=True)
+
+
+def hush():
+    """The work is over. Keys that were pressed during it may still wait behind whatever runs next, so what counts is
+    not the clock alone but that Blender has gone through its events twice: once to collect them, once to hand them out."""
+    if BGMCP_OT_listen.ear is None:
+        return
+    BGMCP_OT_listen.ear = None
+    turn, until, left = BGMCP_OT_listen.turn, time.monotonic() + LATE, ROUNDS
+
+    def tick():
+        nonlocal left
+        if BGMCP_OT_listen.turn != turn:
+            return None  # the next work listens already
+        left -= 1
+        if left > 0 or time.monotonic() < until:
+            return 0.0
+        BGMCP_OT_listen.free = True
+        return None
+
+    bpy.app.timers.register(tick, persistent=True)
 
 
 class Work:
@@ -206,15 +235,21 @@ class Work:
 
     def __init__(self, steps):
         self.steps, self.shot, self.film, self.shown = steps, None, None, False
-        self.heard = None   # when Esc was pressed
+        self.ear = BGMCP_OT_listen.ear or Ear()
+        self.next = None    # the first render, held back until all that was pressed before it has come in
         self.why = self.halt = None  # the render is to end before it is done
         self.told = self.asked = time.monotonic()
+        self.rounds = None
         self.fast = 0.0     # until then pictures are made without being shown
         self.scene = None   # what the operation works on, whatever the windows show by now
 
     def turn(self):
         """The answer, or None while a render is running."""
         go, given = self.steps.send, None
+        if self.next:
+            self.rounds -= 1
+            if self.rounds > 0:
+                return None
         if self.shot:
             if self.shot.running():
                 self._end_early()
@@ -236,20 +271,27 @@ class Work:
                 self.fast = now + BURST if (shot.over or now) - shot.began < QUICK else 0.0
         while True:
             try:
-                ask, note = self._go(go, given)
+                if self.next:
+                    (ask, note), self.next = self.next, None
+                else:
+                    ask, note = self._go(go, given)
+                    if self.rounds is None and BGMCP_OT_listen.ear is self.ear and can():
+                        self.next, self.rounds = (ask, note), ROUNDS - 1
+                        self._screen(self._open)  # first, or the scene is drawn once more, which can take seconds
+                        return None
             except StopIteration as e:
                 return self._over(e.value)
             except Exception as e:  # noqa: BLE001 - whoever asked gets an answer in any case
                 return self._over({"id": None, "ok": False, "error": f"{type(e).__name__}: {e}"})
             go, given = self.steps.send, None
             try:
-                if self.heard:
+                if self.ear.heard:
                     raise ops.Stopped(STOPPED, ask=True)
                 ask = {"scene": self.scene.name, **ask}
                 if can() and not ("made" in note and time.monotonic() < self.fast):
                     self.shot = Shot(ask, note)
                     self._screen(self._show)
-                    self._screen(_listen, self)
+                    self._screen(_listen, self.ear)
                     return None
                 self._at_once(ask, note)
             except Exception as e:  # noqa: BLE001 - the operation cleans up and says what happened
@@ -274,8 +316,8 @@ class Work:
 
     def _ended(self):
         """Blender gave the render up."""
-        fault = None if self.why or self.heard else _fault(self.scene)
-        self.why = self.why or (ops.Stopped(f"The picture could not be written: {fault}") if fault else ops.Stopped(STOPPED if self.heard else UNSAID, ask=True))
+        fault = None if self.why or self.ear.heard else _fault(self.scene)
+        self.why = self.why or (ops.Stopped(f"The picture could not be written: {fault}") if fault else ops.Stopped(STOPPED if self.ear.heard else UNSAID, ask=True))
 
     def _at_once(self, ask, note):
         """Without being shown, while everything else waits."""
@@ -295,9 +337,9 @@ class Work:
         if self.why or now - self.asked < ASKS:
             return
         self.asked = now
-        if self.heard:
+        if self.ear.heard:
             # Blender ends the render at an Esc by itself, but not if it came just before this picture began.
-            why = ops.Stopped(STOPPED, ask=True) if now - self.heard > ASKS else None
+            why = ops.Stopped(STOPPED, ask=True) if now - self.ear.heard > ASKS else None
         elif "made" in self.shot.note:
             why = None  # the picture is finished, and the sequence ends after it (frame_jobs.stop_here)
         else:
@@ -320,19 +362,21 @@ class Work:
             if self.film:
                 self.film.back()
 
-    def _show(self):
+    def _open(self):
         if not self.shown:
             self.shown, self.film = True, show()
+
+    def _show(self):
+        self._open()
         if self.film and not self.film.gone:  # whoever closes it does not get it back with every picture
             self.film.next(self.shot)
 
     def _over(self, reply):
         if self.why and self.scene is not None and self._lost() and not reply.get("ok"):
             reply["error"] = str(self.why)  # not that the cleanup found nothing to clean
-        if BGMCP_OT_listen.work is self:
-            BGMCP_OT_listen.work, BGMCP_OT_listen.until = None, time.monotonic() + LATE
+        hush()
         if self.film and not self.film.gone:
-            self._screen(*(self.film.back,) if self.why and not self.heard else (self.film.done, reply))  # nobody waits for an answer
+            self._screen(*(self.film.back,) if self.why and not self.ear.heard else (self.film.done, reply))  # nobody waits for an answer
         return reply
 
     def _tell(self):

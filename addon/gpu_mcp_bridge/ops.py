@@ -23,6 +23,7 @@ import numpy as np
 from mathutils.bvhtree import BVHTree
 
 from . import gltf_measure, outputs
+from . import outputs
 from .outputs import save_image, staged
 from .playback import Playback
 from .render_scope import Scope
@@ -2268,7 +2269,9 @@ def op_render(args):
 def _wrote(part, what="picture"):
     folder = os.path.dirname(part)
     if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
-        raise OpError(f"no {what} was written. Any earlier file is unchanged")
+        why = outputs.trouble(part)
+        raise OpError(f"no {what} was written{': ' + why if why else ''}. Any earlier file is unchanged")
+    outputs.whole(folder)
 
 
 def _write_preview(src, dst, size):

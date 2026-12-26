@@ -509,11 +509,13 @@ def _render_controls(sc, kind, prefix, frames, w, h, samples, near, far, animati
             sv.set(r, "filepath", prefix)
             Playback(sc).to(frames[1])
             yield {"animation": True}, {"at": 1, "of": frames[1] - frames[0] + 1}
+            outputs.whole(os.path.dirname(prefix))
         else:
             sc.frame_set(frames[0])
             Playback(sc).to(frames[0])
             sv.set(r, "filepath", prefix)
             yield {"write_still": True}, {}
+            outputs.whole(os.path.dirname(prefix))
     finally:
         sv.restore()
 
@@ -525,6 +527,7 @@ def _render_still(sc, path, frame, args):
     sc.render.filepath = path
     _ops._configure_render(args)
     yield {"write_still": True}, {}
+    outputs.whole(os.path.dirname(path))
 
 
 # ---------------------------------------------------------------- handoff_pack
@@ -615,6 +618,7 @@ def _handoff_pack(args, d, home):
                 r.use_file_extension = True
                 Playback(sc).to(frames[1])
                 yield {"animation": True}, {"at": 1, "of": nframes}
+                outputs.whole(os.path.dirname(pre))
                 _renumber(os.path.dirname(pre), "beauty_", frames)
                 vid = _encode_video(os.path.join(d, "beauty", "beauty_0001.png"), nframes, rate,
                                     os.path.join(d, "beauty.mp4"))

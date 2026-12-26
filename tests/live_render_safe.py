@@ -9,6 +9,7 @@ For Linux, on a screen of its own, with libXtst for the keys. Standard library o
 # proof: {exe}
 import hashlib
 import json
+import resource
 import sys
 import time
 
@@ -20,6 +21,7 @@ SCENE = [{"tool": "add_primitive", "args": {"name": "Floor", "kind": "plane", "s
          {"tool": "add_light", "args": {"name": "Lamp", "kind": "area", "location": [4, -4, 6], "energy": 800}},
          {"tool": "set_camera", "args": {"location": [5, -6, 3.5], "look_at": [0, 0, 1]}}]
 SEQ = {"start": 1, "end": 8, "engine": "cycles", "width": 320, "height": 180, "samples": 20}
+STILL = {"engine": "cycles", "width": 640, "height": 360, "samples": 4}
 QUICK = {"start": 1, "end": 30, "engine": "workbench", "width": 320, "height": 180}
 OTHER = """
 o = bpy.data.scenes.new('Other')
@@ -32,6 +34,7 @@ with bpy.context.temp_override(window=bpy.context.window_manager.windows[0]):
 bpy.context.window_manager.windows[-1].scene = o
 said = [w.scene.name for w in bpy.context.window_manager.windows]
 """
+KINDS = "said = [a.type for w in bpy.context.window_manager.windows for a in w.screen.areas]"
 shown = screen()
 d = Desk(sys.argv[1])
 d.start.write_text(d.start.read_text().replace("--enable-event-simulate ", ""))  # with it Blender hears no real key
@@ -65,7 +68,7 @@ def until(test, most=60):
 
 
 def hidden():
-    return [p for p in (ws / ".bgmcp" / "frames").rglob("f_*.png")]
+    return list(ws.glob("new/.bgmcp-render-*/f_*.png"))
 
 
 def rendering():
@@ -103,6 +106,17 @@ said = [(w.x, w.y, w.width, w.height, a.x + a.width // 2, a.y + a.height // 2) f
             time.sleep(0.02)
         ok, t = answer()
         check(f"a key pressed again and again during a sequence deletes nothing ({name} pictures)", ok and pressed > 5 and s.place("Head"), (t, pressed))
+    # The next step of a batch begins at once and holds Blender up, so the last keys come in after it.
+    for i, n in enumerate((24, 25, 26)):
+        begin("batch", steps=[{"tool": "render_animation", "args": {"frames": f"batch{i}/f_", **QUICK, "end": n}},
+                              {"tool": "prop_new", "args": {"kind": "rock", "name": f"Rock{i}", "location": [0, 0, -50 - 5 * i]}}])
+        until(lambda: files(f"batch{i}"))
+        while len(files(f"batch{i}")) < n - 1:
+            press(DELETE, at)
+            time.sleep(0.02)
+        ok, t = answer()
+        time.sleep(1)
+        check(f"nor when another step follows at once (batch {i + 1})", ok and s.place("Head") and s.place(f"Rock{i}"), t)
     time.sleep(1)
     press(DELETE, at)
     time.sleep(1)
@@ -141,10 +155,59 @@ said = [(w.x, w.y, w.width, w.height, a.x + a.width // 2, a.y + a.height // 2) f
     left = [p for p in (ws / "handoff").rglob("*") if p.is_file()] if (ws / "handoff").exists() else []
     check("an Esc in a pack for a video model leaves nothing, and the reply says so", not ok and "Nothing was written" in t and not left, (t, left))
 
+    begin("layers_render", output="layers/l.exr", frames=[1, 6], engine="cycles", width=480, height=270, samples=60)
+    until(lambda: len(list((ws / "layers").glob("l_*.exr"))) >= 2)
+    press(ESC)
+    ok, t = answer()
+    had = len(list((ws / "layers").glob("l_*.exr")))
+    check("after an Esc in layers the reply names the frames for the rest", not ok and f"{had} of 6 frames are finished and in place" in t and f"with frames [{had + 1}, 6]" in t, (t, had))
+    for tool, out, more in (("view_render", "view.png", {"kind": "panorama", "width": 2048, "samples": 300}), ("render_passes", "passes.exr", {"passes": ["z"], "width": 640, "height": 360, "samples": 400})):
+        begin(tool, output=out, engine="cycles", **more)
+        until(rendering)
+        time.sleep(1.5)
+        press(ESC)
+        ok, t = answer()
+        check(f"an Esc in {tool} leaves nothing, and the reply says so", not ok and "Nothing was written" in t and not (ws / out).exists(), t)
+
+    # Esc while Blender still gets the scene ready: the view already says that a render comes.
+    artist(f"""
+import pathlib, sys, time
+ops = sys.modules['gpu_mcp_bridge.ops']
+ready = ops._configure_render
+def slow(*args, **more):
+    pathlib.Path({str(ws / 'getting-ready')!r}).touch()
+    time.sleep(1)
+    return ready(*args, **more)
+ops._configure_render = slow
+bpy.app.driver_namespace['ready'] = ready
+""")
+    begin("render", output="early.png", **{**STILL, "samples": 2000})
+    until((ws / "getting-ready").exists)
+    time.sleep(0.4)
+    press(ESC)
+    ok, t = answer()
+    check("an Esc before the first picture begins counts", not ok and "by the artist, with Esc" in t and not (ws / "early.png").exists(), t)
+    artist("import sys\nsys.modules['gpu_mcp_bridge.ops']._configure_render = bpy.app.driver_namespace.pop('ready')")
+
+    # A disk that is full after 60,000 bytes. Blender writes what fits and says nothing.
+    s.do("render", output="good.png", **STILL)
+    s.do("render_animation", frames="good/f_", start=1, end=3, **STILL)
+    good, three = (ws / "good.png").read_bytes(), files("good")
+    for pid in d.pids():
+        resource.prlimit(pid, resource.RLIMIT_FSIZE, (60000, resource.RLIM_INFINITY))
+    for tool, args in (("render", {"output": "good.png", **STILL}), ("render_animation", {"frames": "good/f_", "start": 1, "end": 3, **STILL}),
+                       ("render_passes", {"output": "full.exr", "passes": ["z"], **STILL}), ("layers_render", {"output": "full.exr", **STILL}),
+                       ("view_render", {"output": "good.png", "kind": "panorama", "width": 1024, "engine": "cycles", "samples": 2})):
+        ok, t = s.try_(tool, **args)
+        check(f"a picture that a full disk cut off replaces nothing, and the reply says why ({tool})", not ok and "File too large" in t and (ws / "good.png").read_bytes() == good and files("good") == three and not (ws / "full.exr").exists(), t)
+    for pid in d.pids():
+        resource.prlimit(pid, resource.RLIMIT_FSIZE, (resource.RLIM_INFINITY, resource.RLIM_INFINITY))
+
     # The artist has a second window with another scene, and pictures of it.
     mine = [ws / f"mine_{i:04}.png" for i in range(1, 6)]
     for p in mine:
         p.write_text("precious")
+    until(lambda: "IMAGE_EDITOR" not in artist(KINDS))  # a new window is a copy of this one, with the last picture if that is still shown
     seen = artist(OTHER % str(ws / "mine_"))
     time.sleep(1)
     s.do("render", output="still.png", engine="workbench", width=320, height=180)
@@ -162,7 +225,7 @@ said = [(w.x, w.y, w.width, w.height, a.x + a.width // 2, a.y + a.height // 2) f
     # The checkbox in the Assistant tab.
     artist("bpy.context.window_manager.bgmcp_show_renders = False")
     s.do("render", output="unseen.png", engine="workbench", width=64, height=64)
-    kinds = artist("said = [a.type for w in bpy.context.window_manager.windows for a in w.screen.areas]")
+    kinds = artist(KINDS)
     artist("bpy.context.window_manager.bgmcp_show_renders = True")
     check("the checkbox turns the showing off", "IMAGE_EDITOR" not in kinds and (ws / "unseen.png").exists(), kinds)
 

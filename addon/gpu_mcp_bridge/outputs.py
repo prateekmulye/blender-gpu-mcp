@@ -11,6 +11,7 @@ import json
 import os
 import secrets
 import shutil
+import struct
 import tempfile
 import time
 from contextlib import contextmanager
@@ -116,6 +117,115 @@ def _clear_old(folder):
             shutil.rmtree(old.path, ignore_errors=True)
 
 
+def _exr_cut(f, size):
+    """An EXR ends with the table of where its rows are, written into the place kept for it near the start."""
+    flags = struct.unpack("<I", f.read(8)[4:])[0]
+    many = bool(flags & 0x1000)
+
+    def word():
+        out = b""
+        while (c := f.read(1)) not in (b"\0", b""):
+            out += c
+        return out
+
+    while word():
+        while True:
+            word()  # the kind of value
+            f.seek(struct.unpack("<I", f.read(4))[0], os.SEEK_CUR)
+            if not word():
+                break
+        if not many:
+            break
+    table = f.tell()
+    first = struct.unpack("<Q", f.read(8))[0]
+    if not first:
+        return True
+    n, odd = divmod(first - table, 8)
+    if odd or not 0 < n < 1 << 22:
+        return False  # not in the order Blender writes
+    f.seek(table)
+    rows = struct.unpack(f"<{n}Q", f.read(8 * n))
+    if not all(rows):
+        return True
+    head = 4 * many + (16 if flags & 0x200 else 4)
+    f.seek(max(rows) + head)
+    return not flags & 0x800 and max(rows) + head + 4 + struct.unpack("<I", f.read(4))[0] > size
+
+
+def _movie_cut(f, size):
+    """MP4 and MOV: boxes up to the last byte, one of them the list of pictures, which comes last."""
+    at, kinds = 0, set()
+    while at < size:
+        f.seek(at)
+        n, kind = struct.unpack(">I4s", f.read(8))
+        if n == 1:
+            n = struct.unpack(">Q", f.read(8))[0]
+        n = n or size - at
+        kinds.add(kind)
+        if n < 8 or at + n > size:
+            return True
+        at += n
+    return b"moov" not in kinds
+
+
+def _matroska_cut(f, size):
+    """MKV and WEBM: the length of everything is filled in at the end."""
+    at = f.read(4096).find(b"\x18\x53\x80\x67") + 4
+    f.seek(at)
+    first = f.read(1)[0]
+    n = 9 - first.bit_length()
+    f.seek(at)
+    value = int.from_bytes(f.read(n), "big") & ((1 << 7 * n) - 1)
+    return value == (1 << 7 * n) - 1 or at + n + value > size
+
+
+def _tail(ending):
+    def cut(f, size):
+        f.seek(max(0, size - len(ending)))
+        return f.read() != ending
+    return cut
+
+
+CUT = {".png": _tail(b"\0\0\0\0IEND\xaeB`\x82"), ".jpg": _tail(b"\xff\xd9"), ".jpeg": _tail(b"\xff\xd9"), ".exr": _exr_cut,
+       ".webp": lambda f, size: struct.unpack("<I", f.read(8)[4:])[0] + 8 > size,
+       ".mp4": _movie_cut, ".mov": _movie_cut, ".mkv": _matroska_cut, ".webm": _matroska_cut}
+
+
+def cut_off(path):
+    """Whether a picture or video that Blender has just written stops too early. A full disk does that, and Blender says nothing."""
+    size = os.path.getsize(path)
+    look = CUT.get(os.path.splitext(path)[1].lower())
+    if not size or not look:
+        return not size
+    with open(path, "rb") as f:
+        try:
+            return look(f, size)
+        except (struct.error, IndexError):
+            return True  # not even its beginning is whole
+
+
+def trouble(path, more=4 << 20):
+    """Why nothing can be written here, or no more than there is, or None."""
+    try:
+        if os.path.isdir(path):
+            return "there is a folder in the place of the picture"
+        at = os.path.getsize(path) if os.path.isfile(path) else 0
+        with tempfile.TemporaryFile(dir=os.path.dirname(path)) as f:
+            f.seek(at)
+            f.write(bytes(more))
+    except OSError as e:
+        return e.strerror or str(e)
+    return None
+
+
+def whole(path):
+    """Refuse a file, or a folder of files, that Blender has not written to its end."""
+    from . import ops
+    for p in [e.path for e in os.scandir(path) if e.is_file()] if os.path.isdir(path) else [path]:
+        if cut_off(p):
+            raise ops.Stopped(f"The picture could not be written to its end: {trouble(p) or 'the file stops too early'}")
+
+
 def _files(stage):
     return sorted(os.path.join(d, f) for d, _, names in os.walk(stage) for f in names)
 
@@ -155,5 +265,6 @@ def save_image(img, out, file_format="PNG"):
         with staged(out) as part:
             img.filepath_raw = part
             img.save()
+            whole(part)
     finally:
         img.filepath_raw = out

@@ -49,6 +49,7 @@ def _pump(*session):
         return _round(*session)
     except Exception:  # noqa: BLE001
         traceback.print_exc()
+        darkroom.hush()
         return 0.1
 
 
@@ -70,7 +71,10 @@ def _round(jobs, stop, held, doing):
         if not watch.is_ready():
             return 0.03
         # The artist comes first, and the live view says what comes next before it happens.
-        wait = hands.wait(held[0][0]) or watch.hold(held[0][0])
+        wait = hands.wait(held[0][0])
+        if not wait:
+            darkroom.expect(held[0][0])
+            wait = watch.hold(held[0][0])
         if wait:
             return wait
         req, box, done, conn = held.pop()
@@ -211,6 +215,8 @@ def stop():
         return
     session, _state = _state, {"server": None}
     session["stop"].set()
+    if not session["doing"]:
+        darkroom.hush()
     session["server"].close()
     hands.stop()
     if ops.WORKSPACE and os.path.exists(_note()):

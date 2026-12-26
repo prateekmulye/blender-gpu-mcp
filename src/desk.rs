@@ -543,7 +543,7 @@ fn look(jobs: &dyn Fn() -> Vec<Job>, args: &Value) -> Result<tools::Outcome, Str
     let mut v = job.told();
     if matches!(job.state.as_str(), "interrupted" | "stopped") {
         v["next"] = json!(if session::continues(&job.tool, &job.args) {
-            "continue renders only the pictures that are missing, as long as the scene is still the same. In an open window it renders all of them again, unless Blender itself ended: there, go on as the error says"
+            "continue renders only the pictures that are missing, as long as the scene is still the same. In an open window it renders all of them again: to make only the others, go on as the error says"
         } else {
             "continue runs it again from its start"
         });
@@ -566,7 +566,7 @@ fn job_args(params: &Value) -> Option<Value> {
 }
 
 pub fn definition() -> Tool {
-    Tool::new("render", "job", "Run a long call (rendering, baking, simulating) in the background. start {tool, args} answers at once with a job id. status or wait (up to 50 seconds) tells how far it is and gives the result; stop ends it at the next safe point; continue picks up one that was stopped or interrupted, also in a later session, and a picture sequence then renders only what is missing (in an open window all of it, unless Blender itself ended). minutes stops it when the time is up.",
+    Tool::new("render", "job", "Run a long call (rendering, baking, simulating) in the background. start {tool, args} answers at once with a job id. status or wait (up to 50 seconds) tells how far it is and gives the result; stop ends it at the next safe point; continue picks up one that was stopped or interrupted, also in a later session, and a picture sequence then renders only what is missing (in an open window all of it). minutes stops it when the time is up.",
         obj(json!({
             "action": {"type":"string","enum":["start","status","wait","stop","continue","list"]},
             "tool": {"type":"string","minLength":1,"maxLength":60,"description":"The tool to run, for start."},

@@ -346,12 +346,13 @@ impl Durable {
     }
 
     /// Note the call that is about to run.
-    fn started(&self, tool: &str, args: &Value) {
+    fn started(&self, tool: &str, args: &Value, open: bool) {
         let mut v = json!({"tool": tool, "what": subject(args), "files": outputs(tool, args)});
         v["t"] = json!(now());
         v["seq"] = json!(self.seq);
         v["atomic"] = json!(tool == "batch" && args["atomic"] == true);
-        v["continues"] = json!(continues(tool, args));
+        v["continues"] = json!(continues(tool, args) && !open);
+        v["again"] = json!(continues(tool, args) && open);
         let _ = write_atomic(&self.dir.join("inflight.json"), v.to_string().as_bytes());
     }
 
@@ -502,6 +503,12 @@ fn unfinished_note(ws: &Path, v: &Value) -> String {
     if v["continues"] == true {
         text.push_str(
             ". The frames it finished are kept. Make the same call again: only the missing frames are rendered.",
+        );
+        return text;
+    }
+    if v["again"] == true {
+        text.push_str(
+            ". In an open window nothing is taken over, because anything may have been changed by hand. A new sequence has its finished pictures in the folder, and one over earlier pictures has changed none. The same call renders all again. If the scene is still the same, render only the others: look which pictures are there and begin at the first that is missing.",
         );
         return text;
     }
@@ -820,10 +827,11 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     if let Some(d) = sess.durable.as_mut().filter(|_| top) {
         d.call = d.seq;
     }
+    let open = sess.bridge.is_live();
     if watched {
         if let Some(d) = sess.durable.as_ref() {
             if top {
-                d.started(tool, &args);
+                d.started(tool, &args, open);
             } else {
                 d.reached(tool, &args);
             }
@@ -862,7 +870,7 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
         }
         if ensure(sess).is_ok() {
             if let Some(d) = sess.durable.as_ref().filter(|_| watched) {
-                d.started(tool, &args);
+                d.started(tool, &args, open);
             }
             if continues(tool, &args) {
                 ticket(sess, tool, &args)?;
@@ -1146,16 +1154,14 @@ fn first_save(sess: &mut Session) {
 /// which step that is. After a crash the same scene comes back, so the frames
 /// that are done still fit and only the others are rendered.
 fn ticket(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String> {
-    if !sess.bridge.resumes || sess.bridge.is_borrowed() {
-        return Ok(()); // the artist's own Blender: its scene is not ours to bring back
+    if !sess.bridge.resumes || sess.bridge.is_live() {
+        return Ok(()); // an open Blender: the artist can change the scene at any time
     }
-    let live = sess.bridge.is_live();
     let Some(d) = sess.durable.as_mut() else {
         return Ok(());
     };
     let step = d.render_step(tool, args);
-    // In a window the save must hold all that was done by hand, or the rest would look different.
-    if live || d.unsure || d.seq != d.autosave_seq {
+    if d.unsure || d.seq != d.autosave_seq {
         d.force_autosave = true;
         autosave(sess);
     }

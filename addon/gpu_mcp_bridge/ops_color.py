@@ -329,12 +329,13 @@ def op_layers_render(args):
                     except RuntimeError as e:
                         raise OpError(f"render failed: {str(e)[:300]}")
                     if not os.path.isfile(job.waiting(path)):
-                        raise OpError(f"Blender wrote no {_rel(path)}")
+                        raise _ops.Stopped(f"Blender wrote no {_rel(path)}: {outputs.trouble(job.waiting(path)) or 'it gives no reason'}")
                     _ops.progress(f"rendered {_rel(path)} (frame {i + 1} of {len(frames)})")
                 job.finished(f)
             job.close()
         except _ops.Stopped as e:
-            e.kept = job.said(sc, list(frames))
+            if frames != [None]:
+                e.kept = job.said(list(frames), lambda f: f"frames [{f}, {frames[-1]}]")
             raise
         finally:
             job.drop()
