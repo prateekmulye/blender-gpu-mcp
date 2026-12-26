@@ -16,7 +16,7 @@ os.makedirs(ws)
 
 class Server:
     def __init__(self):
-        self.p = subprocess.Popen([exe, "serve", "--workspace", ws, "--no-resume", "--toolsets", "core,dragon,render,animation,advanced,modeling,video"],
+        self.p = subprocess.Popen([exe, "serve", "--workspace", ws, "--no-resume", "--toolsets", "core,dragon,render,animation,advanced,modeling,video,editable"],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env={**os.environ, "BGMCP_HEADLESS": "1"})
         self.n = 0
         self.rpc("initialize", {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "dragon-check", "version": "0"}})
@@ -187,13 +187,6 @@ s("dragon_act", dragon="Unflown", seconds=2, path=[{"t": 0, "at": [30, 0, 9]}, {
 ahead, behind = turn([38, -4, 9]), turn([22, -4, 9])
 s("markers", remove=["Still"])
 assert behind > 2 * ahead, (ahead, behind)
-# a shake steps sideways only as far as what it looks at is away: 2 m from a face the same step would throw it across the picture
-def shaken(away):
-    return s("camera_shots", replace=True, shots=[{"name": "Shaken", "from_t": .1, "to_t": 2, "path": [{"t": 0, "at": [0, -away, 5]}], "look": [{"at": [{"point": [0, 0, 5]}]}],
-        "shake": [{"from_t": 0, "to_t": 1}]}])["shots"][0]["fastest_move_m_s"]
-near, far = shaken(2), shaken(20)
-s("markers", remove=["Shaken"])
-assert far > 3 and near < far / 20, (near, far)
 s("camera_shots", ok=False, shots=[{**shots[0], "name": "Lost", "look": [{"at": [{"object": "Long", "bone": "wing"}]}]}])
 
 s("add_light", name="Sunny", kind="sun", rotation_deg=[60, 0, 0])
@@ -210,4 +203,116 @@ names = sorted(os.listdir(os.path.join(ws, "reel")))
 assert len(names) == 4, names
 sizes = [os.path.getsize(os.path.join(ws, "reel", n)) for n in names]
 assert min(sizes) > 10_000 and len(set(sizes)) == 4, sizes
+
+
+# ---- what a person does to the file by hand, in plain Blender, between two calls
+def hand(code):
+    """Save, run lines in Blender itself, open again. Returns what the lines put into `out`."""
+    s("save_blend", output="hand.blend")
+    lines = f"import bpy, json\nD, out = bpy.data, {{}}\n{code}\nbpy.ops.wm.save_mainfile()\nprint('OUT' + json.dumps(out))\n"
+    with open(os.path.join(ws, "hand.py"), "w") as f:
+        f.write(lines)
+    r = subprocess.run([os.environ["BLENDER_PATH"], "-b", os.path.join(ws, "hand.blend"), "--python-exit-code", "1", "--python", os.path.join(ws, "hand.py")], capture_output=True, text=True)
+    got = [x for x in r.stdout.splitlines() if x.startswith("OUT")]
+    assert r.returncode == 0 and got, r.stdout[-1500:] + r.stderr[-1500:]
+    s("open_blend", path="hand.blend")
+    return json.loads(got[-1][3:])
+
+
+LOOK = """
+for o in D.objects:
+    a = o.animation_data and o.animation_data.action
+    out[o.name] = [[m.name for m in getattr(o.data, 'materials', []) if m], a.name if a else None, [c.name for c in o.users_scene]]
+out['materials'], out['actions'] = sorted(m.name for m in D.materials), sorted(a.name for a in D.actions)
+"""
+cloud = {"t": 1, "at": [0, 0, 0], "hard": 4, "width": 1, "drops": 200, "haze": 1}
+dry = {k: v for k, v in cloud.items() if k != "haze"}
+again = lambda name, hit: s("water_spray", name=name, replace=True, splashes=[hit])
+
+# a copy made by hand, with its own paint and motion, is the artist's
+s("reset_scene")
+first = s("water_spray", name="Sp", splashes=[cloud])
+assert "volume bounces" in first["render"], first
+s("water_spray", name="Old", splashes=[cloud])
+hand("""
+o = D.objects['Sp Haze 1']
+d = o.copy(); d.data = o.data.copy(); d.name = 'My cloud'; bpy.context.scene.collection.objects.link(d)
+d.data.materials[0] = D.materials.new('My Paint')
+a = o.animation_data.action.copy(); a.name = 'My Move'; d.animation_data.action = a
+D.objects['Old Haze 1'].data.materials[0] = D.materials.new('Repainted')
+D.objects['Old'].name = 'Big Fall'
+""")
+again("Sp", dry)
+new = s("water_spray", name="Old", splashes=[dry])          # another spray that now has the old name
+assert "kept" not in new and "not_touched" not in new, new
+seen = hand(LOOK)
+assert "Sp Haze 1" not in seen and seen["My cloud"][:2] == [["My Paint"], "My Move"], seen
+assert seen["Old Haze 1"][0] == ["Repainted"], ("vapour of a renamed spray", seen)
+# the renamed spray still knows its vapour, and a repaint stays on it
+moved = again("Big Fall", {**cloud, "t": 2})["splashes"][0]
+assert moved["haze"] == "Old Haze 1" and moved["frames"][0] == 49, moved
+seen = hand(LOOK + "D.objects['Old Haze 1'].animation_data.action.layers[0].strips[0].channelbags[0].fcurves[0].keyframe_points[5].co.y += 3\n")
+assert seen["Old Haze 1"][0] == ["Repainted"] and [k for k in seen if "Haze" in k] == ["Old Haze 1"], seen
+# a motion changed by hand is made anew, but is not lost
+redone = again("Big Fall", cloud)
+assert redone["kept"] == ["Old Haze 1 Move"] and "note" in redone, redone
+gone = again("Big Fall", dry)
+assert gone["kept"] == ["Repainted"], gone
+seen = hand(LOOK)
+assert not [k for k in seen if "Haze" in k] and "Repainted" in seen["materials"] and "Old Haze 1 Move" in seen["actions"], seen
+assert not [a for a in seen["actions"] if a.startswith("Sp")] and not [m for m in seen["materials"] if "Haze" in m and "Old" not in m], seen
+
+# a whole scene copied, and a spray copied beside the first
+s("reset_scene")
+s("water_spray", name="Sp", splashes=[cloud])
+hand("bpy.ops.scene.new(type='FULL_COPY')\nbpy.context.window.scene = D.scenes[0]")
+again("Sp", dry)
+seen = hand(LOOK)
+assert "Sp Haze 1" not in seen and "Sp Haze 1.001" in seen, seen
+again("Sp.001", dry)
+assert not [k for k in hand(LOOK) if "Haze" in k], "the copied spray makes its own again"
+s("reset_scene")
+s("water_spray", name="Sp", splashes=[cloud])
+hand("o = D.objects['Sp'].copy(); o.name = 'Twin'; bpy.context.scene.collection.objects.link(o)")
+again("Twin", dry)
+assert "Sp Haze 1" in hand(LOOK), "a copied spray does not own the vapour of the first"
+
+# a name that is taken: the reply says what the vapour is really called, and the next call leaves the other alone
+s("reset_scene")
+s("add_primitive", kind="cube", name="Sp Haze 1")
+assert s("water_spray", name="Sp", splashes=[cloud])["splashes"][0]["haze"] == "Sp Haze 1.001"
+again("Sp", dry)
+seen = hand(LOOK)
+assert "Sp Haze 1" in seen and "Sp Haze 1.001" not in seen, seen
+
+# a shake moves what is near and what is far alike in the picture, at every distance
+AWAY = [2, 5, 10, 20, 40, 100]
+s("camera_shots", shots=[{"name": f"Shaken {d}", "from_t": 3 * i, "to_t": 3 * i + 3, "path": [{"t": 0, "at": [0, -d, 5]}], "look": [{"at": [{"point": [0, 0, 5]}]}],
+                          "shake": [{"from_t": 3 * i, "to_t": 3 * i + 1}]} for i, d in enumerate(AWAY)])
+wide = hand(f"""
+from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view as seen
+S = bpy.context.scene
+for i, d in enumerate({AWAY}):
+    c = D.objects[f'Shaken {{d}}']; x = []
+    for f in range(72 * i + 27, 72 * i + 70):
+        S.frame_set(f)
+        x.append([1920 * seen(S, c.evaluated_get(bpy.context.evaluated_depsgraph_get()), Vector((0, y, 5))).x for y in (0, 1e5)])
+    out[str(d)] = [max(q) - min(q) for q in zip(*x)]
+""")
+size = [near for near, far in wide.values()]                # each shot shakes at its own time, so not to the pixel
+assert 25 < min(size) and max(size) < 1.15 * min(size) and all(abs(near / far - 1) < .01 for near, far in wide.values()), wide
+
+# with fade, the light of a fire goes out with its flames
+s("reset_scene")
+s("dragon_new", name="Ember", detail=.4)
+s("dragon_act", dragon="Ember", seconds=4, path=[{"t": 0, "at": [0, 0, 5]}, {"t": 4, "at": [0, -20, 5]}])
+s("dragon_fire", dragon="Ember", from_t=.5, to_t=1.5, fade=1, name="Blaze")
+lit = hand("""
+S = bpy.context.scene
+for f in (30, 48, 54, 58, 62):
+    S.frame_set(f); out[str(f)] = [D.objects['Blaze']['thin'], D.objects['Blaze Light'].data.energy]
+""")
+full = lit["30"][1]
+assert full > 100 and all(abs(e / full - thin) < .35 * thin + .001 for thin, e in lit.values()), lit
 print("DRAGON CHECK PASSED")

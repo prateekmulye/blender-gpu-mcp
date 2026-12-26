@@ -901,7 +901,7 @@ def op_dragon_fire(args):
     power = _num(args, "light", 1.0, 0, 100) * 9000 * size * size
     lamp.energy = power
     _key(lo, f"{name} Light Burn", {("scale", i): np.ones(len(t)) for i in range(3)}, frames)
-    on = np.clip((t - t0) / .4, 0, 1) * (1 - np.clip((t - t1) / (.5 + fade), 0, 1)) * flick * power
+    on = np.clip((t - t0) / .4, 0, 1) * (thin if fade else 1 - np.clip((t - t1) / .5, 0, 1)) * flick * power
     lamp.animation_data_create()
     for fr, v in zip(frames, on):
         lamp.energy = float(v)
