@@ -8,19 +8,19 @@ TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_co
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-00:01.469  blend            | Read blend: "TMP/tmpnfuck9u3/before.blend"
-.....00:04.366  blend            | Read blend: "TMP/tmpnfuck9u3/between.blend"
-.................00:24.659  render           | Saved: 'TMP/tmpnfuck9u3/options/last/now.png'
-00:25.252  render           | Saved: 'TMP/tmpnfuck9u3/options/last/narrow.png'
-00:25.589  render           | Saved: 'TMP/tmpnfuck9u3/options/last/wide.png'
-....................00:32.122  blend            | Read blend: "TMP/tmpnfuck9u3/rests.blend"
-00:32.182  blend            | Read blend: "TMP/tmpnfuck9u3/rests.blend"
-.00:32.889  blend            | Read blend: "TMP/tmpnfuck9u3/deleted.blend"
-.00:33.125  blend            | Read blend: "TMP/tmpnfuck9u3/left-open.blend"
-.00:33.500  blend            | Read blend: "TMP/tmpnfuck9u3/moved/world.blend"
+00:00.984  blend            | Read blend: "TMP/tmphszi5f0a/before.blend"
+.....00:03.800  blend            | Read blend: "TMP/tmphszi5f0a/between.blend"
+.................00:20.880  render           | Saved: 'TMP/tmphszi5f0a/options/last/now.png'
+00:21.237  render           | Saved: 'TMP/tmphszi5f0a/options/last/narrow.png'
+00:21.610  render           | Saved: 'TMP/tmphszi5f0a/options/last/wide.png'
+....................00:27.164  blend            | Read blend: "TMP/tmphszi5f0a/rests.blend"
+00:27.228  blend            | Read blend: "TMP/tmphszi5f0a/rests.blend"
+.00:27.736  blend            | Read blend: "TMP/tmphszi5f0a/deleted.blend"
+.00:27.906  blend            | Read blend: "TMP/tmphszi5f0a/left-open.blend"
+.00:28.144  blend            | Read blend: "TMP/tmphszi5f0a/moved/world.blend"
 .......................
 ----------------------------------------------------------------------
-Ran 68 tests in 42.195s
+Ran 68 tests in 36.133s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
