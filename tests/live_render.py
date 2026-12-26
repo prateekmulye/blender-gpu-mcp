@@ -185,7 +185,10 @@ try:
         now = artist(SETTINGS)
         check(f"a sequence is finished and the scene keeps its settings when {what}", ok and len(pictures(f"lost{n}")) == 6 and now == mine and s.place("Head") == [0, 0, 1.2], (t, mine, now))
 
-    artist(WATCH + "watch.open_view(own=True)")  # as the server opens it
+    artist(WATCH + "watch.close()\nwatch.open_view()")
+    time.sleep(1)
+    again = artist(TAGGED + "with bpy.context.temp_override(window=w):\n    bpy.ops.wm.window_close()\n" + WATCH + "watch.open_view(own=True)\nsaid = watch._v.own")  # as the server opens it
+    check("the view can be opened again at once after its window was closed", again)
     time.sleep(1)
     s.do("render", output="shown.png", engine="cycles", width=64, height=64, samples=4)
     seen = look()["kind"]

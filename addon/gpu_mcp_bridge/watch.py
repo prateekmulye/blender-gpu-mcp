@@ -669,6 +669,8 @@ def _before_save(path, *_):
 
 def open_view(own=False):
     global _v
+    if _v is not None and not _v.own and all(TAG not in w.screen for w in bpy.context.window_manager.windows):
+        close()  # its window was closed a moment ago, which it would notice only at its next step
     if _v is not None:
         return
     if own:
