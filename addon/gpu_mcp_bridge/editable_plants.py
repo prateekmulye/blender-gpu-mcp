@@ -17,6 +17,7 @@ from . import plant_build as B
 from . import plant_math as G
 
 TAG = "bgmcp_part"
+KEPT = "bgmcp_kept"  # on a collection with the leaf shapes of one tree that was kept as it is
 FAR = "bgmcp_far"  # on the copies that stand in for a tree further away: "<world id>/<part id>/<level>"
 LEVELS = 3
 REACH = (90.0, 520.0)  # a leaf this many times its own length away is about 18, and about 3, points wide in an HD picture
@@ -315,6 +316,26 @@ def by_hand(me, was):
             "added": here[~known | twin], "co": co, "leaf": leaf, "number": number}
 
 
+def as_stored(now, made):
+    """Is this what a mesh gives back after the made colours were written on it, and not one step more? It keeps 256 steps of each,
+    and only Blender knows which one it rounds to, so both are written on a mesh of their own and compared there."""
+    if np.size(now) != np.size(made):
+        return False
+    me = bpy.data.meshes.new("steps")
+    try:
+        me.vertices.add(np.size(now) // 4)
+        kept = me.attributes.new("steps", "BYTE_COLOR", "POINT").data
+
+        def steps(v):
+            out = np.empty(np.size(v), np.float32)
+            kept.foreach_set("color", np.asarray(v, np.float32).ravel())
+            kept.foreach_get("color_srgb", out)
+            return np.rint(out * 255)
+        return np.array_equal(steps(now), steps(made))
+    finally:
+        bpy.data.meshes.remove(me)
+
+
 def with_cuts(me, was, made):
     """The tree as it would be made now, with what was done to it by hand still done. None where that cannot be told,
     because its wood would be another shape."""
@@ -347,13 +368,21 @@ def with_cuts(me, was, made):
     now = np.flatnonzero(hand["leaf"] > 0)
     now = now[~np.isin(now, hand["added"])]
     same = len(now) == len(fresh["co"])
+    shade = np.empty(len(me.vertices) * 4, np.float32)
+    coat = me.attributes.get("shade")
+    odd = coat is not None and (coat.data_type, coat.domain) != (G.POINT["shade"][0], "POINT")  # stored another way by hand: that cannot be compared
+    coat = None if odd else coat
+    if coat is not None:
+        coat.data.foreach_get("color", shade)
+    old = np.argsort(was["number"][n:], kind="stable")
+    painted = odd or coat is not None and len(now) and not as_stored(shade.reshape(-1, 4)[now], was["shade"][n:][old][np.searchsorted(was["number"][n:][old], hand["number"][now])])
+    if coat is None:
+        same = False
     if same:
         a, b = np.argsort(hand["number"][now], kind="stable"), np.argsort(fresh["number"], kind="stable")
-        shade = np.empty(len(me.vertices) * 4, np.float32)
-        me.attributes["shade"].data.foreach_get("color", shade)
         same = (np.array_equal(hand["number"][now][a], fresh["number"][b]) and np.array_equal(hand["leaf"][now][a], fresh["leaf"][b]) and np.allclose(hand["co"][now][a], fresh["co"][b], atol=1e-6)
-                and np.allclose(shade.reshape(-1, 4)[now][a], fresh["shade"][b], atol=0.02))
-    return {**made, "fresh": fresh, "drop": now, "cut": hand["gone"], "still": bool(same), "leaf_shapes": int(made["leaf"].max(initial=0))}
+                and as_stored(shade.reshape(-1, 4)[now][a], fresh["shade"][b]))
+    return {**made, "fresh": fresh, "drop": now, "more": len(hand["added"]), "cut": hand["gone"], "still": bool(same), "painted": bool(painted), "touched": bool(touched.any() or len(hand["gone"]) or len(hand["moved"]["at"]) or len(hand["added"])), "leaf_shapes": int(made["leaf"].max(initial=0))}
 
 
 def regrow(me, made, name):
@@ -375,6 +404,13 @@ def regrow(me, made, name):
     out.vertices.add(len(fresh["co"]))
     for k, (_kind, field, size) in {"position": (None, "vector", 3), **G.POINT}.items():
         a = np.empty((n + len(fresh["co"])) * size, np.int32 if _kind == "INT" else np.float32)
+        have = out.attributes.get(k)
+        if _kind and (have is None or (have.data_type, have.domain) != (_kind, "POINT")):  # deleted by hand
+            if have is not None:
+                out.attributes.remove(have)
+            out.attributes.new(k, _kind, "POINT")
+            if k == "shade" and len(fresh["co"]):
+                out.attributes[k].data.foreach_set(field, np.tile(fresh[k].mean(0), n + len(fresh["co"])).astype(np.float32))
         out.attributes[k].data.foreach_get(field, a)
         a[n * size:] = fresh["co" if k == "position" else k].ravel()
         out.attributes[k].data.foreach_set(field, a)
@@ -419,6 +455,46 @@ def own_shapes(o):
     return c
 
 
+def keep_shapes(p, o, tag):
+    """Copies of the leaf shapes a tree shows, near and far, for one that stays as it is while its layer gets others."""
+    old = shapes_in(o)
+    if old is None or not old.get(TAG) or old[TAG] == tag:
+        return  # it has some of its own
+    _put(p, leaves_of(o), "Shapes", _copied(p, o, old, tag))
+
+
+def _copied(p, o, old, tag):
+    c = bpy.data.collections.new(f"{o.name} kept leaves"[:63])
+    p.born.append(("collections", c))
+    c[TAG], c[KEPT] = tag, True
+    for s in sorted(old.objects, key=lambda s: s.name):
+        q = s.copy()
+        q.data = s.data.copy()
+        p.born += [("meshes", q.data), ("objects", q)]
+        if TAG in q:
+            del q[TAG]
+        q.name = f"{o.name} kept leaf {len(c.objects):02}"[:63]
+        c.objects.link(q)
+    return c
+
+
+def note_shapes(o):
+    """The kept leaf shapes a tree shows, and how many of them are for one distance."""
+    c, md = shapes_in(o), leaves_of(o)
+    if c is None or not c.get(KEPT):
+        return None, 0
+    own, k, _path = B.setting(md, "Shapes per Level")
+    return c, int(own.value if k == "value" else own[k[2:-2]])
+
+
+def give_back_shapes(p, o, c, per):
+    """The leaves a tree showed then. A step back that can be taken again gives a copy, so that what you do to them now stays out of it."""
+    md = leaves_of(o)
+    if md is not None and isinstance(c, bpy.types.Collection):
+        _put(p, md, "Shapes", c if p.way == "undo" else _copied(p, o, c, c[TAG]))
+        _put(p, md, "Shapes per Level", per)
+
+
 def drop_shapes(c):
     for s in list(c.objects) if c else ():
         me = s.data
@@ -461,6 +537,15 @@ def finish(p, book, there):
             wanted |= _trees(p, book, there, layer)
         if o is not None and o.type == "MESH":
             _levels(p, there, layer, o, LEVELS if tree else 1)
+    going = {x for store, x in p.drop if store == "objects"}
+    used = {shapes_in(x) for x in bpy.data.objects if x not in going and FAR not in x}
+    spare = {c for c in bpy.data.collections if c.get(KEPT) and str(c.get(TAG, "")).startswith(p.wid + "/leaves.") and c not in used}
+    others = bpy.data.user_map(subset=spare) if spare else {}
+    for c in spare:
+        if all(x in going or isinstance(x, bpy.types.Object) and FAR in x for x in others.get(c, ())):  # an undo may need it, and somebody may have put it elsewhere
+            shared = [x for x in c.objects if len(x.users_collection) > 1]  # somebody uses these elsewhere too: only our hold on them goes
+            p.drop += [("objects", x) for x in c.objects if x not in shared] or [("collections", c)]
+            p.last += [lambda c=c, x=x: c.objects.unlink(x) for x in shared]
     for x in bpy.data.objects:
         if str(x.get(FAR, "")).startswith(p.wid + "/") and x[FAR] not in wanted:
             going = {y for store, y in p.drop if store == "objects"}
@@ -489,9 +574,11 @@ def _trees(p, book, there, layer):
         if md is None:
             continue  # the artist took the leaves off
         mine = shapes_in(o)
-        if mine is None or mine.get(TAG):
+        if (mine is None or mine.get(TAG)) and not (mine is not None and mine.get(KEPT) and "grown" in rec):
             _put(p, md, "Shapes", shapes)
             _put(p, md, "Shapes per Level", per)
+        own, k, _path = B.setting(md, "Shapes per Level")
+        many = own.value if k == "value" else own[k[2:-2]]
         if part.write and part.made is not None and "drawn" in part.made:
             _note(p, o, "bgmcp_drawn", part.made["drawn"].tolist())
             _note(p, o, "bgmcp_leaf", [float(part.made["span"])])
@@ -511,7 +598,7 @@ def _trees(p, book, there, layer):
             far.data, far.matrix_basis = o.data, o.matrix_basis
             m = leaves_of(far)
             _put(p, m, "Shapes", shapes_in(o))
-            _put(p, m, "Shapes per Level", per)
+            _put(p, m, "Shapes per Level", many)
             _put(p, m, "Thinnest Wood", B.THIN[level] * height)
     return wanted
 

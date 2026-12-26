@@ -5,6 +5,7 @@ front of the colour and roughness of the materials the world owns, and taken out
 each surface says how far it lies under something, so a roof keeps its own ground dry. The plants bend in their
 scatter modifier, about their own feet, by a second small group, "<world> wind"."""
 import contextlib
+import itertools
 import json
 import math
 
@@ -59,32 +60,33 @@ def _group(wid, what):
     return next((n for n in bpy.data.node_groups if n.get(TAG) == f"{wid}/{what}"), None)
 
 
+def moved(state):
+    """Of sliders and what was last written on them, those that somebody moved since."""
+    now, wrote = (state or {}).get("now", {}), (state or {}).get("wrote", {})
+    return {k: round(float(now[k]), 5) for k in SLIDERS if k in now and k in wrote and abs(now[k] - wrote[k]) > 1e-5 * max(1.0, abs(wrote[k]))}
+
+
 def by_hand(wid):
     """Sliders that somebody moved since they were last written."""
-    nt = _group(wid, "weather")
-    if nt is None:
-        return {}
-    wrote, out = json.loads(nt.get("wrote", "{}")), {}
-    for label in SLIDERS:
-        n = nt.nodes.get(label)
-        if n is not None and label in wrote and abs(n.outputs[0].default_value - wrote[label]) > 1e-5 * max(1.0, abs(wrote[label])):
-            out[label] = round(float(n.outputs[0].default_value), 5)
-    return out
+    return moved(sliders(wid))
 
 
-def notes(wid, old, new, there):
+def notes(p, old, new, there):
     """What a plan should say about it before anything is written."""
-    was, new = (old or {}).get("weather"), new.get("weather")
+    wid, was, new = p.wid, (old or {}).get("weather"), new.get("weather")
     if was == new:
         return []
     say = ["the weather is laid over the materials and the plants. By itself it moves and remakes nothing, and weather: null takes it away without a trace"]
     if new is None:
-        return say
+        return say + [f"{k} was set to {v:g} by hand in the weather, and goes with it" for k, v in by_hand(wid).items()]
     say += [f"{m.name} is also on {name}, which is not part of this world, so the weather leaves {m.name} alone" for m, name in _worn(wid, there)[1].items()]
     if was is None:
         return say
     a, b = wants(was), wants(new)
-    return say + [f"{k} was set to {v:g} by hand in the weather, and " + ("stays" if a[k] == b[k] else f"becomes {b[k]:g} as you ask now") for k, v in by_hand(wid).items()]
+    hand = by_hand(wid)
+    back = {k: v for k, v in _returns(p, sliders(wid)["now"]).items() if abs(v - sliders(wid)["now"][k]) > 1e-5} if p.step is not None and hand else {}
+    ends = lambda k: f"goes back to {back[k]:g}" if k in back else "stays" if p.step is not None or a[k] == b[k] else f"becomes {b[k]:g} as you ask now"
+    return say + [f"{k} was set to {v:g} by hand in the weather, and {ends(k)}" for k, v in hand.items()]
 
 
 # ---------------------------------------------------------------- what lies under something
@@ -494,23 +496,83 @@ def finish(p, there):
         p.drop.append(("node_groups", breeze))
 
 
+def sliders(wid):
+    """How the weather stands before a change, for the step that brings it back."""
+    nt = _group(wid, "weather")
+    return None if nt is None else {"now": {k: nt.nodes[k].outputs[0].default_value for k in SLIDERS if k in nt.nodes}, **{k: json.loads(nt.get(k, "{}")) for k in ("wrote", "left", "again")}}
+
+
+def _returns(p, now):
+    """The sliders a step brings back, and how they stood then: those nobody moved since the change it goes over. Going
+    back over several changes, what was set by hand after the revision and not replaced since stays. Of what was replaced,
+    the oldest that was set on what comes back returns, as with shapes."""
+    then = (p.step or {}).get("weather") or {"now": {}, "wrote": {}}
+    keys = [k for k in then["now"] if k in then["wrote"] and k in now]
+    if p.way == "redo":
+        return {k: then["now"][k] for k in keys if now[k] == then.get("put", {}).get(k, now[k])}
+    steps = [h.get("weather") or {"now": {}, "wrote": {}} for h in p.book["history"] if h["revision"] >= p.step["revision"]] if p.step else []
+
+    here = sliders(p.wid) or {}
+    again = {k for k, v in here.get("again", {}).items() if now.get(k) == v}
+
+    def stays(k):
+        at = here
+        for was in reversed(steps):
+            if at.get("again", {}).get(k) == now[k]:
+                return False  # replaced once and back by an undo, so it is no more than what stood there
+            if now[k] != at.get("left", {}).get(k, now[k]):
+                return True
+            if was["now"].get(k) != now[k]:
+                return False  # that change wrote it
+            at = was
+        return False
+
+    def untouched(k):
+        """Whether none of these steps wrote it: then what is back stays."""
+        return k in again and all(after.get("left", {}).get(k) == was["now"].get(k) for was, after in zip(steps, [*steps[1:], here]))
+    return {k: next((x["now"][k] for x in itertools.takewhile(lambda x: x["wrote"].get(k) == then["wrote"][k], steps) if k in moved(x)), now[k] if untouched(k) else then["now"][k]) for k in keys if not stays(k)}
+
+
+def differs(p):
+    """Whether a step would move a slider although it brings back the same description."""
+    now = (sliders(p.wid) or {"now": {}})["now"]
+    return bool(p.spec.get("weather")) and any(now[k] != v for k, v in _returns(p, now).items())
+
+
 def _slide(p, nt, w):
-    """Write the sliders. One that somebody moved keeps its place unless this change is about it."""
+    """Write the sliders. One that somebody moved keeps its place unless this change is about it. A step back or
+    forward puts them as they stood then, but for those moved since the last change."""
     old = p.book["spec"].get("weather") if p.book else None
     wrote, hand = json.loads(nt.get("wrote", "{}")), by_hand(p.wid)
     asked, before = wants(w), wants(old) if old else {}
     values = {k: nt.nodes[k].outputs[0].default_value for k in SLIDERS}
-    note = nt.get("wrote")
+    notes = {k: nt.get(k) for k in ("wrote", "left", "again")}
+    then = (p.step or {}).get("weather") or {"now": {}, "wrote": {}}
 
     def undo():
         for k, v in values.items():
             nt.nodes[k].outputs[0].default_value = v
-        if note is not None:
-            nt["wrote"] = note
+        for k, v in notes.items():
+            if v is not None:
+                nt[k] = v
+            elif k in nt:
+                del nt[k]
     p.back.append(undo)
+    returns = _returns(p, values)
     for k, v in asked.items():
-        if k in hand and before.get(k) == v:
-            continue
-        nt.nodes[k].outputs[0].default_value = v
-        wrote[k] = float(nt.nodes[k].outputs[0].default_value)
+        if p.step is not None and k in then["now"] and k in then["wrote"]:
+            wrote[k] = then["wrote"][k]
+            if k in returns:
+                nt.nodes[k].outputs[0].default_value = returns[k]
+        elif k not in hand or before.get(k) != v:
+            nt.nodes[k].outputs[0].default_value = v
+            wrote[k] = float(nt.nodes[k].outputs[0].default_value)
     nt["wrote"] = json.dumps(wrote)
+    left = then.get("left", {}) if p.way in ("undo", "redo") else {}  # the last change is now another one: what stands there since that one is yours
+    nt["left"] = json.dumps({k: left.get(k, nt.nodes[k].outputs[0].default_value) for k in SLIDERS})
+    # a value of yours that a change replaced and its undo brought back: going on back goes over it, as going back at once does
+    again = {**{k: v for k, v in then.get("again", {}).items() if nt.nodes[k].outputs[0].default_value == v}, **{k: v for k, v in returns.items() if p.way == "undo" and (v != values[k] or json.loads(notes["again"] or "{}").get(k) == v)}} if p.way in ("undo", "redo") else {}
+    if again:
+        nt["again"] = json.dumps(again)
+    elif "again" in nt:
+        del nt["again"]

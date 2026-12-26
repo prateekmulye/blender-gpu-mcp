@@ -290,6 +290,25 @@ class Rules(Fresh):
         self.assertTrue(c.hide_render)
         self.assertLess(len(c.data.vertices), 400)
 
+    def test_the_front_door_is_measured_and_a_too_low_one_is_named(self):
+        call("building_make", id="home", style="house", at=[0, 0], turn=35)
+        call("building_make", id="hut", style="shed", at=[30, 0])
+        r = call("building_check", id="home")
+        self.assertTrue(r["ok"], r["problems"])
+        self.assertNotIn("note", r["front_door"])
+        frame = part("home.front.1.0.door")
+        p = np.array([v.co[:] for v in frame.data.vertices])
+        self.assertTrue(0.8 < r["front_door"]["clear_width"] < np.ptp(p[:, 0]), r["front_door"])
+        self.assertTrue(1.9 < r["front_door"]["clear_height"] < 2.2, r["front_door"])
+        self.assertIn("duck", call("building_check", id="hut")["front_door"]["note"])
+        for v in frame.data.vertices:  # somebody pulls the frame down
+            v.co.z -= 0.6
+        frame.data.update()
+        bpy.context.view_layer.update()
+        r = call("building_check", id="home")
+        self.assertIn(("door_too_small", "home.front.1.0.door"), {(q["kind"], q["about"]) for q in r["problems"]})
+        self.assertLess(r["front_door"]["clear_height"], 1.6)
+
     def test_openings_colors_and_going_back_to_the_rules(self):
         call("building_make", id="a", style="cottage", at=[0, 0])
         self.assertIsNotNone(part("a.front.1.1.window"))
@@ -323,6 +342,29 @@ class Rules(Fresh):
         self.assertTrue(r["ok"], r["problems"])
         self.assertIn("inside temple", r["note"])
         self.assertNotIn("note", call("building_check", id="temple", **{"from": [0, -14]}))
+
+    def test_houses_that_belong_to_no_town_are_walked_to_as_well(self):
+        swap({**LAND, "buildings": [{"id": "a", "style": "house", "at": [-25, 20]}, {"id": "b", "style": "cottage", "at": [22, 24]}]})
+        r = call("building_check")
+        self.assertTrue(r["ok"], r["problems"])
+        self.assertEqual({k for w in r["walk"] for k in w["reached"]}, {"a", "b"})
+        self.assertEqual({k for k in call("building_check", **{"from": [0, 0]})["walk"]["reached"]}, {"a", "b"})
+        swap({"towns": [{"id": "row", "layout": "street", "houses": 2, "at": [0, -15]}]})
+        r = call("building_check")
+        self.assertEqual({k for w in r["walk"] for k in w["reached"]}, {"a", "b", "row.1", "row.2"})
+        x, y = call("building_check", id="b")["sockets"]["landing"][:2]
+        box("Skip", (x, y - 0.6, 1.0), (5, 3, 6))
+        self.assertEqual({q["about"] for q in call("building_check")["problems"] if q["kind"] == "no_way_there"}, {"b"})
+
+    def test_a_ring_of_fences_round_the_way_in_is_seen(self):
+        """The walk may go six metres round its start, so what stands there has to be known too."""
+        swap({**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 0], "bays": [3, 2], "bay": 2.4, "storeys": 1, "plinth": 0, "porch": "none"}]})
+        r = call("building_check")
+        self.assertTrue(r["ok"], r["problems"])
+        x, y = r["sockets"]["landing"][:2]
+        for i, (at, size) in enumerate((((x - 2, y - 5.5, 1.5), (0.2, 7.2, 3)), ((x + 2, y - 5.5, 1.5), (0.2, 7.2, 3)), ((x, y - 2, 1.5), (4.2, 0.2, 3)), ((x, y - 9, 1.5), (4.2, 0.2, 3)))):
+            box(f"Fence {i}", at, size)
+        self.assertIn(("no_way_there", "a"), {(q["kind"], q["about"]) for q in call("building_check")["problems"]})
 
     def test_joined_to_a_bridge_and_to_a_neighbour(self):
         swap({**LAND, "ground": {"relief": 0.5, "feature_size": 40}, "streams": [{"id": "brook", "points": [[-40, 0], [40, 0]], "width": 5}], "bridges": [{"id": "bridge", "from": [0, -6], "to": [0, 6]}],

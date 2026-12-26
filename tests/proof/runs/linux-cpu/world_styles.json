@@ -1,0 +1,258 @@
+{
+ "suite": "tests/world_styles.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/world_styles.py",
+ "date": "2026-12-26 05:50 UTC",
+ "seconds": 548,
+ "commit": "1476d752d708",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "e923d2ae63cc0d48",
+ "product": "58661d1331786a7d",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "A world built in six other ways keeps its ground to the byte, its path, the place and storeys of every house and its outline but for upper floors that hang over, which stand flush in stone and adobe, the place, width and height of every outer door of the test town, and the artist's own prop",
+   "line": "self.assertEqual(self.lots(), lots, name)",
+   "times": 4,
+   "checks": []
+  },
+  {
+   "claim": "Doors and windows stay in their bays when a place is built another way: the middle of each moves by less than 45 cm",
+   "line": "self.assertLess(np.abs(now[k] - holes[k]).max(), 0.45, (name, k))",
+   "times": 84,
+   "checks": [
+    {
+     "what": "np.abs(now[k] - holes[k]).max()",
+     "measured": 0.14,
+     "is": "<",
+     "limit": 0.45
+    }
+   ]
+  },
+  {
+   "claim": "Thick walls leave every door and window open, also at the narrow top of a pagoda, in all six ways of building",
+   "line": "self.assertEqual([p[\"say\"] for p in r[\"problems\"]], [], name)",
+   "times": 6,
+   "checks": [
+    {
+     "what": "[p['say'] for p in r['problems']]",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "Taking the way of building away again gives back the first scene, byte for byte",
+   "line": "self.assertEqual(everything(), before)",
+   "times": 10,
+   "checks": []
+  },
+  {
+   "claim": "What was said about one building wins over the style of the place, and a building kept as it is does not change at all",
+   "line": "self.assertEqual({i: v for i, v in everything().items() if i.startswith(\"hero.\")}, hero)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A single house, also one in a town, can be built its own way and given back to the style of the place",
+   "line": "self.assertEqual(everything(), was, house)",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "Where thick walls leave too little room, nothing changes, and the way out that the refusal names works",
+   "line": "self.assertIn('construction \"own\"', str(e.exception))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Another palette changes colours only: every point of every mesh stays where it is",
+   "line": "self.assertEqual({i: co(o).tobytes() for i, o in ours().items()}, shape, name)",
+   "times": 4,
+   "checks": []
+  },
+  {
+   "claim": "In every palette a path is at least 1.4 times as bright or as dark as the land beside it",
+   "line": "self.assertGreater(max(on / off, off / on), 1.4, name)",
+   "times": 4,
+   "checks": [
+    {
+     "what": "max(on / off, off / on)",
+     "measured": 1.49242,
+     "is": ">",
+     "limit": 1.4
+    }
+   ]
+  },
+  {
+   "claim": "Ground painted by hand stays painted under another palette",
+   "line": "np.testing.assert_allclose(now[1000:1100], c[1000:1100], atol=1e-6)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A thinner planting is some of the same plants in the same places",
+   "line": "self.assertLessEqual(few[k].items(), full[k].items())",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "A mood sets light and weather and touches nothing else",
+   "line": "self.assertEqual(strip(everything()), strip(before))",
+   "times": 5,
+   "checks": []
+  },
+  {
+   "claim": "A building painted by colour alone really changes on screen, and goes back",
+   "line": "self.assertGreater(now[2], 3 * now[0])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "now[2]",
+     "measured": 0.482629,
+     "is": ">",
+     "limit": 0.476007
+    }
+   ]
+  },
+  {
+   "claim": "A colour that light and shade push past white is not taken for paint of the artist's: it changes with the style and comes back",
+   "line": "self.assertEqual([n for n in r[\"notes\"] if \"painted\" in n], [])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[n for n in r['notes'] if 'painted' in n]",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "Moss that somebody painted on a stone stays when the season and the style change, while the stone's own colour still follows",
+   "line": "np.testing.assert_array_equal(field(part(\"stones.0\"), mine), v)",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "A wall painted by hand is not made again in another shape without asking first",
+   "line": "self.assertEqual([c[\"about\"] for c in r[\"conflicts\"]], [[\"a.front.1.wall\"]])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[c['about'] for c in r['conflicts']]",
+     "measured": [
+      [
+       "a.front.1.wall"
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       "a.front.1.wall"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "In every style and way of building, 77 together, nothing but boards along the gables comes up through the roof",
+   "line": "self.assertEqual({k: v for k, v in b.through_the_roof().items() if v > 0.03 and not k.endswith(\".frame\")}, {}, \"through the roof\")",
+   "times": 77,
+   "checks": []
+  },
+  {
+   "claim": "No outer faces of these 77 buildings lie on each other in one plane, except for less than 0.07 square metres and the brackets of temples",
+   "line": "self.assertEqual({k: v for k, v in b.doubled(same=True).items() if v > 0.07 and \"bracket\" not in k}, {}, \"in one plane\")",
+   "times": 77,
+   "checks": []
+  },
+  {
+   "claim": "Where another way of building makes rooms smaller, the reply gives their floor area before and after",
+   "line": "self.assertIn(f\"a from {area(was['a']):.0f} to {area(now['a']):.0f} m2\", said[0])",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "A window that thicker walls leave no space for is named in the reply",
+   "line": "self.assertEqual(gone, {g for g in gone if f\"{g[0]} {g[1]}.{g[2] + 1}.{g[3]}\" in told})",
+   "times": 6,
+   "checks": []
+  },
+  {
+   "claim": "Nine kinds of hand work on a part (paint, materials, own data, weights, modifiers, shape keys, a pulled point, a move, protection) come through another shape, another colour and a part that goes, kept or given up, and undo, redo and going back bring back exactly what stood there",
+   "line": "self.assertEqual(now, want, way)",
+   "times": 270,
+   "checks": [
+    {
+     "what": "now",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "A sun you had set by hand and that later changes took away comes back as you had set it",
+   "line": "self.assertEqual(look(), before)",
+   "times": 12,
+   "checks": [
+    {
+     "what": "look()",
+     "measured": [
+      9.0,
+      [
+       1.0,
+       0.8545,
+       0.713
+      ],
+      [
+       1.2472,
+       1.13709e-08,
+       0.698132
+      ],
+      [
+       0.4
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      9.0,
+      [
+       1.0,
+       0.8545,
+       0.713
+      ],
+      [
+       1.2472,
+       1.13709e-08,
+       0.698132
+      ],
+      [
+       0.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A doorway that thicker walls make narrower is named with both widths",
+   "line": "self.assertRegex(says, r\"doorways? get narrower: tea front from 1\\.82 to 1\\.61 m\")",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "No construction makes a doorway narrower than 0.8 m: it is refused, with the way out, and nothing changes",
+   "line": "self.assertRegex(str(e.exception), r\"buildings\\[hut\\].*doorway.*0\\.58 m.*construction \\\"own\\\"\")",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

@@ -18,6 +18,7 @@ WOODS = ((0.21, 0.105, 0.045), (0.085, 0.040, 0.020), (0.30, 0.175, 0.080), (0.1
 BOARDS = ((0.24, 0.15, 0.082), (0.15, 0.088, 0.048), (0.19, 0.125, 0.075))  # what floors are made of
 CLOTHS = ((0.10, 0.145, 0.085), (0.30, 0.075, 0.035), (0.045, 0.075, 0.15), (0.38, 0.23, 0.06), (0.16, 0.05, 0.065), (0.055, 0.13, 0.135))
 LINEN = np.array([0.62, 0.56, 0.45])
+COLD = np.array([0.90, 0.96, 1.0])  # the light of a strip lamp
 
 
 class Rooms(Kit):
@@ -185,6 +186,11 @@ def leaf(p, w):
         for z, z1 in ((z0, z0 + 0.2), (0.86, 1.02), (t - 0.11, t)):
             b(0.1, wide - 0.1, -0.0195, 0.0195, z, z1)
         b(wide / 2 - 0.045, wide / 2 + 0.045, -0.019, 0.019, z0 + 0.2, t - 0.11)
+    elif p.s["door"] in ("steel", "hatch"):  # one flat plate with a raised field on both sides
+        b(0, wide, -0.016, 0.016, z0, t, chamfer=0.03)
+        for y in ((-0.022, -0.016), (0.016, 0.022)):
+            for z, z1 in ((z0 + 0.12, 0.88), (1.16, t - 0.12)):
+                b(0.1, wide - 0.1, *y, z, z1, c * 1.12, chamfer=0.02)
     else:
         for i in range(5):
             b(wide * i / 5 + (0.003 if i else 0), wide * (i + 1) / 5, -0.014, 0.014, z0, t, _shade(c * 1.3, *tag, i, spread=0.3))
@@ -213,7 +219,8 @@ def floor(p, r):
     def put(q):  # from the building's frame to that of this floor, whose x runs along the boards
         return (q[0] - mx, q[1] - my, q[2] - mx, q[3] - my) if long else (q[1] - my, mx - q[2], q[3] - my, mx - q[0])
     parts = [put(q) for q in around(r.rect, hole)]
-    stone = r.use in ("barn", "workshop") and st == 0
+    plates = p.s["frame"] == "ribs"
+    stone = plates or r.use in ("barn", "workshop") and st == 0
     tone = np.array([0.24, 0.22, 0.19]) if stone else np.array(BOARDS[stream_key(p.seed, p.id, "boards") % len(BOARDS)])
     for a, b, c, d in parts:
         k.block(a, c, b, d, -0.005, R.FLOOR - 0.004, "oak", tone * 0.25)
@@ -230,7 +237,7 @@ def floor(p, r):
             for i, (u0, u1) in enumerate(zip(cuts, cuts[1:])):
                 t = _shade(tone, *tag, j, round(float(u0), 2), spread=0.42)
                 k.sheet(np.array([[(u0 + 0.001, v0, R.FLOOR), (u0 + 0.001, v1, R.FLOOR)], [(u1 - 0.001, v0, R.FLOOR), (u1 - 0.001, v1, R.FLOOR)]]), "oak", t)
-    if p.s["walls"] in ("plank", "lattice") or stone:
+    if p.s["walls"] in ("plank", "lattice") or stone and not plates:
         return k
     c = p.colors["trim"] if p.s["frame"] == "masonry" else p.colors["wood"] * 1.3
     gaps = {s: [] for s in B.SIDES}
@@ -286,6 +293,20 @@ def ceiling(p, st):
             for run in ((a, b, u, b + 0.07), (a, v - 0.07, u, v), (a, b, a + 0.07, v), (u - 0.07, b, u, v)):
                 for q in around(run, hole):
                     k.block(q[0], q[2], q[1], q[3], c - 0.1, c - 0.02, "lime", LIME * 1.2)
+    elif p.s["frame"] == "ribs":  # flat ribs where those of the walls stand, and a strip of light along each room
+        for x in B.lines(p.nx, p.bay)[0][1:-1]:
+            if not x0 + 0.09 < x < x1 - 0.09:  # a storey that stands back is narrower
+                continue
+            for a, b, u, v in around((x - 0.09, y0, x + 0.09, y1), hole):
+                k.block(a, u, b, v, c - 0.05, c - 0.02, "timber", w)
+        for r in p.inside.levels[st]:
+            a, b, u, v = r.rect
+            mx, my, far = (a + u) / 2, (b + v) / 2, max(u - a, v - b) / 2 - 0.35
+            if far < 0.2:
+                continue
+            for q in around((mx - far, my - 0.05, mx + far, my + 0.05) if u - a >= v - b else (mx - 0.05, my - far, mx + 0.05, my + far), hole):
+                k.block(q[0] - 0.03, q[2] + 0.03, q[1] - 0.03, q[3] + 0.03, c - 0.065, c - 0.02, "timber", w * 0.6)
+                k.block(q[0], q[2], q[1], q[3], c - 0.075, c - 0.06, "bulb" if p.b["lit"] else "glaze", COLD * 0.09 * p.b["lit"] if p.b["lit"] else COLD * 0.7)
     else:
         n = max(2, round((x1 - x0) / 0.62))
         for i in range(1, n):
@@ -406,6 +427,14 @@ def hearth(p):
     c = p.colors["stone"] if p.s["walls"] != "brick" else p.colors["wall"]
     mat = "masonry" if p.s["walls"] != "brick" else "brick"
     lit = p.b["lit"]
+    if p.s["frame"] == "ribs":  # no fire in there: a heater with slats, warm behind them when the lights are on
+        k.block(-0.72, 0.72, -0.26, 0, 0, 1.13, "timber", p.colors["wood"])
+        k.block(-0.6, 0.6, -0.275, -0.26, 0.16, 0.96, "glow" if lit else "timber", np.array([1.0, 0.30, 0.07]) * lit if lit else p.colors["wood"] * 0.3)
+        for i in range(9):
+            z = 0.18 + i * 0.092
+            k.block(-0.62, 0.62, -0.32, -0.265, z, z + 0.055, "timber", p.colors["wood"] * 1.6)
+        k.block(-0.76, 0.76, -0.34, 0, 1.13, 1.17, "timber", p.colors["trim"])
+        return k
     for q in (-1, 1):
         k.block(*sorted((q * 0.42, q * 0.72)), -0.42, 0, 0, 1.06, mat, c * 1.05)
     k.block(-0.42, 0.42, -0.05, 0, f, 1.0, mat, np.array([0.03, 0.026, 0.023]))
@@ -447,6 +476,7 @@ class _Look:
         self.other = np.array(CLOTHS[(key // 7 + 1 + key) % len(CLOTHS)])
         self.paint = p.colors["door"] * 1.5 + 0.02 if p.s["walls"] == "plaster" and p.b["style"] == "cottage" else self.wood
         self.key, self.size, self.lit, self.t = (p.seed, p.id, r.key, t["id"]), t.get("size"), p.b["lit"], t
+        self.flush = p.s["frame"] == "ribs"
 
     def any(self, n, i=0):
         return rand(stream_key(*self.key, i), np.arange(n))
@@ -1031,6 +1061,10 @@ def rug(k, q):
 
 def lamp(k, q):
     """Hangs from the ceiling, where its origin is."""
+    if q.flush:
+        k.lathe((0, 0, -0.085), [0, 0.015, 0.085], [0.17, 0.2, 0.2], 28, "enamel", (0.24, 0.255, 0.275))
+        k.lathe((0, 0, -0.092), [0, 0.01], [0.13, 0.14], 24, "bulb" if q.lit else "glaze", COLD * 0.2 * q.lit if q.lit else COLD * 0.7)
+        return
     drop = 0.62 if q.t["z"] > 2.75 else max(q.t["z"] - 2.05, 0.2)
     k.lathe((0, 0, -0.03), [0, 0.03], [0.05, 0.055], 14, "gilt", BRASS)
     k.lathe((0, 0, -drop), [0, drop - 0.02], [0.005, 0.005], 6, "gilt", IRON)
@@ -1075,10 +1109,8 @@ def parts(p, put):
             if w["door"] is None:
                 continue
             put(f"inside.{n}.{w['name']}.door", lambda w=w: doorway(p, w), at(w["door"], 0.0), w["turn"])
-            a = math.radians(w["turn"])
-            u = -w["hand"] * (R.DOOR[0] / 2 - 0.052)
-            x, y, _z = at(w["door"], R.THICK / 2 - 0.022)
-            put(f"inside.{n}.{w['name']}.leaf1", lambda w=w: leaf(p, w), (x + u * math.cos(a), y + u * math.sin(a), z), w["turn"] + w["hand"] * max(p.b["ajar"], 84.0))
+            x, y, _a = R.leaf_foot(w)
+            put(f"inside.{n}.{w['name']}.leaf1", lambda w=w: leaf(p, w), (x, y, z), w["turn"] + w["hand"] * max(p.b["ajar"], 84.0))
         for r in rooms:
             for t in r.things:
                 put(f"inside.{n}.{t['id']}", lambda r=r, t=t: thing(p, r, t), (*t["at"], z + (t["z"] or R.FLOOR)), t["turn"])

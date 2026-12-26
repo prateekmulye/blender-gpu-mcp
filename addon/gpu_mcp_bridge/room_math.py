@@ -45,6 +45,14 @@ WHOLE = {"temple": "shrine", "pagoda": "shrine", "teahouse": "tearoom", "barn": 
 OPEN_ROOF = ("temple", "teahouse", "barn", "shed", "workshop")  # no ceiling under the roof of these
 
 
+def leaf_foot(w):
+    """The hinge of the leaf in a wall between two rooms, and which way the wall runs, in radians."""
+    a, u = math.radians(w["turn"]), -w["hand"] * (DOOR[0] / 2 - 0.052)
+    x, y = (w["at"], w["door"]) if w["way"] == "x" else (w["door"], w["at"])
+    off = THICK / 2 - 0.022
+    return x + w["face"][0] * off + u * math.cos(a), y + w["face"][1] * off + u * math.sin(a), a
+
+
 class Stair:
     """Two flights side by side with a landing between them. It begins and ends at the same place, so one floor's stands on the next."""
 
@@ -88,6 +96,7 @@ class Inside:
         ks = p.side("front", 0)[3]
         self.core = ks.index(p.door_bay) if p.door_bay in ks else len(ks) // 2
         self.whole = WHOLE.get(self.style)
+        self.twin = p.twin.inside if p.twin else None  # built another way the rooms stay the same rooms, only their walls are thicker
         self.stair = self._stair(x0, y0, x1, y1) if p.storeys > 1 else None
         self.levels = [self._rooms(st) for st in range(p.storeys)]
         self.stack = self._stack()
@@ -120,6 +129,13 @@ class Inside:
     def _stack(self):
         """Where the chimney stands once there are rooms: against a wall, with its fireplace towards the room."""
         p = self.p
+        if self.twin:
+            c = self.twin.stack
+            if c is None:
+                return None
+            x0, _y0, x1, y1 = self.inner[0]
+            at = {(0, -1): {"y": y1 - 0.306}, (1, 0): {"x": x0 + 0.36}, (-1, 0): {"x": x1 - 0.36}}[c["face"]]
+            return {**c, **at}
         form = dict(p.roofs()).get("roof")
         if not p.s["chimney"] or form is None:
             return None
@@ -155,6 +171,21 @@ class Inside:
             return c["y"] - 0.31 < -x0 and c["y"] + 0.31 > -x1
         return False
 
+    def leaves_by(self, side, st):
+        """Where the open leaves of inside doors stand close behind an outer wall, along that wall."""
+        turn, far = math.radians(-B.TURN[side]), self.p.side(side, st)[1]
+        for w in self.walls:
+            if w["st"] != st or w["door"] is None:
+                continue
+            x, y, a = leaf_foot(w)
+            b = a + math.radians(w["hand"] * max(self.p.b["ajar"], 84.0))
+            s = -w["hand"]
+            ends = np.array([(x, y), (x - s * DOOR[0] * math.cos(b), y - s * DOOR[0] * math.sin(b))])
+            u = ends @ [math.cos(turn), -math.sin(turn)]
+            v = ends @ [math.sin(turn), math.cos(turn)] + far  # metres in from the face of the wall
+            if v.min() < self.p.thick + 0.3:
+                yield float(u.min()) - 0.04, float(u.max()) + 0.04
+
     # ------------------------------------------------ rooms
 
     def lines(self, st):
@@ -167,7 +198,9 @@ class Inside:
     def _rooms(self, st):
         p, core = self.p, self.core
         xs, ys = self.lines(st)
-        if self.whole or p.nx == 1:
+        if self.twin:
+            areas = [r.cells for r in self.twin.levels[st]]
+        elif self.whole or p.nx == 1:
             areas = [(0, p.nx, 0, p.ny)]
         else:
             left, right = (0, core, 0, p.ny), (core + 1, p.nx, 0, p.ny)
@@ -282,6 +315,10 @@ class Inside:
 
     def _name_uses(self):
         p = self.p
+        if self.twin:
+            for r, was in zip(self.rooms(), self.twin.rooms()):
+                r.use = was.use
+            return
         given = dict(p.b.get("rooms") or {})
         for st, rooms in enumerate(self.levels):
             first = self.first(st)[0]

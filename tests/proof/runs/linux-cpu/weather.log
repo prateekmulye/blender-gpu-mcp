@@ -1,61 +1,88 @@
-test_a_game_file_keeps_its_colours_and_says_the_weather_is_left_out (__main__.Export.test_a_game_file_keeps_its_colours_and_says_the_weather_is_left_out) ... TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+test_a_game_file_keeps_its_colours_and_says_the_weather_is_left_out (__main__.Export.test_a_game_file_keeps_its_colours_and_says_the_weather_is_left_out) ... /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 ./addon/gpu_mcp_bridge/ops.py:2406: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if m and m.use_nodes and any(n.type == "NORMAL_MAP" for n in m.node_tree.nodes):
-INFO Draco is available, use library at TMP/bl/blender-5.3.0-linux-x64/lib/libbf_intern_draco_bridge.so
-INFO MeshOptimizer is available, use library at TMP/bl/blender-5.3.0-linux-x64/lib/libbf_intern_meshopt_bridge.so
-05:36:56 | INFO: Starting glTF 2.0 export
-05:36:56 | INFO: Extracting primitive: Vale bridge deck
-05:36:56 | INFO: Primitives created: 1
-05:36:56 | INFO: Extracting primitive: Vale ground
-05:36:57 | INFO: Primitives created: 1
-05:36:57 | INFO: Finished glTF 2.0 export in 0.10184645652770996 s
+INFO Draco is available, use library at /opt/bl/app/lib/libbf_intern_draco_bridge.so
+INFO MeshOptimizer is available, use library at /opt/bl/app/lib/libbf_intern_meshopt_bridge.so
+05:50:37 | INFO: Starting glTF 2.0 export
+05:50:37 | INFO: Extracting primitive: Vale bridge deck
+05:50:37 | INFO: Primitives created: 1
+05:50:37 | INFO: Extracting primitive: Vale ground
+05:50:37 | INFO: Primitives created: 1
+05:50:37 | INFO: Finished glTF 2.0 export in 0.05248737335205078 s
 
-05:36:58 | INFO: Starting glTF 2.0 export
-05:36:58 | INFO: Extracting primitive: Vale bridge deck
-05:36:58 | INFO: Primitives created: 1
-05:36:58 | INFO: Extracting primitive: Vale ground
-05:36:58 | INFO: Primitives created: 1
-05:36:58 | INFO: Finished glTF 2.0 export in 0.05223679542541504 s
+05:50:37 | INFO: Starting glTF 2.0 export
+05:50:37 | INFO: Extracting primitive: Vale bridge deck
+05:50:37 | INFO: Primitives created: 1
+05:50:37 | INFO: Extracting primitive: Vale ground
+05:50:37 | INFO: Primitives created: 1
+05:50:37 | INFO: Finished glTF 2.0 export in 0.05832648277282715 s
 ok
-test_undo_after_closing_and_opening_the_file (__main__.Hands.test_undo_after_closing_and_opening_the_file) ... 00:05.986  blend            | Read blend: "TMP/tmpn2bcbkt9/wet.blend"
+test_undo_after_closing_and_opening_the_file (__main__.Hands.test_undo_after_closing_and_opening_the_file) ... 00:05.340  blend            | Read blend: "TMP/tmp0hsvue5g/wet.blend"
 ok
 test_weather_is_never_taken_for_a_change_by_hand (__main__.Hands.test_weather_is_never_taken_for_a_change_by_hand) ... ok
 test_what_is_shaped_and_painted_by_hand_in_the_rain_stays (__main__.Hands.test_what_is_shaped_and_painted_by_hand_in_the_rain_stays) ... ok
 test_wind_reaches_plants_that_change_with_distance (__main__.Hands.test_wind_reaches_plants_that_change_with_distance) ... ok
+test_a_plan_to_go_back_holds_for_that_revision_only (__main__.Rain.test_a_plan_to_go_back_holds_for_that_revision_only) ... ok
+test_a_plan_to_go_back_knows_the_slider_to_the_last_digit (__main__.Rain.test_a_plan_to_go_back_knows_the_slider_to_the_last_digit) ... ok
+test_a_plan_to_undo_says_what_the_slider_becomes (__main__.Rain.test_a_plan_to_undo_says_what_the_slider_becomes) ... ok
 test_a_roof_keeps_its_ground_dry (__main__.Rain.test_a_roof_keeps_its_ground_dry) ... ok
 test_a_slider_moved_by_hand_stays (__main__.Rain.test_a_slider_moved_by_hand_stays) ... ok
+test_a_slider_set_twice_between_changes_goes_back_step_by_step (__main__.Rain.test_a_slider_set_twice_between_changes_goes_back_step_by_step)
+The first undo brings one of your values back, which is not a value you set after it: the second goes over it. ... ok
+test_a_value_set_again_by_hand_after_an_undo_is_a_new_one (__main__.Rain.test_a_value_set_again_by_hand_after_an_undo_is_a_new_one)
+It has the same number as one that an undo brought back earlier, and stays all the same. ... ok
+test_a_value_set_on_the_same_description_later_is_not_the_one_that_was_there (__main__.Rain.test_a_value_set_on_the_same_description_later_is_not_the_one_that_was_there)
+0.5, then 0.1, then 0.5 again: what you set on the second 0.5 is no part of the first. ... ok
+test_an_older_version_does_not_undo_what_it_would_lose (__main__.Rain.test_an_older_version_does_not_undo_what_it_would_lose)
+It knows nothing of sliders set by hand, so its undo would drop the value. It stops at lists it does not know. ... ok
 test_clear_weather_takes_it_all_out (__main__.Rain.test_clear_weather_takes_it_all_out) ... ok
+test_every_step_brings_the_sliders_as_they_stood (__main__.Rain.test_every_step_brings_the_sliders_as_they_stood)
+Back over several changes, undone, done again, and undone once more. ... ./addon/gpu_mcp_bridge/ops_editable.py:1860: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(x, q.identifier)
+./addon/gpu_mcp_bridge/ops_editable.py:1860: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(x, q.identifier)
+ok
+test_going_back_gives_the_slider_back_and_keeps_what_you_set_since (__main__.Rain.test_going_back_gives_the_slider_back_and_keeps_what_you_set_since) ... ok
+test_going_back_over_several_changes_is_the_same_as_undoing_each (__main__.Rain.test_going_back_over_several_changes_is_the_same_as_undoing_each)
+What you set yourself after the revision was no part of any change since, so no way back takes it. ... ok
+test_going_back_where_only_a_slider_differs (__main__.Rain.test_going_back_where_only_a_slider_differs) ... ok
 test_nothing_moves_and_undo_gives_the_same_nodes (__main__.Rain.test_nothing_moves_and_undo_gives_the_same_nodes) ... ok
 test_paint_put_on_a_part_by_hand_gets_wet_and_comes_back (__main__.Rain.test_paint_put_on_a_part_by_hand_gets_wet_and_comes_back) ... ok
-test_what_lies_open_gets_wet_first (__main__.Rain.test_what_lies_open_gets_wet_first) ... 00:34.975  render           | Saved: 'TMP/tmpn2bcbkt9/above.exr'
-00:35.456  render           | Saved: 'TMP/tmpn2bcbkt9/above.exr'
-00:36.610  render           | Saved: 'TMP/tmpn2bcbkt9/above.exr'
-00:36.828  render           | Saved: 'TMP/tmpn2bcbkt9/above.exr'
-00:37.614  render           | Saved: 'TMP/tmpn2bcbkt9/above.exr'
-00:38.017  render           | Saved: 'TMP/tmpn2bcbkt9/above.exr'
+test_undo_gives_back_the_slider_as_you_had_set_it (__main__.Rain.test_undo_gives_back_the_slider_as_you_had_set_it)
+Also where the change took the weather away, and where only a mood asked for another one. ... ok
+test_weather_that_undo_takes_away_comes_back_as_you_had_set_it (__main__.Rain.test_weather_that_undo_takes_away_comes_back_as_you_had_set_it) ... ok
+test_what_lies_open_gets_wet_first (__main__.Rain.test_what_lies_open_gets_wet_first) ... 02:44.974  render           | Saved: 'TMP/tmp0hsvue5g/above.exr'
+02:45.263  render           | Saved: 'TMP/tmp0hsvue5g/above.exr'
+02:46.254  render           | Saved: 'TMP/tmp0hsvue5g/above.exr'
+02:46.490  render           | Saved: 'TMP/tmp0hsvue5g/above.exr'
+02:47.481  render           | Saved: 'TMP/tmp0hsvue5g/above.exr'
+02:47.761  render           | Saved: 'TMP/tmp0hsvue5g/above.exr'
 ok
+test_what_you_set_after_a_change_outlives_every_undo (__main__.Rain.test_what_you_set_after_a_change_outlives_every_undo)
+It was no part of any change, so no step back takes it, however many there are, and none forward. ... ok
+test_what_you_set_between_two_undos_stays_through_both_redos (__main__.Rain.test_what_you_set_between_two_undos_stays_through_both_redos) ... ok
 test_wind_drives_rain_under_the_roof (__main__.Rain.test_wind_drives_rain_under_the_roof) ... ok
 test_a_season_keeps_every_plant_path_and_bridge (__main__.Seasons.test_a_season_keeps_every_plant_path_and_bridge) ... ok
 test_weather_outlives_a_season_and_new_parts_get_it (__main__.Seasons.test_weather_outlives_a_season_and_new_parts_get_it) ... ok
-test_no_snow_under_a_roof (__main__.Snow.test_no_snow_under_a_roof) ... 00:51.709  render           | Saved: 'TMP/tmpn2bcbkt9/above.exr'
-00:53.433  render           | Saved: 'TMP/tmpn2bcbkt9/above.exr'
-00:53.818  render           | Saved: 'TMP/tmpn2bcbkt9/above.exr'
+test_no_snow_under_a_roof (__main__.Snow.test_no_snow_under_a_roof) ... 03:19.334  render           | Saved: 'TMP/tmp0hsvue5g/above.exr'
+03:20.333  render           | Saved: 'TMP/tmp0hsvue5g/above.exr'
+03:20.552  render           | Saved: 'TMP/tmp0hsvue5g/above.exr'
 ok
-test_snow_does_not_stick_to_an_upright_trunk (__main__.Snow.test_snow_does_not_stick_to_an_upright_trunk) ... 00:57.165  render           | Saved: 'TMP/tmpn2bcbkt9/above.exr'
-00:59.302  render           | Saved: 'TMP/tmpn2bcbkt9/above.exr'
+test_snow_does_not_stick_to_an_upright_trunk (__main__.Snow.test_snow_does_not_stick_to_an_upright_trunk) ... 03:22.285  render           | Saved: 'TMP/tmp0hsvue5g/above.exr'
+03:23.911  render           | Saved: 'TMP/tmp0hsvue5g/above.exr'
 ok
-test_snow_lies_above_its_line_only (__main__.Snow.test_snow_lies_above_its_line_only) ... 01:00.558  render           | Saved: 'TMP/tmpn2bcbkt9/above.exr'
-01:01.514  render           | Saved: 'TMP/tmpn2bcbkt9/above.exr'
-01:01.990  render           | Saved: 'TMP/tmpn2bcbkt9/above.exr'
+test_snow_lies_above_its_line_only (__main__.Snow.test_snow_lies_above_its_line_only) ... 03:25.146  render           | Saved: 'TMP/tmp0hsvue5g/above.exr'
+03:26.133  render           | Saved: 'TMP/tmp0hsvue5g/above.exr'
+03:26.408  render           | Saved: 'TMP/tmp0hsvue5g/above.exr'
 ok
 test_calm_air_moves_nothing (__main__.Wind.test_calm_air_moves_nothing) ... ok
 test_plants_bend_one_way_and_keep_their_feet (__main__.Wind.test_plants_bend_one_way_and_keep_their_feet) ... ok
@@ -63,7 +90,7 @@ test_ripples_run_with_the_wind (__main__.Wind.test_ripples_run_with_the_wind) ..
 test_the_same_frame_is_the_same_wind (__main__.Wind.test_the_same_frame_is_the_same_wind) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 74.374s
+Ran 36 tests in 220.319s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

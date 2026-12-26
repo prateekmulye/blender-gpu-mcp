@@ -156,6 +156,40 @@ def _tile(m):
     _bump(nt, bsdf, fine, 0.3, 0.008)
 
 
+def _adobe(m):
+    """Earth plaster smoothed by hand: soft lumps, bits of straw, darker near nothing in particular."""
+    nt, bsdf = W._nodes(m)
+    pos = W._node(nt, "ShaderNodeNewGeometry").outputs["Position"]
+    broad, mid, fine = _noise(nt, pos, 0.55, 4.0), _noise(nt, pos, 2.6, 4.0, 0.5), _noise(nt, pos, 26.0, 6.0, 0.7)
+    fleck = _noise(nt, W._node(nt, "ShaderNodeMapping", {"Vector": pos, "Scale": (14.0, 14.0, 60.0)}).outputs[0], 1.5, 2.0)
+    f = W._math(nt, "MULTIPLY", _range(nt, broad, 0.3, 0.7, 0.82, 1.14), _range(nt, fine, 0.3, 0.7, 0.86, 1.12))
+    _finish(nt, bsdf, W._math(nt, "MULTIPLY", f, _range(nt, fleck, 0.68, 0.76, 1.0, 1.28)), 0.95)
+    _bump(nt, bsdf, W._math(nt, "ADD", W._math(nt, "MULTIPLY", mid, 3.0), W._math(nt, "MULTIPLY", fine, 0.4)), 0.5, 0.03)
+
+
+def _sheet(m):
+    """Coated sheet metal with streaks where rain has run down it."""
+    nt, bsdf = W._nodes(m)
+    pos = W._node(nt, "ShaderNodeNewGeometry").outputs["Position"]
+    broad, fine = _noise(nt, pos, 0.8, 6.0, 0.65), _noise(nt, pos, 18.0, 5.0, 0.6)
+    _finish(nt, bsdf, W._math(nt, "MULTIPLY", _range(nt, broad, 0.3, 0.7, 0.66, 1.2), _range(nt, fine, 0.3, 0.7, 0.92, 1.08)), _range(nt, broad, 0.3, 0.7, 0.62, 0.34))
+    bsdf.inputs["Metallic"].default_value = 0.6
+    _bump(nt, bsdf, fine, 0.08, 0.004)
+
+
+def _panels(m):
+    """Fitted plates: large, even, with thin dark seams, each a shade different from the next."""
+    nt, bsdf = W._nodes(m)
+    flat, _co, _p = _flat(nt)
+    pos = W._node(nt, "ShaderNodeNewGeometry").outputs["Position"]
+    b = W._node(nt, "ShaderNodeTexBrick", {"Vector": flat, "Color1": (0.7, 0.7, 0.7, 1), "Color2": (1.0, 1.0, 1.0, 1), "Mortar": (0.0, 0.0, 0.0, 1), "Scale": 1.0, "Mortar Size": 0.006, "Mortar Smooth": 0.2, "Brick Width": 1.25, "Row Height": 0.8})
+    b.offset = 0.5
+    grey = W._node(nt, "ShaderNodeSeparateXYZ", {"Vector": b.outputs["Color"]}).outputs[0]
+    broad = _noise(nt, pos, 1.6, 6.0, 0.7)
+    _finish(nt, bsdf, W._math(nt, "MULTIPLY", _range(nt, grey, 0.0, 1.0, 0.25, 1.08), _range(nt, broad, 0.3, 0.7, 0.88, 1.06)), _range(nt, broad, 0.3, 0.7, 0.5, 0.34))
+    _bump(nt, bsdf, W._math(nt, "SUBTRACT", 1.0, b.outputs["Fac"]), 0.6, 0.008)
+
+
 def _straw(m):
     nt, bsdf = W._nodes(m)
     co = W._node(nt, "ShaderNodeTexCoord").outputs["Object"]
@@ -220,5 +254,5 @@ def _paving(m):
 
 
 MATERIALS = {"timber": _wood(0.62, 0.18, False), "timber_upright": _wood(0.62, 0.18, True), "board": _wood(0.78, 0.3, False), "board_upright": _wood(0.78, 0.3, True), "wall": _plaster, "masonry": _masonry(0.62, 0.29, 0.012, 0.035, 0.025), "brick": _masonry(0.235, 0.075, 0.007, 0.006, 0.01),
-             "tile": _tile, "straw": _straw, "cloth": _cloth, "gilt": _metal, "glass": _glass, "glow": _glow, "paving": _paving,
+             "tile": _tile, "adobe": _adobe, "sheet": _sheet, "panel": _panels, "straw": _straw, "cloth": _cloth, "gilt": _metal, "glass": _glass, "glow": _glow, "paving": _paving,
              "oak": _oak(False), "oak_upright": _oak(True), "fabric": _fabric, "glaze": _shine(0.16), "enamel": _shine(0.3), "paper": _paper, "lime": _lime, "bulb": _bulb, "shade": _shade}

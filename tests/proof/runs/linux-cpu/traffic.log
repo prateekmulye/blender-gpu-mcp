@@ -29,7 +29,7 @@ test_more_than_fit_says_how_many (__main__.Refuses.test_more_than_fit_says_how_m
 test_roads_that_run_on_top_of_each_other_are_named (__main__.Refuses.test_roads_that_run_on_top_of_each_other_are_named) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 53.964s
+Ran 27 tests in 36.323s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

@@ -1,26 +1,30 @@
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-00:00.984  blend            | Read blend: "TMP/tmphszi5f0a/before.blend"
-.....00:03.800  blend            | Read blend: "TMP/tmphszi5f0a/between.blend"
-.................00:20.880  render           | Saved: 'TMP/tmphszi5f0a/options/last/now.png'
-00:21.237  render           | Saved: 'TMP/tmphszi5f0a/options/last/narrow.png'
-00:21.610  render           | Saved: 'TMP/tmphszi5f0a/options/last/wide.png'
-....................00:27.164  blend            | Read blend: "TMP/tmphszi5f0a/rests.blend"
-00:27.228  blend            | Read blend: "TMP/tmphszi5f0a/rests.blend"
-.00:27.736  blend            | Read blend: "TMP/tmphszi5f0a/deleted.blend"
-.00:27.906  blend            | Read blend: "TMP/tmphszi5f0a/left-open.blend"
-.00:28.144  blend            | Read blend: "TMP/tmphszi5f0a/moved/world.blend"
+00:01.167  blend            | Read blend: "TMP/tmp8zf2tyts/before.blend"
+.....00:03.676  blend            | Read blend: "TMP/tmp8zf2tyts/between.blend"
+............/addon/gpu_mcp_bridge/ops_editable.py:1860: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(x, q.identifier)
+......../addon/gpu_mcp_bridge/ops_editable.py:1860: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(x, q.identifier)
+.......00:42.157  render           | Saved: 'TMP/tmp8zf2tyts/options/last/now.png'
+00:42.524  render           | Saved: 'TMP/tmp8zf2tyts/options/last/narrow.png'
+00:42.839  render           | Saved: 'TMP/tmp8zf2tyts/options/last/wide.png'
+.......................00:49.163  blend            | Read blend: "TMP/tmp8zf2tyts/rests.blend"
+00:49.199  blend            | Read blend: "TMP/tmp8zf2tyts/rests.blend"
+.00:49.792  blend            | Read blend: "TMP/tmp8zf2tyts/deleted.blend"
+.00:49.983  blend            | Read blend: "TMP/tmp8zf2tyts/left-open.blend"
+.00:50.236  blend            | Read blend: "TMP/tmp8zf2tyts/moved/world.blend"
 .......................
 ----------------------------------------------------------------------
-Ran 68 tests in 36.133s
+Ran 79 tests in 57.678s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

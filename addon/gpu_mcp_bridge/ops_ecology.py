@@ -86,7 +86,8 @@ class _Ecology(_Kit):
     def key(self, p, e):
         who = [x for x in p.spec["layers"] if x["id"] in members(p.spec, e)]
         _refs(p, who)
-        return M.digest("years", Y.VERSION, {k: v for k, v in e.items() if k != "past"}, who, [[E._outline(p.refs[a["object"]]), a["distance"]] for x in who for a in x["avoid"] if a["object"] in p.refs])
+        thick = (p.spec.get("style") or {}).get("density")
+        return M.digest("years", Y.VERSION, {k: v for k, v in e.items() if k != "past"}, who, [[E._outline(p.refs[a["object"]]), a["distance"]] for x in who for a in x["avoid"] if a["object"] in p.refs], *([] if thick is None else [thick]))
 
     def of(self, spec, ident):
         """The row that decides about a layer, if there is one."""
@@ -162,12 +163,12 @@ def _refs(p, layers):
 
 
 def _grow(p, e, land, tell=True):
-    layers = [x for x in p.spec["layers"] if x["id"] in members(p.spec, e)]
+    layers = [M.as_thick(p.spec, x) for x in p.spec["layers"] if x["id"] in members(p.spec, e)]
     _refs(p, layers)
     rows, out = [], []
     for x in layers:
         c, ok, grow, z, nor, dropped = E._places(p, x, land, None, [], [], True)
-        k = np.flatnonzero(ok)
+        k = np.flatnonzero(ok) if x["count"] is not None or (p.spec.get("style") or {}).get("density") != 0 else np.zeros(0, int)  # with none wanted no seed comes up either
         area = max(len(k) / M.PER_CELL * x["spacing"] ** 2, 1.0)  # what is left of the land after water, paths and the rest
         density = x["density"] if x["count"] is None else x["count"] / area
         most = M.STAND[-1] / x["spacing"] ** 2

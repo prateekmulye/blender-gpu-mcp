@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,996 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,564 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
-| `serve --toolsets all` | Everything at once | 310 | 551,844 bytes |
+| `serve --toolsets all` | Everything at once | 310 | 554,315 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,452 bytes |
 
 | Toolset | Tools of its own |
@@ -3043,10 +3043,10 @@ Make a natural world you can keep editing (ground, the real ground of an elevati
 - **Needs first:** plan from world_plan
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"change": {"season": "autumn"}, "world": "Vale"}`
-- **Replies with:** because, changed, conflicts, cost, create, notes, plan, remove, revision, update, world
+- **Example that ran:** `{"change": {}, "plan": "af2d650599000406fde9eb8d", "world": "Glen"}`
+- **Replies with:** because, changed, conflicts, cost, create, notes, plan, plants, remove, revision, update, world
 - **Check with:** `world_state`, `layout_check`, `render`
-- **Limits:** undo takes back only its own last change and keeps work done by hand. Bridges are straight. Roads have no ditches, rails or pipes.
+- **Limits:** undo takes back only its own last change and keeps work done by hand. A style moves no path and none of your own objects, but furniture makes room for thicker walls, and what you hung on it goes along and is named. Bridges are straight. Roads have no ditches, rails or pipes.
 
 ### world_options
 
@@ -3068,8 +3068,8 @@ Read an editable world: its description, its map with coordinate system, heights
 - **Needs first:** world
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"map_places": [[395900, 5092050]], "places": [[12.5, -30.25]], "world": "Place"}`
-- **Replies with:** description, history, id, map, parts, places, revision, routes, scans, world
+- **Example that ran:** `{"world": "Moor"}`
+- **Replies with:** description, history, id, parts, revision, world
 - **Limits:** Looks only.
 
 ### world_sketch

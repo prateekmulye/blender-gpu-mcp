@@ -144,7 +144,8 @@ class _Kit:
     rules, name, default = {}, "", {}
 
     def settle(self, spec):
-        pass
+        if self.speaks(spec):
+            _settle(spec)
 
     def check(self, k, v, label, item):
         want = self.rules.get(k)
@@ -175,20 +176,72 @@ class _Kit:
         if self is next(k for k in (BUILDINGS, TOWNS) if p.spec[k.name] or old and old[k.name]):
             _look(p, old, held, clash)
 
+    def gone(self, p):
+        if self is BUILDINGS:  # for towns as well
+            _gone(p)
+
 
 CROWN = {k: 1.1 * v["wide"] for k, v in SPECIES.items()}  # half width of a plant for each metre of its height, with the leaves that stick out
 
 
+def _bare(item):
+    """A building without a way of its own reads as it did before there were any."""
+    if item.get("construction") is None:
+        item.pop("construction", None)
+
+
+def _narrow(make, label, e, way, plain):
+    """What to say when rooms do not fit, and the way out if it is the way of building that makes the walls too thick."""
+    if way in (None, "own"):
+        raise OpError(f"{label}.inside: {e}") from None
+    try:
+        make(None)
+    except ValueError:
+        raise OpError(f"{label}.inside: {e}") from None
+    raise OpError(f"{label}{'' if 'doorway' in str(e) else '.inside'}: {e}. Built as {way} its walls are thicker. {plain}, or make it wider") from None
+
+
+OWN = 'Give it construction "own" to leave it as it is'
+
+
+def _settle(spec):
+    """Whether everything can be built the way the world is built, said by name where it cannot."""
+    look = spec.get("style") or {}
+    if not look.get("construction"):
+        return
+    try:
+        T.site(spec)
+        return
+    except ValueError as e:
+        first = e
+    for x in spec["buildings"]:
+        make = lambda look: B.Plan(T.dressed(x, look), spec["seed"])
+        try:
+            make(look)
+        except ValueError as e:
+            _narrow(make, f"buildings[{x['id']}]", e, x.get("construction") or look["construction"], OWN)
+    for t in spec["towns"]:
+        make = lambda look: T.site({**spec, "style": look, "layers": [], "buildings": [], "towns": [t]})
+        try:
+            make(look)
+        except ValueError as e:
+            _narrow(make, f"towns[{t['id']}]", e, t.get("construction") or look["construction"], OWN)
+    raise OpError(str(first))
+
+
 class _Buildings(_Kit):
     rules, name, default = B.RULES, "buildings", {**B.DEFAULTS, "at": None}
+    constructions = B.CONSTRUCTIONS
 
     def whole(self, item, label, spec):
         if item["at"] is None and item["join"] is None:
             raise OpError(f"{label} needs at ([x, y], the middle of the building) or join (a socket)")
+        _bare(item)
+        make = lambda way: B.Plan({**item, "construction": way}, spec["seed"])
         try:
-            s = B.Plan(item, spec["seed"])
+            s = make(item.get("construction"))
         except ValueError as e:
-            raise OpError(f"{label}.inside: {e}") from None
+            _narrow(make, label, e, item.get("construction"), "Leave construction out to have its own walls")
         if s.nx * s.ny * s.storeys > MAX_BAYS:
             raise OpError(f"{label} has {s.nx} x {s.ny} bays on {s.storeys} storeys; at most {MAX_BAYS} together")
         if item["join"]:
@@ -204,9 +257,11 @@ class _Towns(_Kit):
     def whole(self, item, label, spec):
         if item["at"] is None:
             raise OpError(f"{label} needs at ([x, y], the middle of the town)")
+        for x in (item, *item["lots"]):
+            _bare(x)
         if item["inside"] or any(o.get("inside") for o in item["lots"]):
-            try:
-                T.site({**spec, "layers": [], "buildings": [], "towns": [item]})
+            try:  # as the town is itself; settle looks at it built the way of the world
+                T.site({**{k: v for k, v in spec.items() if k != "style"}, "layers": [], "buildings": [], "towns": [item]})
             except ValueError as e:
                 raise OpError(f"{label}.inside: {e}") from None
 
@@ -307,11 +362,19 @@ def _town_parts(spec, site, r):
     t, town, out = r["t"], r["town"], []
     ident, seed = t["id"], spec["seed"]
 
+    way = T.dressed(t, spec.get("style")).get("construction")
+    finish = B.dress(way)
+    if finish:
+        dress = lambda k: Q._finished(k, finish)
+    else:
+        way, dress = None, lambda k: k
+
     def put(name, make, xy, turn, z=None, *what):
+        what = (*what, "built as", way) if way else what
         at = r["out"](xy)
         z = _ground_at(spec, site, r, at) if z is None else z
-        place, way = (round(float(at[0]), 6), round(float(at[1]), 6), z), _wrap(t["turn"] + turn)
-        out.append((f"{ident}.{name}", M.digest("thing", MAKER, seed, name, what, place, way), lambda: _made(make(), place, way), f"{ident} {name.replace('.', ' ')}"))
+        place, turned = (round(float(at[0]), 6), round(float(at[1]), 6), z), _wrap(t["turn"] + turn)
+        out.append((f"{ident}.{name}", M.digest("thing", MAKER, seed, name, what, place, turned), lambda: _made(dress(make()), place, turned), f"{ident} {name.replace('.', ' ')}"))
     if town.square and t["layout"] != "courtyard":
         put("paving", lambda: F.paving(seed, town.square), (0, 0), 0, r["square"], town.square)
     for q in town.things:
@@ -325,7 +388,8 @@ def _town_parts(spec, site, r):
             lift = 0.03 if town.square and t["layout"] != "courtyard" and max(abs(q["at"][0]), abs(q["at"][1])) < town.side / 2 - 0.3 else 0.0
             z = round(_ground_at(spec, site, r, r["out"](q["at"])) + lift, 3)
             key = M.stream_key(seed, ident, q["id"])
-            put(q["id"], lambda kind=q["kind"], key=key: F.MAKE[kind](int(key % 1000003)), q["at"], q["turn"], z, q["kind"])
+            kind = "crates" if q["kind"] == "woodpile" and way == "hull" else q["kind"]  # nobody burns logs on a ship
+            put(q["id"], lambda kind=kind, key=key: F.MAKE[kind](int(key % 1000003)), q["at"], q["turn"], z, q["kind"])
     for f in town.fences:
         a, b = f["from"], f["to"]
         n = math.dist(a, b)
@@ -382,12 +446,58 @@ def _some(tris, n=160):
     return p[np.linspace(0, len(p) - 1, min(n, len(p))).astype(int)].tolist()
 
 
+def _rebuilt(before, fresh, single, smaller):
+    """What another way of building changes besides the look, in words: smaller rooms, windows there is no space for, and where it does nothing. The buildings whose rooms get smaller go into `smaller`."""
+    lost, same, open_, tight = [], [], [], []
+    for q in fresh:
+        new, name = q["plan"], q["plan"].b.get("construction")
+        old = before.get(q["id"], new.twin)
+        if not name or old is None and new.way or old is not None and old is not new.twin and old.b.get("construction") == name:
+            continue
+        if not new.way:
+            if q["id"] in single:
+                (open_ if new.s["walls"] == "open" and not new.finish else same if new.s["walls"] != "open" else []).append(q["id"])
+            continue
+        a, b, gone = new.differs(old)
+        if a and b < a * 0.99:
+            smaller.append((q["id"], a, b))
+        lost += [f"{q['id']} {k}" for k in gone]
+        tight += [f"{q['id']} {side} from {a:.2f} to {b:.2f} m" for side, a, b in new.tighter(old)]
+    more, out = _few, []
+    if smaller:
+        out.append("the walls are thicker, so the rooms get smaller: " + more([f"{i} from {a:.0f} to {b:.0f} m2 of floor" for i, a, b in smaller]))
+    if lost:
+        out.append("thicker walls leave no space for a window in these bays, which are plain wall now: " + more(lost))
+    if tight:
+        out.append("thicker walls at a corner leave less space for a door, so these doorways get narrower: " + more(tight))
+    if open_:
+        out.append(f"{more(open_)}: has open walls, so this construction changes nothing on it")
+    if same:
+        out.append(f"{more(same)}: its style is built this way already, so its construction stays as it is")
+    return out
+
+
+def _few(rows):
+    return ", ".join(rows[:6]) + (f" and {len(rows) - 6} more" if len(rows) > 6 else "")
+
+
+def _gone(p):
+    """Names the furniture that smaller rooms have no space for, once it is known what goes and what you keep."""
+    houses = [x[0] + "." for x in getattr(p, "smaller", ())]
+    left = sorted(i for i, _o, choice in p.remove if choice != "keep" and ".inside." in i and i.rpartition(".")[2].rstrip("0123456789") in R.THINGS and i.startswith(tuple(houses)))
+    if left:
+        p.notes.append("the smaller rooms leave no space for this furniture, which is taken out: " + _few(left))
+
+
 def _look(p, old, held, clash):
     spec = p.spec
     site = T.site(spec)
     was = T.site(old) if old and (old["buildings"] or old["towns"]) else None
     before = {q["id"]: (q["plan"].b, q["at"], q["turn"], q["level"]) for q in was.lots} if was else {}
     fresh = [q for q in site.lots if before.get(q["id"]) != (q["plan"].b, q["at"], q["turn"], q["level"])]
+    if p.way not in ("undo", "back_to"):
+        p.smaller = []
+        p.notes += _rebuilt({q["id"]: q["plan"] for q in was.lots} if was else {}, fresh, {x["id"] for x in spec["buildings"]}, p.smaller)
     rects = {q["id"]: T.corners(q["plan"].plot(), q["at"], q["turn"]) for q in site.lots}
     # --- does it stand on dry land that is there
     names = {q["id"] for q in fresh}
@@ -582,6 +692,11 @@ class _Around:
 
     def crossing(self, a, b, but=()):
         """The first thing a straight line runs into."""
+        got = self.first(a, b, but)
+        return got and got[1]
+
+    def first(self, a, b, but=()):
+        """The same with how far away it is: metres and thing, or None."""
         a, b = np.asarray(a, float), np.asarray(b, float)
         n = float(np.linalg.norm(b - a))
         lo, hi = np.minimum(a, b), np.maximum(a, b)
@@ -592,7 +707,7 @@ class _Around:
             hit = self.tree(i).ray_cast(a.tolist(), ((b - a) / n).tolist(), n)
             if hit[0] is not None and (best is None or hit[3] < best[0]):
                 best = (hit[3], i)
-        return None if best is None else best[1]
+        return best
 
 
 def op_building_check(args):
@@ -615,10 +730,19 @@ def op_building_check(args):
             lo, hi = np.minimum(lo, s["line"].min(0) - 1), np.maximum(hi, s["line"].max(0) + 1)
     there = E._find(wid)
     ground = there.get("ground", [None])[0]
-    around = _Around(root, wid, lo, hi, {ground} if ground else set())
+    begin = None if args.get("from") is None else np.asarray(W._pair(args["from"], "from", -20000, 20000), float)
+    fields = {}  # how far from each building outside a town a walk to it may go
+    for q in lots:
+        if not q["town"]:  # a house outside a town has a way in of its own: straight up to its door
+            foot = np.array(_sockets(q)["landing"][:2])
+            out = foot - np.array(q["at"])
+            start = foot + out / max(np.hypot(*out), 1e-6) * 4
+            own = np.vstack([T.corners(q["plan"].plot(), q["at"], q["turn"]), start])
+            fields[q["id"]] = start, own.min(0) - 6, own.max(0) + 6  # no farther than its own plot
+    around = _Around(root, wid, np.min([lo, *(f[1] for f in fields.values())], 0), np.max([hi, *(f[2] for f in fields.values())], 0), {ground} if ground else set())
     index = {n: i for i, n in enumerate(around.parts) if n}
     land = E._land_now(ground, spec) if ground is not None and spec["size"] else None
-    problems, doors, blocked = [], {}, []
+    problems, doors, passes, blocked = [], {}, {}, []
 
     def say(kind, about, text, **more):
         problems.append({"kind": kind, "about": about, "say": text, **more})
@@ -627,18 +751,23 @@ def op_building_check(args):
         for name in _hangs(q, there):
             doors[f"{q['id']}.{name}"] = _swing(q, name, there, around, index, say)
         _clear(q, around, index, there, say)
-    walks, note, begin = [], None, None if args.get("from") is None else np.asarray(W._pair(args["from"], "from", -20000, 20000), float)
+        got = _doorway(q, around, index, say)
+        if got:
+            passes[q["id"]] = got
+    walks, note = [], None
     for q in lots if begin is not None else ():
         if T.overlap(_walls(q), begin + np.array([[-0.05, -0.05], [0.05, -0.05], [0.05, 0.05], [-0.05, 0.05]])):
             note, begin = f"from lies inside {q['id']}, so the walk began at the way in instead", None
             break
-    for r in towns or [None]:
-        some = [q for q in lots if r is None or q["town"] == r["t"]["id"]]
-        start = begin if begin is not None or not r else r["streets"][0]["line"][0]
-        if start is None and len(some) == 1:
-            foot = np.array(_sockets(some[0])["landing"][:2])
-            start = foot + (foot - np.array(some[0]["at"])) / max(np.hypot(*(foot - np.array(some[0]["at"]))), 1e-6) * 4
-        walks.append(_walk(np.asarray(start, float), some, around, index, land, lo, hi, say, r))
+    alone = [q for q in lots if not q["town"]]
+    ways = [(r, [q for q in lots if q["town"] == r["t"]["id"]], begin if begin is not None else r["streets"][0]["line"][0]) for r in towns]
+    if begin is not None and alone:
+        ways.append((None, alone, begin))
+    for q in alone if begin is None else ():
+        ways.append((None, [q], fields[q["id"]][0]))
+    for r, some, start in ways:
+        a, b = fields[some[0]["id"]][1:] if r is None and begin is None else (lo, hi)
+        walks.append(_walk(np.asarray(start, float), some, around, index, land, a, b, say, r))
     indoors = {q["id"]: _indoors(q, around, index, say) for q in lots if q["plan"].inside}
     if len(indoors) > 3 and not any("not_reached" in v for v in indoors.values()):
         indoors = f"all {sum(len(v['rooms']) for v in indoors.values())} rooms of {len(indoors)} buildings reached from their front doors"
@@ -651,6 +780,8 @@ def op_building_check(args):
         res["more_problems"] = len(problems) - 40
     if len(lots) == 1:
         res["sockets"] = _sockets(lots[0])
+        if passes:
+            res["front_door"] = passes[lots[0]["id"]]
         res["bays"] = [lots[0]["plan"].nx, lots[0]["plan"].ny]
         res["free_openings"] = sorted(f"{s}.{st + 1}.{k}" for s in B.SIDES for st in range(lots[0]["plan"].storeys) for k in lots[0]["plan"].side(s, st)[3])[:80]
     return res
@@ -734,6 +865,33 @@ def _clear(q, around, index, there, say):
                             hit.add(around.names[got])
                 if hit:
                     say("opening_blocked", name, f"the {h['kind']} has {', '.join(sorted(hit)[:3])} across it", by=sorted(hit)[:6])
+
+
+LOW, STOOP, NARROW = 1.6, 1.9, 0.6  # a front door that nobody walks through, one that a tall person ducks under, and one that is too tight
+
+
+def _doorway(q, around, index, say):
+    """How wide and high the front door is between its frame, measured, with its leaves left out."""
+    p = q["plan"]
+    _half, far, _x, ks = p.side("front", 0)
+    h = p.opening("front", 0, ks.index(p.door_bay)) if p.door_bay in ks else None
+    if h is None or h["kind"] != "door":
+        return None
+    name = f"{q['id']}.front.1.{h['k']}"
+    leaves = {index.get(f"{name}.leaf{i}") for i in (1, 2)}
+    y, z = max(p.thick, 0.12) - 0.01 - far, q["level"] + p.floor
+
+    def at(x, up):
+        a, b = T.turned(x, y, q["turn"])
+        return q["at"][0] + a, q["at"][1] + b, z + up
+    side = lambda way: around.first(at(h["at"], 0.3), at(h["at"] + way * h["w"], 0.3), leaves)
+    left, right, up = side(-1), side(1), around.first(at(h["at"] - h["w"] / 2 + 0.2, 0.3), at(h["at"] - h["w"] / 2 + 0.2, h["hi"] + 1), leaves)
+    if not (left and right and up):
+        return None  # its frame was taken out or moved
+    wide, high = left[0] + right[0], up[0] + 0.3
+    if high < LOW or wide < NARROW:
+        say("door_too_small", f"{name}.door", f"is {wide:.2f} m wide and {high:.2f} m high inside its frame, and nobody walks through that", width_m=round(wide, 2), height_m=round(high, 2))
+    return {"clear_width": round(wide, 2), "clear_height": round(high, 2), **({"note": "a tall person has to duck"} if LOW <= high < STOOP else {})}
 
 
 def _low(part, lo):
@@ -1001,11 +1159,16 @@ def _warn(told, notes=()):
     return {"warnings": told[:6] + ([f"and {len(told) - 6} more"] if len(told) > 6 else [])} if told else {}
 
 
+def _said(args, rules):
+    """The settings a request gives. An empty one says nothing, but for the way of building, where it means: that of the world."""
+    return {k: v for k, v in args.items() if k in rules and (v is not None or k == "construction")}
+
+
 def _short(args, key, rules):
     world = _world(args)
     root = E._root(world)
     ident = E._ident(args.get("id"), "a building" if key == "buildings" else "a town")
-    row = {"id": ident, **{k: v for k, v in args.items() if k in rules and v is not None}}
+    row = {"id": ident, **_said(args, rules)}
     if args.get("remove"):
         row = {"id": ident, "remove": True}
     old = next((x for x in E._book(root)["spec"][key] if x["id"] == ident), None) if root else None
@@ -1057,7 +1220,7 @@ def op_building_make(args):
     there = next((t for t in spec["towns"] if t["id"] == town), None)
     if there is None or not (any(q["id"] == ident for q in T.site(spec).lots) or any(o["lot"] == lot for o in there.get("lots") or [])):
         raise OpError(f"no town here has a house {ident}. A house in a town is TOWN.NUMBER, such as market.3; a building of its own has an id without a dot")
-    want = {"style": "none"} if args.get("remove") else {k: v for k, v in args.items() if k in B.RULES and v is not None}
+    want = {"style": "none"} if args.get("remove") else _said(args, B.RULES)
     if not want:
         raise OpError(f"say what to change about {ident}, such as style or storeys")
     return {**_short({**{k: args[k] for k in ("world", "preview", "resolve") if k in args}, "id": town, "lots": {lot: want}}, "towns", T.RULES), "house": ident}

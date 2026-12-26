@@ -26,7 +26,7 @@ LOOKS = {
 RULES = {
     "layout": LAYOUTS, "look": tuple(LOOKS), "styles": "styles", "at": "xy", "turn": (-360, 360), "houses": (1, 60), "street": (2.0, 20.0), "bend": (0, 1), "gap": (0, 30), "setback": (0.6, 20),
     "square": (10, 120), "stalls": (0, 24), "things": "bool", "lit": (0, 1), "lots": "lots", "detail": ("full", "light"),
-    "inside": B.RULES["inside"],
+    "inside": B.RULES["inside"], "construction": B.RULES["construction"],
 }
 DEFAULTS = {"layout": "street", "look": "village", "styles": None, "turn": 0.0, "houses": None, "street": None, "bend": 0.4, "gap": None, "setback": None, "square": None, "stalls": None, "things": True,
             "lit": 0.0, "lots": [], "detail": "light", "inside": None}
@@ -58,6 +58,16 @@ def room(plan):
     return -wide, y0, wide, y1
 
 
+def dressed(b, look):
+    """A building in the style its world is built in, unless it has a way of its own. The same as before where there is nothing to lay over it."""
+    b = dict(b)
+    own = b.pop("construction", None)
+    look = look or {}
+    if own != "own":
+        b.update({k: v for k, v in (("construction", own or look.get("construction")), ("palette", look.get("palette"))) if v})
+    return b
+
+
 def corners(rect, at, turn):
     x0, y0, x1, y1 = rect
     x, y = turned(np.array([x0, x1, x1, x0], float), np.array([y0, y0, y1, y1], float), turn)
@@ -81,8 +91,8 @@ def overlap(p, q, slack=0.02):
 class Town:
     """Streets, the square, lots and things of one town, measured from its middle with the way in at -Y."""
 
-    def __init__(self, t, seed):
-        self.t, self.seed = t, seed
+    def __init__(self, t, seed, look=None):
+        self.t, self.seed, self.look = t, seed, look
         n, street, gap, back, square = OWN[t["layout"]]
         self.count = int(t["houses"] or n)
         self.width, self.gap, self.back = (float(own if t[k] is None else t[k]) for k, own in (("street", street), ("gap", gap), ("setback", back)))
@@ -123,11 +133,31 @@ class Town:
         b["colors"] = {"wall": [round(min(v * w * (0.86 + 0.26 * r[5]), 1), 4) for v, w in zip(c["wall"], walls)], "roof": [round(v * w * (0.72 + 0.5 * _rand(*key, "roof")), 4) for v, w in zip(c["roof"], (1.0, 1.0 + 0.5 * _rand(*key, "hue"), 1.0 + 0.6 * _rand(*key, "hue")))]}
         first = B.Plan(b, self.seed)
         for k, v in own.items():
-            if k not in ("lot", "style") and v is not None:
+            if k not in ("lot", "style", "construction") and v is not None:
                 b[k] = {**b["colors"], **v} if k == "colors" else v
-        plan = B.Plan(b, self.seed)
+        plan = plain = B.Plan(b, self.seed)
+        way = own.get("construction") or t.get("construction")
+        dress = dressed({**b, "construction": way}, self.look)
+        if dress.get("construction") or dress.get("palette"):
+            like = plain.s
+            row = B.way(dress, like)
+            c = B.colours(dress, B.style(b["style"]), row)
+            if row and row["walls"] in ("stone", "brick", "panel"):  # plaster is painted in many colours; stone, brick and metal hardly differ in hue
+                walls = tuple(1 + (w - 1) * 0.15 for w in walls)
+            tone = 0.72 + 0.5 * _rand(*key, "roof")
+            hue = 0.2 * _rand(*key, "hue") if row else 0.55 * _rand(*key, "hue")  # metal and glazed tile vary less than fired clay
+            dress["colors"] = {"wall": [round(min(v * w * (0.86 + 0.26 * r[5]), 1), 4) for v, w in zip(c["wall"], walls)], "roof": [round(min(v * w * tone, 1), 4) for v, w in zip(c["roof"], (1.0, 1.0 + hue, 1.0 + hue))], **(own.get("colors") or {})}
+            if row:
+                for k in ("pitch", "eave"):  # a wider eave would push the neighbours apart
+                    if own.get(k) is None:
+                        dress[k] = None
+                if own.get("eave") is None:
+                    dress["eave"] = round(min(B.Plan(dress, self.seed).s["eave"], like["eave"]), 4)
+                if own.get("pitch") is None and "pitch" in row:
+                    dress["pitch"] = round(row["pitch"] * (0.94 + 0.12 * r[3]), 2)
+            plan = B.Plan(dress, self.seed, plain if row else None)
         plan.empty = own.get("style") == "none"
-        a, c = room(first), room(plan)
+        a, c = room(first), room(plain)
         plan.needs = (min(a[0], c[0]), min(a[1], c[1]), max(a[2], c[2]), max(a[3], c[3]))  # a changed house does not pull its neighbours in
         return plan
 
@@ -399,7 +429,7 @@ class Site:
         self.lots.append({"id": ident, "plan": plan, "at": (round(float(at[0]), 6), round(float(at[1]), 6)), "turn": round(float(turn), 6), "level": level, "town": town})
 
     def _town(self, t):
-        town = Town(t, self.spec["seed"])
+        town = Town(t, self.spec["seed"], self.spec.get("style"))
 
         def out(p):
             x, y = turned(np.asarray(p, float)[..., 0], np.asarray(p, float)[..., 1], t["turn"])
@@ -450,7 +480,7 @@ class Site:
                 raise ValueError(f"{' and '.join(busy)} are joined to each other in a ring")
             busy.append(ident)
             b = rows[ident]
-            plan = B.Plan(b, self.spec["seed"])
+            plan = B.Plan(dressed(b, self.spec.get("style")), self.spec["seed"])
             if b["join"]:
                 at, turn, level = self._joined(b, plan, place)
             else:
@@ -496,7 +526,7 @@ _LAST = {}
 def site(spec):
     """The site of a description, kept while the same one is asked for again."""
     full = {**spec, "buildings": spec.get("buildings") or [], "towns": spec.get("towns") or []}
-    key = M.digest(VERSION, {k: full[k] for k in ("seed", "size", "resolution", "ground", "hills", "pads", "bridges", "buildings", "towns")})
+    key = M.digest(VERSION, {k: full[k] for k in ("seed", "size", "resolution", "ground", "hills", "pads", "bridges", "buildings", "towns")}, {k: v for k, v in (spec.get("style") or {}).items() if k in ("construction", "palette")})
     if key not in _LAST:
         got = Site(full)
         while len(_LAST) >= 6:

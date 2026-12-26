@@ -213,6 +213,12 @@ for ident, layout in (("flats", "apartments"), ("market", "market"), ("farm", "c
     assert check["ok"] and not check["walk"]["not_reached"], check
     rooms = check["indoors"]
     fact["rooms_reached"][layout] = int(rooms.split()[1]) if isinstance(rooms, str) else sum(len(q["rooms"]) for q in rooms.values())
+# Buildings that stand alone are walked to one by one, and each walk is told.
+tool("reset_scene")
+for ident, x in (("one", -15), ("two", 15)):
+    make("building_make", id=ident, at=[x, 0], style="house")
+check = tool("building_check")
+assert check["buildings"] == 2 and isinstance(check["walk"], list) and len(check["walk"]) == 2, check
 assert min(fact["rooms_reached"].values()) >= 5 and fact["rooms_reached"]["apartments"] >= 100, fact["rooms_reached"]
 
 # 11. A picture.

@@ -83,5 +83,7 @@
   "claim": "A game file made in the rain has the same colors and materials as one made before it",
   "test": "tests/weather.py",
   "line": "self.assertEqual(surfaces(Path(TMP.name) / \"wet.glb\"), surfaces(Path(TMP.name) / \"dry.glb\"))"
- }
+ },
+ {"claim": "Going back over several changes keeps a weather slider you set by hand in between, as undoing each change does", "test": "tests/weather.py", "line": "self.assertAlmostEqual(got[\"back_to\"], 0.83, 5, last)"},
+ {"claim": "An older version of the add-on refuses to undo a step that holds a slider you set by hand, instead of losing it", "test": "tests/weather.py", "line": "self.assertEqual([E._unknown(h[\"spec\"]) for h in book()[\"history\"]], [[\"kept_by_hand\"]] * 3)  # going back to an earlier one would go over it as well"}
 ]

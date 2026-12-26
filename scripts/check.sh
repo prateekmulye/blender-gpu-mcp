@@ -145,6 +145,9 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/maps_e2e.py target/debug/blender-gpu-mcp "$ws/maps"   # a real place changed after an artist worked on it and the map's files are gone
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/views.py   # plans to scale, panoramas, fisheye and pictures for two eyes, against known places
   python3 tests/views_e2e.py target/debug/blender-gpu-mcp "$ws/views"   # a drawing measured with a ruler, before and after a wall is moved
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/world_styles.py   # a place built, coloured, planted and lit another way, with nothing moved
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/world_same.py   # a place changed to a style against one built in it, every point, color and mark; hand work through changes, undo and redo
+  python3 tests/world_styles_e2e.py target/debug/blender-gpu-mcp "$ws/world_styles"   # a street from brick to clay and back after an artist worked in it
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/kits.py   # kits made in one project and used in another, damaged ones, and layouts read from a drawing
   python3 tests/kits_e2e.py target/debug/blender-gpu-mcp "$ws/kits"   # two people with a server each: one packs a yard, the other redraws it, offline
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/linked.py   # work linked from other files is never changed

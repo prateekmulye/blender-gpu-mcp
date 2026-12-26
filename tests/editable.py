@@ -292,6 +292,208 @@ class Director(Base):
         apply(undo=True)
         self.assertEqual(before, prints())
 
+    def test_going_back_gives_back_work_you_let_go_every_time(self):
+        """As undo does, over a change that has nothing to do with it too, and again after it was undone or reshaped."""
+        deck = E.entity("Vale", "bridge.deck")
+        deck.data.vertices[3].co.z += 0.5
+        deck.location.y += 0.2
+        look = lambda: E.entity("Vale", "bridge.deck") and prints()["object Vale bridge deck"]
+        before, n = look(), plan(change={})["revision"]
+        for ch in ({"times": {"width": 1.2}, "shift": [0, 0.5]}, {"remove": True}):
+            say = {"change": {"bridges": [{"id": "bridge", **ch}]}}
+            apply(**say, resolve={c["id"]: "take" for c in plan(**say)["conflicts"]})
+            apply(change={"light": {"elevation": 33}})
+            for _k in range(2):
+                self.assertNotEqual(look(), before)
+                apply(back_to=n)
+                self.assertEqual(look(), before)
+                apply(undo=True, resolve={c["id"]: "take" for c in plan(undo=True)["conflicts"]})
+                self.assertNotEqual(look(), before)
+                apply(redo=True)
+                self.assertEqual(look(), before)
+                E.entity("Vale", "bridge.deck").data.vertices[5].co.z += 0.3  # the next time it is as it was then, not as it is now
+                apply(**say, resolve={c["id"]: "take" for c in plan(**say)["conflicts"]})
+            apply(back_to=n)
+
+    def let_go(self, **more):
+        """A deck shaped by hand, made wider with a yes. Returns the step to go back to and the shape it had there."""
+        E.entity("Vale", "bridge.deck").data.vertices[3].co.z += 0.5
+        n = plan(change={})["revision"]
+        mine = coords(E.entity("Vale", "bridge.deck"))
+        apply(change={"bridges": [{"id": "bridge", "times": {"width": 1.2}}], **more}, resolve={"bridge.deck:shape": "take"})
+        return n, mine
+
+    def test_a_step_back_asks_before_it_drops_what_you_added_since(self):
+        """The shape that comes back is a mesh of its own. Paint and data put on the present one are not on it."""
+        def paint(me):
+            v = nums(me.attributes["tint"].data, "color", len(me.loops) * 4)
+            v[:16] = 0.9
+            me.attributes["tint"].data.foreach_set("color", v)
+
+        def rust(me):
+            me.attributes.new("rust", "FLOAT", "POINT").data[2].value = 0.7
+
+        def dress(me):
+            me.materials[0] = bpy.data.materials.new("Mine")
+        for add in (paint, rust, dress):
+            for way in ("undo", "back_to"):
+                self.setUp()
+                n, mine = self.let_go()
+                deck = E.entity("Vale", "bridge.deck")
+                add(deck.data)
+                before = prints()["object Vale bridge deck"]
+                ask = {"undo": True} if way == "undo" else {"back_to": n}
+                self.assertEqual([c["id"] for c in plan(**ask)["conflicts"]], ["bridge.deck:data"], (add.__name__, way))
+                apply(**ask, resolve={"bridge.deck:data": "keep"})
+                self.assertEqual(prints()["object Vale bridge deck"], before)
+                self.setUp()
+                n, mine = self.let_go()
+                deck = E.entity("Vale", "bridge.deck")
+                add(deck.data)
+                before = prints()["object Vale bridge deck"]
+                ask = {"undo": True} if way == "undo" else {"back_to": n}
+                apply(**ask, resolve={"bridge.deck:data": "take"})
+                np.testing.assert_array_equal(coords(deck), mine)
+                if way == "back_to":  # and what you let go is there again when that is undone
+                    apply(undo=True, resolve={c["id"]: "take" for c in plan(undo=True)["conflicts"]})
+                    self.assertEqual(prints()["object Vale bridge deck"], before)
+
+    def test_what_you_added_before_the_change_is_no_reason_to_ask(self):
+        me = E.entity("Vale", "bridge.deck").data
+        me.attributes.new("rust", "FLOAT", "POINT").data[2].value = 0.7
+        v = nums(me.attributes["tint"].data, "color", len(me.loops) * 4)
+        v[:16] = 0.9
+        me.attributes["tint"].data.foreach_set("color", v)
+        n, mine = self.let_go()
+        self.assertEqual(plan(back_to=n)["conflicts"], [])
+        apply(back_to=n)
+        np.testing.assert_array_equal(coords(E.entity("Vale", "bridge.deck")), mine)
+
+    def test_a_step_back_asks_about_protected_and_locked_parts(self):
+        for kind in ("protected", "locked"):
+            for way in ("undo", "back_to"):
+                self.setUp()
+                n, mine = self.let_go()
+                deck = E.entity("Vale", "bridge.deck")
+                if kind == "protected":
+                    E.op_world_own({"world": "Vale", "action": "protect", "id": "bridge.deck"})
+                else:
+                    deck.hide_select = True
+                before = coords(deck)
+                ask = {"undo": True} if way == "undo" else {"back_to": n}
+                self.assertEqual([(c["id"], c["kind"]) for c in plan(**ask)["conflicts"]], [("bridge.deck:shape", kind)])
+                apply(**ask, resolve={"bridge.deck:shape": "take"})
+                self.assertFalse(np.array_equal(before, coords(deck)))
+                np.testing.assert_array_equal(coords(deck), mine)  # what comes back is your shape, not a plain one
+
+    def test_going_back_finds_work_that_a_later_change_let_go_of_the_same_shape(self):
+        """Shaped once at another width and once at this one: only the second belongs to what comes back."""
+        n = plan(change={})["revision"]
+        wide = {"bridges": [{"id": "bridge", "times": {"width": 1.2}}]}
+        apply(change=wide)
+        E.entity("Vale", "bridge.deck").data.vertices[3].co.z += 0.5  # on the wide one
+        apply(change={"bridges": [{"id": "bridge", "width": 1.6}]}, resolve={"bridge.deck:shape": "take"})
+        E.entity("Vale", "bridge.deck").data.vertices[5].co.z += 0.3  # on the one that comes back
+        mine = coords(E.entity("Vale", "bridge.deck"))
+        apply(change=wide, resolve={"bridge.deck:shape": "take"})
+        apply(back_to=n)
+        np.testing.assert_array_equal(coords(E.entity("Vale", "bridge.deck")), mine)
+
+    def test_going_back_to_the_same_description_gives_your_work_back(self):
+        n, mine = self.let_go()
+        apply(change={"bridges": [{"id": "bridge", "width": 1.6}]})
+        self.assertFalse(np.array_equal(coords(E.entity("Vale", "bridge.deck")), mine))
+        self.assertTrue(apply(back_to=n)["changed"])
+        np.testing.assert_array_equal(coords(E.entity("Vale", "bridge.deck")), mine)
+        self.assertFalse(apply(back_to=n)["changed"])
+        self.assertTrue(apply(undo=True, resolve={c["id"]: "take" for c in plan(undo=True)["conflicts"]})["changed"])
+        self.assertFalse(np.array_equal(coords(E.entity("Vale", "bridge.deck")), mine))
+
+    def test_a_removed_part_with_paint_on_it_is_asked_about_and_comes_back(self):
+        """Paint and data are work too, also where the shape is as it was made. And it is still known as yours."""
+        deck = E.entity("Vale", "bridge.deck")
+        v = nums(deck.data.attributes["tint"].data, "color", len(deck.data.loops) * 4)
+        v[:16] = 0.9
+        deck.data.attributes["tint"].data.foreach_set("color", v)
+        deck.data.attributes.new("rust", "FLOAT", "POINT").data[2].value = 0.7
+        E.op_world_own({"world": "Vale", "action": "protect", "id": "bridge.rail_left"})
+        before = prints()
+        ch = {"bridges": [{"id": "bridge", "remove": True}]}
+        self.assertEqual({c["id"] for c in plan(change=ch)["conflicts"]}, {"bridge.rail_left:remove", "bridge.deck:remove"})
+        apply(change=ch, resolve={"bridge.deck:remove": "take", "bridge.rail_left:remove": "take"})
+        apply(undo=True)
+        self.assertEqual(before, prints())
+        book = E._book(E._root("Vale"))
+        self.assertEqual(book["parts"]["bridge.rail_left"]["protect"], ["place", "shape"])
+        self.assertTrue(E._repainted(E.entity("Vale", "bridge.deck").data, book["parts"]["bridge.deck"]))
+
+    def test_your_shape_comes_back_on_a_part_that_was_taken_out_since(self):
+        n, mine = self.let_go()
+        apply(change={"bridges": [{"id": "bridge", "remove": True}]})
+        apply(back_to=n)
+        np.testing.assert_array_equal(coords(E.entity("Vale", "bridge.deck")), mine)
+
+    def test_your_place_comes_back_where_only_the_shape_differs(self):
+        deck = E.entity("Vale", "bridge.deck")
+        deck.location.y += 0.2
+        n, y = plan(change={})["revision"], deck.location.y
+        for ch in ({"width": 1.3, "shift": [0, 0.5]}, {"width": 1.9, "shift": [0, -0.5]}):
+            ask = {"change": {"bridges": [{"id": "bridge", **ch}]}}
+            apply(**ask, resolve={c["id"]: "take" for c in plan(**ask)["conflicts"]})
+        self.assertNotAlmostEqual(deck.location.y, y, 4)
+        apply(back_to=n)
+        self.assertAlmostEqual(E.entity("Vale", "bridge.deck").location.y, y, 5)
+
+    def test_any_history_can_be_walked_back(self):
+        """Hand work, changes, undo and going back in random order: each step finds the bridge as it stood."""
+        def look():
+            o = next((x for x in bpy.context.scene.objects if x.get(E.TAG, "").endswith("/bridge.deck")), None)
+            return None if o is None else sha(coords(o), nums(o.data.attributes["tint"].data, "color", 4 * len(o.data.loops)), np.array(o.matrix_basis, np.float32))
+
+        def go(**a):
+            said = {}
+            for _k in range(4):
+                said.update({c["id"]: "take" for c in plan(**a, resolve=said)["conflicts"]})
+            return apply(**a, resolve=said)
+        for seed in range(6):
+            r = np.random.default_rng(seed)
+            bpy.ops.wm.read_homefile(use_empty=True)
+            apply(spec={**copy.deepcopy(SPEC), "size": 24, "layers": [], "bridges": [{"id": "bridge", "from": [-4, 6], "to": [5, 6], "width": 1.0}]})
+            seen, width = {}, 1.0
+            for step in range(6):
+                o = next((x for x in bpy.context.scene.objects if x.get(E.TAG, "").endswith("/bridge.deck")), None)
+                if o is not None:  # always another width, so that what is done by hand belongs to this step alone
+                    if r.random() < 0.7:
+                        o.data.vertices[int(r.integers(20))].co.z += 0.1 + step / 100
+                    if r.random() < 0.5:
+                        o.location.y += 0.13
+                bpy.context.view_layer.update()
+                seen[plan(change={})["revision"]] = look()
+                width += 0.1
+                go(change={"bridges": [{"id": "bridge", "remove": True} if o is not None and r.random() < 0.3 else {"id": "bridge", "from": [-4, 6.1 + step / 10], "to": [5, 6], "width": width}]})
+            for n in r.permutation(list(seen)).tolist():
+                before = look()
+                if go(back_to=n)["changed"]:
+                    self.assertEqual(look(), seen[n], (seed, n))
+                    go(undo=True)
+                    self.assertEqual(look(), before, (seed, n))
+
+    def test_a_shape_that_came_back_still_takes_new_colours(self):
+        """Its colours were the world's own then, so they are not taken for paint because another palette was tried since."""
+        stone = lambda: E.entity("Vale", "stones.0")
+        tint = lambda: nums(stone().data.attributes["tint"].data, "color", 4 * len(stone().data.loops))
+        stone().data.vertices[3].co.z += 0.1
+        n, mine, was = plan(change={})["revision"], coords(stone()), tint()
+        ask = {"change": {"layers": [{"id": "stones", "size": 0.9}], "style": {"palette": "sand"}}}
+        apply(**ask, resolve={c["id"]: "take" for c in plan(**ask)["conflicts"]})
+        self.assertFalse(np.array_equal(was, tint()))
+        apply(back_to=n)
+        np.testing.assert_array_equal(coords(stone()), mine)
+        np.testing.assert_array_equal(tint(), was)
+        got = apply(change={"style": {"palette": "sand"}})
+        self.assertEqual([x for x in got["notes"] if "painted" in x], [])
+        self.assertFalse(np.array_equal(was, tint()))
+
     def test_locked_and_excluded_parts_stay(self):
         a, b = E.entity("Vale", "bridge.rail_left"), E.entity("Vale", "bridge.rail_right")
         a.hide_select = True

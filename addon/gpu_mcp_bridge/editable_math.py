@@ -22,6 +22,7 @@ import numpy as np
 from . import map_math
 
 VERSION = 1  # raise when the same description would give another world
+MADE_BY = 2  # raise when a maker gives other meshes for the same description: what stands in a file from before keeps its shape until its description asks for another
 SEASONS = ("spring", "summer", "autumn", "winter")
 NEW_KINDS = ("oak", "maple", "birch", "fern", "litter", "moss", "deadwood")  # only the newer plants have these
 KINDS = ("pine", "broadleaf", "bush", "grass", "rock", "flower", "reed", "blossom", *NEW_KINDS)
@@ -52,7 +53,8 @@ def join(name, kit):
     kit has: default (a dict), places (the keys that hold [x, y]), check(k, v, label, item), whole(item, label, spec),
     lay(spec), which gives None or a function of (x, y, z, path) that shapes dry ground, stamp(spec), what planting must grow
     around, keep_off(spec, x, y, wide, kind, tall), true where a plant may stand, parts(spec), rows of (id, key, make, label), home(id),
-    the collection a part goes in, settle(spec), which gives a place to what has none, finish(p, there), if there is more to do once everything is written, and look(p, old, held, clash), which asks about what a change would harm. A world without
+    the collection a part goes in, settle(spec), which gives a place to what has none, finish(p, there), if there is more to do once everything is written, look(p, old, held, clash), which asks about what a change would harm, and gone(p), if there is
+    something to say once it is known what goes. A world without
     any of these items is made exactly as it was before the kit was there."""
     global LISTS
     if name not in KITS:
@@ -471,7 +473,7 @@ def _land(spec, flow, x, y, laid=()):
 
 def land_key(spec):
     """Everything the height of the land depends on."""
-    return digest("land", VERSION, {k: v for k, v in spec.items() if k not in ("layers", "hold", "season", "light", "water", "weather", "rings", "scans")})
+    return digest("land", VERSION, {k: v for k, v in spec.items() if k not in ("layers", "hold", "season", "light", "water", "weather", "style", "rings", "scans")})
 
 
 def land_grid(spec, x, y):
@@ -521,6 +523,59 @@ GROUND = {  # meadow, dry meadow, soil
 }
 
 
+# Colours for a whole place. The first six are colours of the ground; the rest multiply what is there: green leaves, stones,
+# what lies on top of stones where no moss grows, and what each part of a building is painted. Bark, petals and whatever somebody chose by name stay as they are.
+PALETTES = {
+    "moss": {"meadow": (0.050, 0.096, 0.024), "dry": (0.090, 0.115, 0.034), "soil": (0.075, 0.055, 0.038), "bare": (0.095, 0.092, 0.075), "trodden": (0.165, 0.135, 0.098), "pebble": (0.125, 0.135, 0.115),
+             "plants": (0.72, 0.90, 0.85), "stones": (0.84, 0.95, 0.84), "buildings": {"wall": (0.90, 0.97, 0.88), "roof": (0.84, 0.98, 0.88), "stone": (0.88, 1.0, 0.86)}},
+    "asphalt": {"meadow": (0.058, 0.060, 0.063), "dry": (0.086, 0.086, 0.085), "soil": (0.046, 0.044, 0.042), "bare": (0.105, 0.100, 0.094), "trodden": (0.205, 0.200, 0.190), "pebble": (0.115, 0.117, 0.120),
+                "plants": (0.80, 0.80, 0.92), "stones": (0.80, 0.83, 0.88), "dust": (0.070, 0.072, 0.066), "buildings": {"wall": (0.84, 0.87, 0.92), "roof": (0.80, 0.86, 0.94), "stone": (0.80, 0.84, 0.90)}},
+    "sand": {"meadow": (0.460, 0.310, 0.170), "dry": (0.550, 0.390, 0.225), "soil": (0.330, 0.200, 0.110), "bare": (0.380, 0.205, 0.110), "trodden": (0.290, 0.175, 0.095), "pebble": (0.350, 0.260, 0.175),
+             "plants": (2.70, 1.42, 2.00), "stones": (1.70, 1.12, 0.78), "dust": (0.500, 0.350, 0.200), "buildings": {"wall": (1.08, 0.98, 0.84), "roof": (1.10, 0.97, 0.82), "stone": (1.15, 0.98, 0.78)}},
+    "station": {"meadow": (0.160, 0.163, 0.172), "dry": (0.215, 0.217, 0.224), "soil": (0.110, 0.111, 0.118), "bare": (0.130, 0.130, 0.137), "trodden": (0.330, 0.333, 0.342), "pebble": (0.180, 0.182, 0.190),
+                "plants": (0.80, 1.00, 1.10), "stones": (0.92, 0.95, 1.04), "dust": (0.200, 0.203, 0.212), "buildings": {"wall": (0.94, 1.0, 1.07), "roof": (0.92, 1.0, 1.08), "stone": (0.94, 1.0, 1.06)}},
+}
+THICKER = (0.0, 4.0)  # how much of what a layer plants for each square metre may stand
+
+
+def palette(spec):
+    """The palette of a world in a list, or an empty one, so that a world without one is called what it was called before."""
+    name = (spec.get("style") or {}).get("palette")
+    return [name] if name else []
+
+
+def toned(made, name):
+    """A plant or stone in the colours of a palette. Only what is green turns: bark, petals, straw and snow keep their colour."""
+    q = PALETTES[name]
+    if "stone" in made["mats"]:
+        made = {**made, "tint": np.clip(made["tint"] * np.array(q["stones"], np.float32), 0, 1).astype(np.float32)}
+    for k in ("cover",) if "stone" in made["mats"] else ("shade",) if "leaf" in made else ("tint",):
+        if k in made:
+            c = np.asarray(made[k], np.float32)
+            r, g, b = c[:, 0], c[:, 1], c[:, 2]
+            green = np.clip((g / np.maximum(r, 1e-6) - 0.9) / 0.1, 0, 1) * np.clip((g - b) / np.maximum(g, 1e-6) / 0.2, 0, 1)
+            if k == "shade":
+                green = green * (made["leaf"] > 0)
+            c = c.copy()
+            if k == "cover" and "dust" in q:  # moss does not grow there: what lies on the stones is sand, soot or dust
+                c[:, :3] += (np.array(q["dust"], np.float32) - c[:, :3]) * green[:, None]
+                made = {**made, k: c}
+                continue
+            c[:, :3] = np.clip(c[:, :3] * (1 + (np.array(q["plants"]) - 1) * green[:, None]), 0, 1)
+            made = {**made, k: c}
+    return made
+
+
+def as_thick(spec, layer):
+    """A layer with as much on each square metre as the world's density says, or that share of an exact number of plants."""
+    f = (spec.get("style") or {}).get("density")
+    if f is None:
+        return layer
+    if layer["density"] is None:
+        return {**layer, "count": max(round(layer["count"] * f), 1)} if f else {**layer, "count": None, "density": 1e-9}
+    return {**layer, "density": min(max(layer["density"] * f, 1e-9), STAND[-1] / layer["spacing"] ** 2 * 0.999)}
+
+
 def ground_colour(spec, *fields):
     """The colour of the ground from x, y, height, shore distance, path and slope."""
     got = in_parts(lambda *a: {"c": _ground_colour(spec, *a)}, *(np.asarray(f, float).ravel() for f in fields))
@@ -529,17 +584,20 @@ def ground_colour(spec, *fields):
 
 def _ground_colour(spec, x, y, z, shore, path, slope):
     meadow, dry, soil = (np.array(c) for c in GROUND[spec["season"]])
+    q, snow = {k: np.array(v) for n in palette(spec) for k, v in PALETTES[n].items() if k != "buildings"}, spec["season"] == "winter"
+    if q:
+        meadow, dry, soil = meadow if snow else q["meadow"], dry if snow else q["dry"], q["soil"]
     key = stream_key(spec["seed"], "tint")
     n = fbm(x / 7, y / 7, key, 3)
     fine = fbm(x / 0.9, y / 0.9, key + 50, 2)
     c = meadow + (dry - meadow) * smooth(-0.15, 0.45, n + 0.02 * np.minimum(shore, 8))[..., None]
-    rock = np.array([0.115, 0.088, 0.062])  # bare earth where grass cannot hold
+    rock = q.get("bare", np.array([0.115, 0.088, 0.062]))  # bare earth where grass cannot hold
     c = c + (rock - c) * smooth(36, 54, slope + fine * 22)[..., None]
-    trodden = np.array([0.25, 0.185, 0.12]) if spec["season"] != "winter" else np.array([0.38, 0.36, 0.35])
+    trodden = q.get("trodden", np.array([0.25, 0.185, 0.12])) if not snow else np.array([0.38, 0.36, 0.35])
     c = c + (trodden - c) * (path * smooth(-0.9, 0.1, fine + path - 0.6))[..., None]
     mud = 1 - smooth(0.0, 0.8, shore + fine * 0.35)  # the wet edge
     c = c + (soil * 0.8 - c) * mud[..., None]
-    pebble = np.array([0.17, 0.155, 0.125]) * (1 + 0.55 * fbm(x / 0.22, y / 0.22, key + 90, 2))[..., None]
+    pebble = q.get("pebble", np.array([0.17, 0.155, 0.125])) * (1 + 0.55 * fbm(x / 0.22, y / 0.22, key + 90, 2))[..., None]
     c = np.where((shore < 0)[..., None], pebble * (1 + 0.35 * np.clip(shore, -1.5, 0))[..., None], c)
     return np.clip(c * (1 + 0.22 * fine)[..., None], 0, 1)
 

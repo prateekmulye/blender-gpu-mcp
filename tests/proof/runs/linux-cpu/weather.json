@@ -1,18 +1,18 @@
 {
  "suite": "tests/weather.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/weather.py",
- "date": "2026-12-26 05:38 UTC",
- "seconds": 75,
- "commit": "18074c8cbebe",
+ "date": "2026-12-26 05:54 UTC",
+ "seconds": 221,
+ "commit": "1476d752d708",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "cdce9e10a038d880",
- "product": "6872613028c13cbc",
+ "tests": "90d5febbfb2d2357",
+ "product": "58661d1331786a7d",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -158,6 +158,45 @@
    "line": "self.assertEqual(surfaces(Path(TMP.name) / \"wet.glb\"), surfaces(Path(TMP.name) / \"dry.glb\"))",
    "times": 1,
    "checks": []
+  },
+  {
+   "claim": "Going back over several changes keeps a weather slider you set by hand in between, as undoing each change does",
+   "line": "self.assertAlmostEqual(got[\"back_to\"], 0.83, 5, last)",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "An older version of the add-on refuses to undo a step that holds a slider you set by hand, instead of losing it",
+   "line": "self.assertEqual([E._unknown(h[\"spec\"]) for h in book()[\"history\"]], [[\"kept_by_hand\"]] * 3)  # going back to an earlier one would go over it as well",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[E._unknown(h['spec']) for h in book()['history']]",
+     "measured": [
+      [
+       "kept_by_hand"
+      ],
+      [
+       "kept_by_hand"
+      ],
+      [
+       "kept_by_hand"
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       "kept_by_hand"
+      ],
+      [
+       "kept_by_hand"
+      ],
+      [
+       "kept_by_hand"
+      ]
+     ]
+    }
+   ]
   }
  ]
 }

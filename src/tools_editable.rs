@@ -73,6 +73,19 @@ fn layers() -> Value {
     list("Plants and stones, each a set of light copies.", props)
 }
 
+/// How a whole place looks. None of it moves, resizes or replaces what stands there.
+fn style() -> Value {
+    let one = |of: &[&str], what: &str| {
+        let of: Vec<Option<&str>> = of.iter().map(|x| Some(*x)).chain([None]).collect();
+        json!({"type":["string","null"],"enum":of,"description":what})
+    };
+    json!({"type":["object","null"],"additionalProperties":false,"description":"The look of the whole place, in four choices that don't depend on each other. Changing one leaves every path, building, storey, door, the layout of rooms and every object of yours where it is; null takes one away, and style null all but the mood.","properties":{
+        "construction":one(&["joinery","timber_frame","stone","industrial","adobe","hull"], "How every building is made: joinery is East Asian timber with paper windows, industrial brick and steel, adobe thick clay walls with flat roofs, hull metal plates with portholes. Thicker walls make rooms smaller, and the reply says how much. What you set on a building yourself wins."),
+        "palette":one(&["moss","asphalt","sand","station"], "Colors of ground, leaves, stones and buildings: damp forest, wet city, desert, grey metal."),
+        "density":{"type":["number","null"],"minimum":0,"maximum":4,"description":"How much of every layer of plants stands: 0.3 sparse, 1 as the layers say, also where a layer gives a number. Fewer are some of the same plants."},
+        "mood":one(&["clear_morning","golden_evening","dusk_after_rain","desert_noon","orbit"], "Fills in light and weather once. Say light or weather beside it to change that part.")}})
+}
+
 fn description(what: &str) -> Value {
     let level = json!({"type":["number","null"],"minimum":-5000,"maximum":5000,"description":"Height (default from the land)."});
     json!({"type":"object","additionalProperties":false,"description":what,"properties":{
@@ -80,7 +93,8 @@ fn description(what: &str) -> Value {
         "season":{"type":"string","enum":["spring","summer","autumn","winter"]},
         "light":{"type":["object","null"],"additionalProperties":false,"description":"Sun and matching sky. Left alone if you never mention it.","properties":{
             "elevation":num(-5.0,90.0,"Degrees above the horizon; 5 is sunset."),"direction":num(-360.0,360.0,"Where the sun stands, degrees from +Y towards +X."),"strength":num(0.0,100.0,"3.5 is a clear day."),
-            "warmth":num(0.0,1.0,"0 white, 1 orange."),"haze":num(0.0,10.0,"Dust in the air."),"sky":{"type":"boolean","description":"Set the scene's sky too."}}},
+            "warmth":num(0.0,1.0,"0 white, 1 orange."),"haze":num(0.0,10.0,"Dust in the air."),"sky":{"anyOf":[{"type":"boolean"},{"type":"string","enum":["space"]}],"description":"Set the scene's sky too. space is black with stars."}}},
+        "style":style(),
         "weather":{"type":["object","null"],"additionalProperties":false,"description":"Rain, snow and wind laid over the world: what lies open gets wet or white first, roofs keep their ground dry, plants and ripples follow one wind. Nothing is moved or remade; null takes it away. The sky stays as it is: use light.","properties":{
             "rain":num(0.0,1.0,"0 dry, 0.3 a shower, 1 soaked."),"puddles":num(0.0,1.0,"How far hollows fill once it rains hard (default 0.5)."),"snow":num(0.0,1.0,"How much lies everywhere."),
             "snow_line":opt(num(-5000.0,5000.0,"Height above which snow lies, in metres (default none).")),"wind":num(0.0,60.0,"Metres a second: 3 a breeze, 10 fresh, 20 a gale."),
