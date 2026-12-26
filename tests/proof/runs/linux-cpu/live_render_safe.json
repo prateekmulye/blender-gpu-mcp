@@ -1,0 +1,98 @@
+{
+ "suite": "tests/live_render_safe.py",
+ "command": "python3 tests/live_render_safe.py target/release/blender-gpu-mcp",
+ "date": "2026-12-26 10:12 UTC",
+ "seconds": 305,
+ "commit": "da614f26d87a",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "1c61a496dc0af9a9",
+ "product": "3abf33190bd75ef6",
+ "calls": 51,
+ "refused": 23,
+ "claims": [
+  {
+   "claim": "In the open window a render always takes the assistant's own scene, also when another window shows a different one",
+   "line": "check(\"with another scene in a second window, the assistant's own scene is rendered\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A render never writes over the pictures of another scene",
+   "line": "check(\"no picture of the other scene is written over\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Keys pressed while a sequence is rendered in the open window don't change the scene",
+   "line": "check(f\"a key pressed again and again during a sequence deletes nothing ({name} pictures)\"",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "After an Esc in a new sequence, the reply counts the pictures in the folder and names the start for the rest",
+   "line": "check(\"after an Esc the reply counts the pictures in the folder and names the start for the rest\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "An Esc in a sequence over earlier pictures leaves them all as they were",
+   "line": "check(\"an Esc over earlier pictures leaves them all, and the reply says so\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "An Esc pressed just as one picture of a sequence ends and the next begins stops it",
+   "line": "check(\"an Esc just as one picture ends and the next begins stops the sequence\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A stopped video leaves no file, and the reply says so",
+   "line": "check(\"an Esc in a video leaves nothing, and the reply says so\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Opening another file during a render leaves no half picture",
+   "line": "check(\"a render that another file cut short leaves no half picture and says why\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The same holds in a batch, when the next step follows at once",
+   "line": "check(f\"nor when another step follows at once (batch {i + 1})\"",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "An Esc pressed while Blender still gets the scene ready stops the render",
+   "line": "check(\"an Esc before the first picture begins counts\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A picture that a full disk cut off never replaces an earlier one, and the reply says why",
+   "line": "check(f\"a picture that a full disk cut off replaces nothing, and the reply says why ({tool})\"",
+   "times": 5,
+   "checks": []
+  },
+  {
+   "claim": "An Esc pressed before a render does not stop it, also when the mouse moves",
+   "line": "check(\"an Esc from before a render does not stop it",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "After an Esc the same render can be made again at once",
+   "line": "check(\"after an Esc the same render can be made",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

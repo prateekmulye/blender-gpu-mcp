@@ -230,7 +230,7 @@ alembic_import | usd_import: USD | .abc file | exchange_check | -
 vdb_import | gas_sim: make smoke here; fog: even haze | .vdb file | fluids_info, render | -
 exchange_check | delivery_check: a delivery folder | USD or Alembic file | - | -
 view_layers | scene_use: a separate shot; compositor: put them together | - | describe | -
-layers_render | render_passes: one frame, one layer | view_layers | - | Stopped in the middle: the same call again renders only the missing frames.
+layers_render | render_passes: one frame, one layer | view_layers | - | Stopped in the middle: the same call again renders only the missing frames, in an open window all of them.
 color_manage | render_settings: only exposure and contrast | - | color_info | -
 color_info | picture_scopes: a finished picture | - | - | -
 image_convert | surface_tile: make a texture | pictures | picture_scopes | -

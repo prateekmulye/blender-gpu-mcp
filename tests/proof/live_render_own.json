@@ -1,0 +1,33 @@
+{
+ "suite": "tests/live_render_own.py",
+ "tools": {
+  "add_light": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 1,
+   "refused": 0
+  },
+  "batch": {
+   "ok": 1,
+   "refused": 0
+  },
+  "handoff_pack": {
+   "ok": 8,
+   "refused": 0
+  },
+  "render": {
+   "ok": 9,
+   "refused": 9
+  },
+  "render_animation": {
+   "ok": 13,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

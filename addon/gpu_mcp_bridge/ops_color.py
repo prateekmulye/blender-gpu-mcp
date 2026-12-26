@@ -261,6 +261,7 @@ def _exr_parts(path):
     return out, space
 
 
+@_ops.by_steps
 def op_layers_render(args):
     out = _path(args, "output", (".exr",))
     space = _choice(args, "color_space", "ACEScg", tuple(INTEROP))
@@ -324,14 +325,18 @@ def op_layers_render(args):
                         v.use = v in chosen
                     r.filepath = job.waiting(path)
                     try:
-                        bpy.ops.render.render(write_still=True)
+                        yield {"write_still": True}, {"at": i + 1, "of": len(frames)}
                     except RuntimeError as e:
                         raise OpError(f"render failed: {str(e)[:300]}")
                     if not os.path.isfile(job.waiting(path)):
-                        raise OpError(f"Blender wrote no {_rel(path)}")
+                        raise _ops.Stopped(f"Blender wrote no {_rel(path)}: {outputs.trouble(job.waiting(path)) or 'it gives no reason'}")
                     _ops.progress(f"rendered {_rel(path)} (frame {i + 1} of {len(frames)})")
                 job.finished(f)
             job.close()
+        except _ops.Stopped as e:
+            if frames != [None]:
+                e.kept = job.said(list(frames), lambda f: f"frames [{f}, {frames[-1]}]", gone=e.gone)
+            raise
         finally:
             job.drop()
         files = [p for _, _, p in where]

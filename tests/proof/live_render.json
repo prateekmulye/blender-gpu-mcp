@@ -1,0 +1,45 @@
+{
+ "suite": "tests/live_render.py",
+ "tools": {
+  "add_light": {
+   "ok": 3,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 6,
+   "refused": 0
+  },
+  "batch": {
+   "ok": 3,
+   "refused": 0
+  },
+  "keyframe": {
+   "ok": 6,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 5,
+   "refused": 0
+  },
+  "render": {
+   "ok": 4,
+   "refused": 0
+  },
+  "render_animation": {
+   "ok": 6,
+   "refused": 8
+  },
+  "save_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 4,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

@@ -1,9 +1,9 @@
 {
  "suite": "tests/answers_e2e.py",
  "command": "python3 tests/answers_e2e.py target/release/blender-gpu-mcp",
- "date": "2026-12-26 05:46 UTC",
- "seconds": 55,
- "commit": "18074c8cbebe",
+ "date": "2026-12-26 10:12 UTC",
+ "seconds": 95,
+ "commit": "da614f26d87a",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "0ffa6305c162eb0f",
- "product": "6872613028c13cbc",
+ "tests": "595a49fc67d81478",
+ "product": "3abf33190bd75ef6",
  "calls": 16,
  "refused": 2,
  "claims": [

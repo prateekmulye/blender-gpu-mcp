@@ -14,7 +14,7 @@ import unicodedata
 import bpy
 import mathutils
 
-from .ops import OpError, _choice, _configure_render, _int, _name, _num, _obj, _path, _render_format, _render_used, _scene, _sequencer_strips, _vec, _wrote
+from .ops import OpError, _choice, _configure_render, _int, _name, _num, _obj, _path, _render_format, _render_used, _scene, _sequencer_strips, _vec, _wrote, by_steps
 from . import frame_jobs
 from .outputs import staged
 from .playback import Playback
@@ -86,9 +86,10 @@ def _frame_paths(r, prefix, file_format, frames):
     return paths
 
 
+@by_steps
 def op_render_animation(args):
     with Scope(_scene(), args.get("isolated"), args) as scope:
-        out = _render_animation(args)
+        out = yield from _render_animation(args)
     if scope.changed:
         out["scene_changed"] = True
     return out
@@ -156,10 +157,10 @@ def _render_animation(args):
             Playback(sc).to(end)
             with staged(out) as part:
                 r.filepath = part
-                bpy.ops.render.render(animation=True)
+                yield {"animation": True}, {"at": 1, "of": end - start + 1}
                 _wrote(part, "video")
         else:
-            files, kept, kept_frames, reuse = frame_jobs.render(sc, args, paths, prefix)
+            files, kept, kept_frames, reuse = yield from frame_jobs.render(sc, args, paths, prefix)
     except RuntimeError as e:
         raise OpError(f"render failed: {str(e)[:300]}")
     finally:
@@ -190,9 +191,10 @@ def _render_animation(args):
 
 # ------------------------------------------------------------- passes
 
+@by_steps
 def op_render_passes(args):
     with Scope(_scene(), args.get("isolated"), args) as scope:
-        out = _render_passes(args)
+        out = yield from _render_passes(args)
     if scope.changed:
         out["scene_changed"] = True
     return out
@@ -224,7 +226,7 @@ def _render_passes(args):
     try:
         with staged(out) as part:
             sc.render.filepath = part
-            bpy.ops.render.render(write_still=True)
+            yield {"write_still": True}, {}
             _wrote(part)
     except RuntimeError as e:
         raise OpError(f"render failed: {str(e)[:300]}")

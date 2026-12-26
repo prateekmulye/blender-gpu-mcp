@@ -8,6 +8,7 @@ same arguments first; these checks are the second line.
 
 from itertools import islice
 import colorsys
+import functools
 import json
 import math
 import os
@@ -39,6 +40,34 @@ def progress(message):
         except (OSError, ValueError):
             pass
 
+
+def finish(steps):
+    """Do every render that an operation asks for right here, and return what the operation returns."""
+    try:
+        ask, _ = next(steps)
+        while True:
+            try:
+                bpy.ops.render.render(**ask)
+            except RuntimeError as e:
+                ask, _ = steps.throw(e)
+            else:
+                ask, _ = next(steps)
+    except StopIteration as e:
+        return e.value
+
+
+def by_steps(work):
+    """For an operation that yields what it wants rendered: (arguments for Blender's render, {"at", "of", "made": a call for the path of the finished picture} in a sequence).
+
+    Called as usual it renders at once and returns its result. In a window the bridge takes `steps` instead and lets
+    Blender render beside its own work, so that the picture is seen while it is made: see darkroom.py."""
+    @functools.wraps(work)
+    def whole(*args, **kwargs):
+        return finish(work(*args, **kwargs))
+    whole.steps = work
+    return whole
+
+
 PRIMITIVES = ("cube", "uv_sphere", "ico_sphere", "cylinder", "cone", "torus", "plane", "monkey")
 MODIFIERS = ("bevel", "subdivision", "solidify", "array", "mirror", "decimate", "weld", "triangulate")
 LIGHTS = ("sun", "point", "area", "spot")
@@ -55,6 +84,18 @@ MAX_SPRITE = 1024
 
 class OpError(Exception):
     """A user-facing error: bad arguments or a missing object."""
+
+
+class Stopped(OpError):
+    """A render that was ended before it was done. An operation that leaves something of it on the disk says so in `kept`."""
+    kept = "Nothing was written, and earlier files are unchanged"
+
+    def __init__(self, why, ask=False, gone=False):
+        super().__init__(why)
+        self.why, self.ask, self.gone = why, ask, gone  # gone: the scene it was about is no longer open
+
+    def __str__(self):
+        return f"{self.why}. {self.kept}" + (". Ask the artist before you render again" if self.ask else "")
 
 
 # ---------------------------------------------------------------- helpers
@@ -2200,6 +2241,7 @@ def _configure_render(args, *, use_sequencer=True, override_strip_engines=False,
 LOOKS = {"standard": "Standard", "agx": "AgX", "filmic": "Filmic", "neutral": "Khronos PBR Neutral"}
 
 
+@by_steps
 def op_render(args):
     out = _path(args, "output", (".png",))
     scene = _scene()
@@ -2208,7 +2250,7 @@ def op_render(args):
         t0 = time.monotonic()
         with staged(out) as part:
             scene.render.filepath = part
-            bpy.ops.render.render(write_still=True)
+            yield {"write_still": True}, {}
             _wrote(part)
         if args.get("isolated") is False:
             scene.render.filepath = out
@@ -2226,7 +2268,9 @@ def op_render(args):
 def _wrote(part, what="picture"):
     folder = os.path.dirname(part)
     if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
-        raise OpError(f"no {what} was written. Any earlier file is unchanged")
+        why = outputs.trouble(part)
+        raise OpError(f"no {what} was written{': ' + why if why else ''}. Any earlier file is unchanged")
+    outputs.whole(folder)
 
 
 def _write_preview(src, dst, size):
@@ -2239,6 +2283,9 @@ def _write_preview(src, dst, size):
         if (nw, nh) != (w, h):
             img.scale(nw, nh)
         save_image(img, dst)
+    except Stopped as e:
+        e.kept = f"The picture itself is finished: {src}. Only the small preview of it is missing"
+        raise
     finally:
         bpy.data.images.remove(img)
     return dst

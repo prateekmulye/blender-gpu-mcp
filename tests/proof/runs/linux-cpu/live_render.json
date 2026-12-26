@@ -1,0 +1,92 @@
+{
+ "suite": "tests/live_render.py",
+ "command": "python3 tests/live_render.py target/release/blender-gpu-mcp",
+ "date": "2026-12-26 10:17 UTC",
+ "seconds": 249,
+ "commit": "da614f26d87a",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "bbe15dd2456e75ae",
+ "product": "3abf33190bd75ef6",
+ "calls": 39,
+ "refused": 8,
+ "claims": [
+  {
+   "claim": "A render is seen in the open window while it is made, and the picture gets sharper on the screen",
+   "line": "check(\"and it gets sharper\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Esc stops a render in the open window, and the assistant is told",
+   "line": "check(\"Esc stops a render, and the assistant is told\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Stopping a sequence by hand keeps its finished pictures",
+   "line": "check(\"the finished pictures are kept\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "When Blender ends in the middle of a sequence in the open window, no older picture is mixed with new ones: the same call renders all again",
+   "line": "check(\"after a crash and a change by hand no older picture is taken over\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "When the assistant leaves during a sequence, the window finishes the current picture and shows the scene again",
+   "line": "check(\"when the assistant leaves, the render ends after the current picture and the scene comes back\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A picture rendered in the open window has the same pixels as one rendered without a window",
+   "line": "check(\"the file is the same as without a window\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A video that is being rendered ends at once when the assistant leaves, and no half of it stays",
+   "line": "check(\"a video ends at once when the assistant leaves, and no half of it stays\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "One Esc stops a sequence also when its pictures follow each other fast",
+   "line": "check(\"one Esc is enough, also when pictures follow each other fast\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Closing or changing the live view during a sequence neither stops it nor leaves its settings on the scene",
+   "line": "check(f\"a sequence is finished and the scene keeps its settings when {what}\"",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "A file saved while a finished render is shown opens with Blender's usual layout",
+   "line": "check(\"a file saved while the finished picture is shown opens with Blender's usual layout\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A picture that can't be written is told as that, and not as stopped by the artist",
+   "line": "check(\"a picture that can't be written is not taken for an Esc\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Showing renders in the open window can be turned off",
+   "line": "check(\"showing renders can be turned off\"",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

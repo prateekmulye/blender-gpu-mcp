@@ -406,6 +406,7 @@ impl Desk {
             }
         }));
         sess.receipt = Value::Null;
+        sess.bridge.stopped = false;
         // A job that breaks must not leave the scene taken for good.
         let run = || tools::call(&mut sess, &job.tool, job.args.clone());
         let res =
@@ -418,7 +419,7 @@ impl Desk {
         self.halt.clear(&self.ws);
         let state = match &res {
             Ok(_) => "done",
-            Err(_) if halted => "stopped",
+            Err(_) if halted || sess.bridge.stopped => "stopped",
             Err(_) => "failed",
         };
         session::feed(
@@ -542,10 +543,17 @@ fn look(jobs: &dyn Fn() -> Vec<Job>, args: &Value) -> Result<tools::Outcome, Str
     }
     let mut v = job.told();
     if matches!(job.state.as_str(), "interrupted" | "stopped") {
-        v["next"] = json!(if session::continues(&job.tool, &job.args) {
-            "continue renders only the pictures that are missing, as long as the scene is still the same"
+        let how = if session::continues(&job.tool, &job.args) {
+            "continue renders only the pictures that are missing, as long as the scene is still the same. In an open window it renders all of them again: to make only the others, go on as the error says"
         } else {
             "continue runs it again from its start"
+        };
+        // The add-on ends its reply with this when it was the artist who stopped the render.
+        let theirs = job.said.contains("Ask the artist before you render again");
+        v["next"] = json!(if theirs {
+            format!("ask the artist first. Then {how}")
+        } else {
+            how.to_string()
         });
     }
     Ok(tools::simple(v))
@@ -566,7 +574,7 @@ fn job_args(params: &Value) -> Option<Value> {
 }
 
 pub fn definition() -> Tool {
-    Tool::new("render", "job", "Run a long call (rendering, baking, simulating) in the background. start {tool, args} answers at once with a job id. status or wait (up to 50 seconds) tells how far it is and gives the result; stop ends it at the next safe point; continue picks up one that was stopped or interrupted, also in a later session, and a picture sequence then renders only what is missing. minutes stops it when the time is up.",
+    Tool::new("render", "job", "Run a long call (rendering, baking, simulating) in the background. start {tool, args} answers at once with a job id. status or wait (up to 50 seconds) tells how far it is and gives the result; stop ends it at the next safe point; continue picks up one that was stopped or interrupted, also in a later session, and a picture sequence then renders only what is missing (in an open window all of it). minutes stops it when the time is up.",
         obj(json!({
             "action": {"type":"string","enum":["start","status","wait","stop","continue","list"]},
             "tool": {"type":"string","minLength":1,"maxLength":60,"description":"The tool to run, for start."},

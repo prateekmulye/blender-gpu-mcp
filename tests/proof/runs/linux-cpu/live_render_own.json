@@ -1,0 +1,44 @@
+{
+ "suite": "tests/live_render_own.py",
+ "command": "python3 tests/live_render_own.py target/release/blender-gpu-mcp",
+ "date": "2026-12-26 10:09 UTC",
+ "seconds": 140,
+ "commit": "da614f26d87a",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "6483e7ca5a9488f3",
+ "product": "3abf33190bd75ef6",
+ "calls": 34,
+ "refused": 9,
+ "claims": [
+  {
+   "claim": "In a Blender that the artist opened, a render leaves windows, editors and settings as they were, also after an Esc or an error",
+   "line": "check(f\"windows, areas, screens and settings are as before",
+   "times": 4,
+   "checks": []
+  },
+  {
+   "claim": "In a Blender that the artist opened, a line at the bottom says that a render runs and that Esc stops it",
+   "line": "check(\"the line at the bottom of Blender says",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The same holds in a Blender that the artist opened, also with two windows",
+   "line": "check(\"nor with two windows\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The bridge does not start again before the last render has ended",
+   "line": "check(\"the bridge does not start again while the last render is still ending",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

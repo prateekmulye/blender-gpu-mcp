@@ -1,0 +1,61 @@
+{
+ "suite": "tests/live_render_after.py",
+ "tools": {
+  "add_light": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 3,
+   "refused": 3
+  },
+  "batch": {
+   "ok": 1,
+   "refused": 0
+  },
+  "handoff_pack": {
+   "ok": 2,
+   "refused": 0
+  },
+  "job": {
+   "ok": 2,
+   "refused": 0
+  },
+  "keyframe": {
+   "ok": 2,
+   "refused": 0
+  },
+  "layers_render": {
+   "ok": 2,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 19,
+   "refused": 0
+  },
+  "render": {
+   "ok": 8,
+   "refused": 5
+  },
+  "render_animation": {
+   "ok": 3,
+   "refused": 1
+  },
+  "save_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "scene_use": {
+   "ok": 4,
+   "refused": 2
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 2,
+   "refused": 3
+  }
+ }
+}

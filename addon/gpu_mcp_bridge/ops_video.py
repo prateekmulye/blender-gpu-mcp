@@ -14,6 +14,7 @@ import re
 
 import bpy
 
+from . import hands
 from .ops import OpError, _choice, _int, _look_at, _name, _num, _obj, _path, _scene, _vec
 
 MOVIE_EXT = (".mp4", ".mov", ".mkv", ".webm", ".avi")
@@ -146,6 +147,7 @@ def op_scene_use(args):
     if not wm or not len(wm.windows):
         raise OpError("no window to switch scenes in")
     wm.windows[0].scene = sc
+    hands.works_here()
     return {"scene": sc.name, "scenes": [s.name for s in bpy.data.scenes][:32],
             "frames": [sc.frame_start, sc.frame_end], "size": [sc.render.resolution_x, sc.render.resolution_y]}
 

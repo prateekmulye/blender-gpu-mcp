@@ -6,14 +6,17 @@
 The artist's part runs inside that Blender, outside the bridge, through Blender's own operators and simulated mouse
 and keyboard events. Each desk has its own HOME, workspace and Blender. Without a screen it needs Xvfb.
 """
+import ctypes
 import json
 import os
 from pathlib import Path
+import select
 import shutil
 import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 APP = "/Applications/Blender.app/Contents/MacOS/Blender"
@@ -56,11 +59,82 @@ def screen(size="1280x720"):
     return p
 
 
+def press(key, at=None):
+    """A real key press, by its X name's number, with the mouse at a place of the screen. Blender looks for Esc where keys come in, and a simulated event does not pass there."""
+    x, xt, handle = ctypes.CDLL("libX11.so.6"), ctypes.CDLL("libXtst.so.6"), ctypes.c_void_p
+    x.XOpenDisplay.restype = handle
+    x.XKeysymToKeycode.argtypes, x.XCloseDisplay.argtypes = [handle, ctypes.c_ulong], [handle]
+    xt.XTestFakeKeyEvent.argtypes = [handle, ctypes.c_uint, ctypes.c_int, ctypes.c_ulong]
+    xt.XTestFakeMotionEvent.argtypes = [handle, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_ulong]
+    on = x.XOpenDisplay(None)
+    if at:
+        xt.XTestFakeMotionEvent(on, -1, *at, 0)
+    code = x.XKeysymToKeycode(on, key)
+    for down in (1, 0):
+        xt.XTestFakeKeyEvent(on, code, down, 0)
+    x.XCloseDisplay(on)
+
+
+class Moving:
+    """While it lasts the mouse moves about, as a hand on it does."""
+
+    def __init__(self, every=0.05, times=None):
+        self.every, self.times, self.over = every, times, threading.Event()
+        self.hand = threading.Thread(target=self._move, daemon=True)
+
+    def _move(self):
+        x, xt, handle = ctypes.CDLL("libX11.so.6"), ctypes.CDLL("libXtst.so.6"), ctypes.c_void_p
+        x.XOpenDisplay.restype, x.XCloseDisplay.argtypes, x.XFlush.argtypes = handle, [handle], [handle]
+        xt.XTestFakeMotionEvent.argtypes = [handle, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_ulong]
+        on, n = x.XOpenDisplay(None), 0
+        while not self.over.wait(self.every) and n != self.times:
+            n += 1
+            xt.XTestFakeMotionEvent(on, -1, 500 + 10 * (n % 12), 300 + 5 * (n % 7), 0)
+            x.XFlush(on)
+        x.XCloseDisplay(on)
+
+    def __enter__(self):
+        self.hand.start()
+
+    def __exit__(self, *_):
+        self.over.set()
+        self.hand.join()
+
+
+def old_esc(s, small, again):
+    """Real keys: an Esc from before must not stop a render, whatever the mouse does. Returns the replies that say otherwise."""
+    wrong = []
+    for name, moving in (("still", Moving(times=0)), ("moving", Moving()), ("one move", Moving(every=1.0, times=1)), ("slow", Moving(every=0.3))):
+        press(0x67, (500, 300))  # G, and the move is taken back
+        time.sleep(0.3)
+        press(0xFF1B, (520, 310))
+        time.sleep(1)
+        with moving:
+            for tool, args in again:
+                ok, t = s.try_(tool, **{**small, **args})
+                if not ok:
+                    wrong.append((name, tool, t[:300]))
+    return wrong
+
+
+def click(x_at, y_at):
+    """A real click of the left button at a place of the screen."""
+    x, xt, handle = ctypes.CDLL("libX11.so.6"), ctypes.CDLL("libXtst.so.6"), ctypes.c_void_p
+    x.XOpenDisplay.restype, x.XCloseDisplay.argtypes = handle, [handle]
+    xt.XTestFakeMotionEvent.argtypes = [handle, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_ulong]
+    xt.XTestFakeButtonEvent.argtypes = [handle, ctypes.c_uint, ctypes.c_int, ctypes.c_ulong]
+    on = x.XOpenDisplay(None)
+    xt.XTestFakeMotionEvent(on, -1, int(x_at), int(y_at), 0)
+    for down in (1, 0):
+        xt.XTestFakeButtonEvent(on, 1, down, 0)
+    x.XCloseDisplay(on)
+
+
 class Server:
     def __init__(self, desk, exe, *more):
         self.p = subprocess.Popen([exe, "serve", "--blender", str(desk.start), "--workspace", str(desk.ws), "--toolsets", "all", *more],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=desk.env)
-        self.n = 0
+        self.n, self.early, self.since = 0, None, None
         self.rpc("initialize", protocolVersion="2025-11-25", capabilities={}, clientInfo={"name": "hands", "version": "0"})
 
     def send(self, method, **params):
@@ -68,7 +142,28 @@ class Server:
         self.p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": self.n, "method": method, "params": params}) + "\n")
         self.p.stdin.flush()
 
+    def over(self):
+        """The reply that is already there, or None. `answer` still returns it."""
+        if self.early is None and select.select([self.p.stdout], [], [], 0)[0]:
+            line = self.p.stdout.readline()
+            assert line, "the server closed"
+            m = json.loads(line)
+            self.early = m if m.get("id") == self.n else None
+        return self.early
+
+    def grows(self, count, many, most=120):
+        """True as long as fewer than `many` pictures are there. Fails with the reply if no more will come."""
+        reply, n, self.since = self.over(), count(), self.since or time.time()  # in this order: the last pictures come before the reply
+        if n >= many:
+            self.since = None
+            return False
+        assert reply is None and time.time() - self.since < most, f"only {n} of {many} pictures: {reply}"
+        return True
+
     def answer(self):
+        if self.early is not None:
+            m, self.early = self.early, None
+            return m
         while True:
             line = self.p.stdout.readline()
             assert line, "the server closed"

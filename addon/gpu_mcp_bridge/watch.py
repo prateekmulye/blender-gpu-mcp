@@ -62,6 +62,7 @@ class _View:
         self.draws, self.asked = 0, None
         self.next = 0.0                 # no visible step before this
         self.picture = None             # (texture, width, height, until, name)
+        self.film = None                # what shows a render while it is made (darkroom.py), in place of the scene
         self.through = False            # looking through the scene's camera
         self.over = None                # "ended" once the assistant has gone
         self.ticked = time.monotonic()
@@ -98,6 +99,10 @@ def _spot():
 
 def is_open():
     return _v is not None
+
+
+def is_filming():
+    return _v is not None and _v.film is not None
 
 
 def is_ready():
@@ -199,6 +204,8 @@ def hold(req):
     if v is None or not isinstance(op, str) or op in hands.QUIET or v.failed:
         return 0
     now = time.monotonic()
+    if v.film and not hands._only_reads(op) and not op.startswith("render"):
+        v.film.back()  # the work goes on, so the scene is worth more than the last picture
     if v.asked is None:
         args = req.get("args") if isinstance(req.get("args"), dict) else {}
         words, names = _words(op, args)
@@ -208,6 +215,8 @@ def hold(req):
         if hands._only_reads(op):
             return 0  # nothing will be seen to change, so nothing is worth waiting for
         _redraw()
+    if v.film:
+        return 0
     since, draws = v.asked
     long = op.startswith(LONG)
     if v.cost > LAG and not long and now - v.drew < max(1.0, 3 * v.cost):
@@ -221,7 +230,7 @@ def hold(req):
 def end(req, reply, call, took):
     """Show what the request changed. A fault in the live view must never fail the assistant's work."""
     v = _v
-    if v is None:
+    if v is None or call is None:
         return
     v.asked, v.spent = None, v.spent + took
     op = req.get("op") if isinstance(req, dict) else None
@@ -355,11 +364,12 @@ def _show(v, op, reply, call):
         call["objects"] |= {o.name for o in objs if any(s.material and s.material.name in call["materials"] for s in o.material_slots)}
     touched = {n for n in (call["objects"] | new) & after if objs[n].visible_get()}
     cam = scene.camera.name if scene.camera else None
-    _picture(v, reply)
+    if v.film is None:  # else it was seen while it was made
+        _picture(v, reply)
     if op.startswith("render") or touched and touched == {cam}:
         _through(v, scene.camera is not None)
-    if not touched and not gone:
-        return
+    if op.startswith("render") or not touched and not gone:
+        return  # a render sets things for itself and puts them back
     v.count += 1
     v.changed, v.next = now, now + PACE
     step[2] = "" if op in hands.WHOLE else _list(sorted(new or touched or gone)) or step[2]
@@ -480,6 +490,16 @@ def _tick():
 def _step(v):
     now = time.monotonic()
     dt, v.ticked = min(now - v.ticked, 0.1), now
+    if v.film:
+        try:
+            wait = v.film.step()
+        except Exception as e:  # noqa: BLE001 - the picture is lost, not the view
+            print("the render goes on without being shown:", f"{type(e).__name__}: {e}", flush=True)
+            v.film.back()
+            wait = None
+        if wait is not None:
+            v.changed = v.changed and now  # the marks and the way back to the whole scene wait as well
+            return wait
     spot = _spot()
     v.frame, v.spent = max(0.0, now - v.due - v.spent), 0.0  # what came later than asked and was not the assistant's work: Blender was drawing
     if v.draws != v.drawn:
@@ -550,7 +570,7 @@ def _step(v):
             v.said = said
             spot[1].tag_redraw()
         return 0.2
-    moving = v.goal or v.marks or v.picture or any(s[1] == "busy" for s in v.steps)
+    moving = v.goal and not v.through or v.marks or v.picture or any(s[1] == "busy" for s in v.steps)
     if moving or now % 1 < 0.25:
         spot[1].tag_redraw()
     return 1 / 30 if moving else 0.2
@@ -633,8 +653,12 @@ def _stage(window, plain=False):
 def _before_save(path, *_):
     """The file that is saved opens as an ordinary Blender, not as this bare view."""
     v = _v
-    spot = _spot() if v is not None and v.own else None
-    if spot is None or ".bgmcp" in str(path).replace("\\", "/").split("/"):
+    if v is None or ".bgmcp" in str(path).replace("\\", "/").split("/"):
+        return
+    if v.film:
+        v.film.back()  # or the file would open with the picture's editor
+    spot = _spot() if v.own else None
+    if spot is None:
         return
     w, a, r, _s = spot
     if w.screen.show_fullscreen:
@@ -645,6 +669,8 @@ def _before_save(path, *_):
 
 def open_view(own=False):
     global _v
+    if _v is not None and not _v.own and all(TAG not in w.screen for w in bpy.context.window_manager.windows):
+        close()  # its window was closed a moment ago, which it would notice only at its next step
     if _v is not None:
         return
     if own:
@@ -664,6 +690,8 @@ def close():
     global _v
     if _v is None:
         return
+    if _v.film:
+        _v.film.back()
     spot, v, _v = _spot(), _v, None
     for h in v.handles:
         bpy.types.SpaceView3D.draw_handler_remove(h, "WINDOW")
@@ -675,6 +703,9 @@ def close():
     if spot is not None and not v.own:
         with bpy.context.temp_override(window=spot[0]):
             bpy.ops.wm.window_close()
+    for w in bpy.context.window_manager.windows:
+        if TAG in w.screen:
+            del w.screen[TAG]  # or the next view would take this window for its own
 
 
 # ---- drawing
@@ -717,6 +748,11 @@ def _draw_boxes(marks):
     gpu.state.blend_set("NONE")
 
 
+def scale(region):
+    """How large words are drawn in a view of this size."""
+    return max(region.height / 1080, 0.55)
+
+
 def _rect(x, y, w, h, color):
     s = gpu.shader.from_builtin("UNIFORM_COLOR")
     s.uniform_float("color", color)
@@ -747,7 +783,7 @@ def _draw_words():
     if not _mine():
         return
     v, region, now = _v, bpy.context.region, time.monotonic()
-    k = max(region.height / 1080, 0.55)
+    k = scale(region)
     gpu.state.blend_set("ALPHA")
     pad, line = 30 * k, 34 * k
     old = [s for s in v.steps[:-1]][-4:]

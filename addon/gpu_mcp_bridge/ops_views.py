@@ -14,10 +14,10 @@ import mathutils
 import numpy as np
 
 from . import view_math as V
-from .ops import BOUNDED_TYPES, OpError, _choice, _configure_render, _int, _mesh_stats, _num, _obj, _path, _render_used, _scene, _vec, _write_preview
+from .ops import BOUNDED_TYPES, OpError, _choice, _configure_render, _int, _mesh_stats, _num, _obj, _path, _render_used, _scene, _vec, _write_preview, by_steps
 from .ops_handoff import _Saved
 from .ops_interchange import _bundled
-from .outputs import STAGE, commit
+from .outputs import STAGE, commit, trouble, whole
 from .render_scope import Scope
 
 LEAST, MOST = 16, 8192  # pixels on one side of one picture
@@ -232,9 +232,12 @@ def _round(args, scene, kind):
 # ---------------------------------------------------------------- taking the pictures
 
 def _read(path, w, h):
+    if os.path.isfile(path):
+        whole(path)
     f = _bundled("OpenImageIO").ImageInput.open(path) if os.path.isfile(path) else None
     if not f:
-        raise OpError("Blender wrote no picture. Any earlier file is unchanged")
+        why = trouble(path)
+        raise OpError(f"Blender wrote no picture{': ' + why if why else ''}. Any earlier file is unchanged")
     try:
         s = f.spec()
         a = np.asarray(f.read_image("uint8"), np.uint8).reshape(s.height, s.width, s.nchannels)
@@ -256,7 +259,9 @@ def _write(path, a, dpi):
         s.attribute("ResolutionUnit", "in")
     f = oiio.ImageOutput.create(path)
     if not f or not f.open(path, s) or not f.write_image(a) or not f.close():
-        raise OpError("the picture could not be written")
+        why = trouble(path)
+        raise OpError(f"the picture could not be written{': ' + why if why else ''}. Any earlier file is unchanged")
+    whole(path)
 
 
 def _even(sv, scene, made, m):
@@ -282,7 +287,7 @@ def _even(sv, scene, made, m):
 
 
 def _take(args, scene, views, folder, two, drawing):
-    """Every picture as rows of bytes, and what the renderer used."""
+    """Every picture as rows of bytes, and what the renderer used. By steps (ops.by_steps)."""
     sv, made, out = _Saved(), [], []
     try:
         d = bpy.data.cameras.new(NAME)
@@ -298,7 +303,8 @@ def _take(args, scene, views, folder, two, drawing):
             for k, tail in (("left", "_L"), ("right", "_R")):
                 sv.set(r.views[k], "use", True)
                 sv.set(r.views[k], "file_suffix", tail)
-        for n, v in enumerate(views[:1] if two else views):
+        lot = views[:1] if two else views
+        for n, v in enumerate(lot):
             w, h = v["rect"][2:]
             put = dict(v["set"])
             eyes, poles = put.pop("stereo", None), put.pop("poles", None)
@@ -338,7 +344,7 @@ def _take(args, scene, views, folder, two, drawing):
                     d.stereo.use_pole_merge = poles
                     d.stereo.pole_merge_angle_from, d.stereo.pole_merge_angle_to = V.POLES
             r.filepath = os.path.join(folder, f"{n}.png")
-            bpy.ops.render.render(write_still=True)
+            yield {"write_still": True}, {"at": n + 1, "of": len(lot)}
             out += [_read(os.path.join(folder, f"{n}{tail}.png"), w, h) for tail in (("_L", "_R") if two else ("",))]
         return out, engine, device, _render_used(scene)
     finally:
@@ -381,6 +387,7 @@ def _found(p, name, v, whole_round):
     return row
 
 
+@by_steps
 def op_view_render(args):
     out = _path(args, "output", (".png",))
     record = _path(args, "record", (".json",)) if args.get("record") else None
@@ -416,7 +423,7 @@ def op_view_render(args):
         notes.append("the scene's compositor is left out, because its effects would show at the edges of every view")
     t0 = time.monotonic()
     with Scope(scene, True, args), tempfile.TemporaryDirectory(dir=os.path.dirname(out), prefix=".bgmcp-frames-") as folder:
-        shots, engine, device, used = _take(args, scene, views, folder, two, drawing)
+        shots, engine, device, used = yield from _take(args, scene, views, folder, two, drawing)
     bpy.context.view_layer.update()
     a = _joined(shots, views, whole, layout, kind == "plan" and not args.get("transparent"))
     rows = []

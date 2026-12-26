@@ -1,0 +1,46 @@
+  14 s ok   the picture is still shown when the artist goes on
+  16 s ok   a click on the picture brings the scene back and does nothing else
+  17 s ok   the picture is still shown when the artist goes on
+  18 s ok   and so does a key pressed over it
+  31 s ok   the picture is still shown when the artist goes on
+  40 s ok   a click on Back to Previous right after a render brings the 3D view back
+  42 s ok   the picture is still shown when the artist goes on
+  47 s ok   and so does a click on another workspace
+  49 s ok   the picture is still shown when the artist goes on
+  57 s ok   the 3D view comes back too when a script leaves the large view
+  59 s ok   the picture is still shown when the artist goes on
+  69 s ok   or shows another workspace for a while
+  72 s ok   the picture is still shown when the artist goes on
+  74 s ok   a file saved while the picture is shown opens with the 3D view
+  93 s ok   with the timeline playing, the first picture is the same (render_animation)
+  93 s ok   and it plays on afterwards (render_animation)
+ 105 s ok   with the timeline playing, the first picture is the same (layers_render)
+ 105 s ok   and it plays on afterwards (layers_render)
+ 117 s ok   with the timeline playing, the first picture is the same (handoff_pack)
+ 117 s ok   and it plays on afterwards (handoff_pack)
+ 118 s ok   a pack for a video model leaves the scene its own samples
+ 154 s ok   the time left is never more than the pictures still to come can take
+ 157 s ok   when its window is closed the reply says so
+ 159 s ok   a job whose render the artist stopped counts as stopped, and they are asked first
+ 163 s ok   a render that could not be ended at once is ended a moment later
+ 164 s ok   when only the preview fails the reply says that the picture is finished
+ 164 s ok   after the window was turned to another scene a render is refused once, by name
+ 166 s ok   and the assistant can go back
+ 167 s ok   or go on there when it asks again
+ 170 s ok   what an animation moves in another frame is not told as work done by hand
+ 171 s ok   but a move by hand there is
+ 172 s ok   nor what drives or turns only a part of a value
+ 173 s ok   a move by hand beside a value that a driver sets is told
+ 174 s ok   what is changed by hand on an animated object is told alone, without what the animation did
+ 175 s ok   touching an animated object without changing it stops nothing
+ 176 s ok   a key that is set by hand in another frame is told
+ 178 s ok   nor what strips, materials, the exposure and cuts between cameras play
+ 179 s ok   and what is changed by hand on top of each of them is told
+ 179 s ok   so is a shape that is edited by hand while its shape keys play
+ 180 s ok   a setting changed by hand in a scene that was never shown before is told
+ 181 s ok   after a scene was not found the assistant is still asked which one it means
+ 181 s ok   also when it tried to go back after it was asked
+ 183 s ok   work done by hand just before the window was turned is told
+ 184 s ok   also when they turned it back before the assistant looked
+ 186 s ok   and when it only read in the other scene, which is not called the one it works in
+ 197 s ok   after another file was opened no reply says how to render the rest

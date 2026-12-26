@@ -8,14 +8,16 @@ import socket
 import sys
 import threading
 import time
+import traceback
 
 import bpy
 
-from . import VERSION, answers, bridge, hands, ops, watch
+from . import VERSION, answers, bridge, darkroom, hands, ops, watch
 
 LINGER = 0.005  # seconds
 
 _state = {"server": None}
+_ending = []  # what the last session was still doing when it was stopped: a render that is about to end
 
 
 def token_path():
@@ -42,9 +44,24 @@ def read_token():
     return t if len(t) >= 32 else None
 
 
-def _pump(jobs, stop, held):
-    """Timer on the main thread: run queued requests (bpy is not thread-safe)."""
+def _pump(*session):
+    """A fault in one round must not end the timer, or nobody would ever get an answer again."""
+    try:
+        return _round(*session)
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+        darkroom.hush()
+        return 0.1
+
+
+def _round(jobs, stop, held, doing):
+    """Timer on the main thread: run queued requests (bpy is not thread-safe). `doing` is one that waits for a render."""
     more = False
+    hands.glance()
+    if doing:
+        if not _turn(doing):
+            return 0.02
+        more = True
     while not stop.is_set():
         try:
             if not held:
@@ -56,23 +73,50 @@ def _pump(jobs, stop, held):
         if not watch.is_ready():
             return 0.03
         # The artist comes first, and the live view says what comes next before it happens.
-        wait = hands.wait(held[0][0]) or watch.hold(held[0][0])
+        wait = hands.wait(held[0][0])
+        if not wait:
+            early = darkroom.expect(held[0][0])
+            wait = watch.hold(held[0][0])
+            if early and not wait:
+                return 0.0
         if wait:
             return wait
         req, box, done, conn = held.pop()
         began = time.monotonic()
         why = hands.begin(req)
-        reply = {"id": req.get("id"), "ok": False, "error": why} if why else bridge.handle(req, conn)
-        call = hands.end(req, reply)
-        answers.heard(req, reply)
-        watch.end(req, reply, call, time.monotonic() - began)
-        _state["last"] = time.monotonic()
-        box.append(reply)
-        done.set()
+        doing.append((req, box, done, darkroom.Work(_refused(req, why) if why else bridge.steps(req, conn)), began))
+        if not _turn(doing):
+            return 0.02
         more = True
         if bpy.context.window is None and not bpy.app.background:
             return 0  # a file was opened: only a new round of Blender's own loop has a window again
     return None
+
+
+def _refused(req, why):
+    return {"id": req.get("id"), "ok": False, "error": why}
+    yield  # an answer like any other, without a render
+
+
+def _turn(doing):
+    """Run the request on. True once it was answered, False while Blender renders something for it."""
+    req, box, done, work, began = doing[0]
+    began = began if work.shot is None else time.monotonic()  # Blender's own work went on during a render
+    reply = work.turn()
+    if reply is None:
+        return False
+    doing.clear()
+    if reply.get("id") is None and isinstance(req, dict):
+        reply["id"] = req.get("id")
+    try:
+        call = hands.end(req, reply)
+        answers.heard(req, reply)
+        watch.end(req, reply, call, time.monotonic() - began)
+    finally:
+        _state["last"] = time.monotonic()
+        box.append(reply)
+        done.set()
+    return True
 
 
 def _note():
@@ -140,6 +184,8 @@ def start(port, workspace, token=None):
     global _state
     if _state["server"]:
         raise RuntimeError("The bridge is already running.")
+    if _ending:
+        raise RuntimeError("The last render is still ending. Esc in Blender's window ends it at once. Then try again.")
     own, token = token is not None, token or read_token()
     if not token:
         raise RuntimeError("No valid token. Run `blender-gpu-mcp token` in a terminal first.")
@@ -150,14 +196,16 @@ def start(port, workspace, token=None):
     server.settimeout(0.5)
     # A late client or timer must never see a later session's queue.
     _state = {"server": server, "jobs": queue.Queue(), "stop": threading.Event()}
-    pump = partial(_pump, _state["jobs"], _state["stop"], [])
+    doing = []
+    pump = partial(_pump, _state["jobs"], _state["stop"], [], doing)
     t = threading.Thread(target=_accept_loop, args=(_state, token), daemon=True)
-    _state.update(thread=t, pump=pump)
+    _state.update(thread=t, pump=pump, doing=doing)
     try:
         bpy.app.timers.register(pump, persistent=True)
         t.start()
         hands.start(own)
         answers.register()
+        darkroom.register()
         os.makedirs(os.path.dirname(_note()), exist_ok=True)
         with open(_note(), "w", encoding="utf-8") as f:
             json.dump({"port": server.getsockname()[1], "own": own, "code": os.path.dirname(os.path.realpath(__file__))}, f)
@@ -168,11 +216,14 @@ def start(port, workspace, token=None):
 
 
 def stop():
-    global _state
+    global _state, _ending
     if not _state["server"]:
         return
     session, _state = _state, {"server": None}
     session["stop"].set()
+    _ending = session["doing"]
+    if not session["doing"]:
+        darkroom.hush()
     session["server"].close()
     hands.stop()
     if ops.WORKSPACE and os.path.exists(_note()):
@@ -183,7 +234,8 @@ def stop():
             conn.shutdown(socket.SHUT_RDWR)  # wake a blocked read, including authentication
         except OSError:
             pass  # already disconnected
-    if bpy.app.timers.is_registered(session["pump"]):
+    # A render that is under way ends first, and the scene gets its own settings back. Then the timer ends by itself.
+    if not session["doing"] and bpy.app.timers.is_registered(session["pump"]):
         bpy.app.timers.unregister(session["pump"])
     try:
         while True:
@@ -272,6 +324,7 @@ CLASSES = (BgmcpPrefs, BGMCP_OT_start, BGMCP_OT_stop, BGMCP_OT_live_view, BGMCP_
 
 def register():
     answers.register()
+    darkroom.register()
     for c in CLASSES:
         bpy.utils.register_class(c)
 
@@ -279,6 +332,7 @@ def register():
 def unregister():
     watch.close()
     stop()
+    darkroom.unregister()
     answers.unregister()
     for c in reversed(CLASSES):
         bpy.utils.unregister_class(c)

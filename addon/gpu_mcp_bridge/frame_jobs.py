@@ -7,8 +7,9 @@ Frames that replace earlier ones wait until all of them are ready.
 The server says which step of the session the scene is at (a ticket). The
 same call at the same step means the same pictures, so a call that comes again
 after a crash or a lost connection renders only the frames that are missing or
-damaged. Without a ticket (an open Blender, where the artist can change
-anything between two calls) nothing is reused.
+damaged. An open Blender gets no ticket and reuses nothing: the artist can
+change anything there between two calls, and no list of what to look for is
+complete.
 """
 
 import hashlib
@@ -85,9 +86,9 @@ class Job:
         else:
             shutil.rmtree(self.dir, ignore_errors=True)
             os.makedirs(self.dir)
-            with open(os.path.join(self.dir, "job.part"), "w", encoding="utf-8") as f:
-                json.dump({"step": step, "replaces": self.replaces}, f)
-            os.replace(os.path.join(self.dir, "job.part"), os.path.join(self.dir, "job.json"))
+        with open(os.path.join(self.dir, "job.part"), "w", encoding="utf-8") as f:
+            json.dump({"step": step, "replaces": self.replaces}, f)
+        os.replace(os.path.join(self.dir, "job.part"), os.path.join(self.dir, "job.json"))
 
     @staticmethod
     def _alone(path):
@@ -127,11 +128,17 @@ class Job:
     def waiting(self, final):
         return os.path.join(self.dir, os.path.basename(final))
 
+    def newest(self, frame):
+        """A picture of this frame as it is on the disk now, to be shown, or None."""
+        return next((x for f, p in self.paths if f == frame for x in (self.waiting(p), p) if os.path.isfile(x)), None)
+
     def finished(self, frame):
         """Blender has written this frame. Returns False when it wrote nothing."""
-        made = [p for f, p in self.paths if f == frame and os.path.isfile(self.waiting(p)) and os.path.getsize(self.waiting(p))]
+        made = [p for f, p in self.paths if f == frame and os.path.isfile(self.waiting(p))]
         if not made:
             return False
+        for p in made:
+            outputs.whole(self.waiting(p))
         if self.keep:
             with open(os.path.join(self.dir, "done.jsonl"), "a", encoding="utf-8") as f:
                 f.write(json.dumps({"frame": frame, "files": {p: _sha256(self.waiting(p)) for p in made}}) + "\n")
@@ -150,6 +157,23 @@ class Job:
             outputs.commit(moves, spare)
             shutil.rmtree(spare, ignore_errors=True)
 
+    def said(self, frames, rest, skips=False, gone=False):
+        """What a call that was ended leaves behind, and how to go on. rest: the argument that renders from a frame on. skips: the scene leaves existing pictures alone. gone: another scene is open now."""
+        n, left = len(self.done), [f for f in frames if f not in self.done]
+        if not n:
+            return "No frame was finished, and earlier files are unchanged"
+        have = f"{n} of {len(frames)} frames are finished"
+        if gone:
+            return f"{have}{', but the earlier pictures were not replaced' if self.replaces else ' and in place'}. They show the scene that was open before: open its file first, then make the same call again. Rendering the rest from the scene that is open now would mix two scenes in one sequence"
+        if self.keep:
+            return f"{have} and kept: the same call renders the others"
+        if self.replaces:
+            return f"{have}, but new pictures replace earlier ones only when all are there: the earlier ones are unchanged, and the same call renders all again"
+        if skips:
+            return f"{have} and in place: the same call renders the others"
+        go_on = f": to render only the others, make the call with {rest(left[0])}" if left and max(self.done) < left[0] else ""
+        return f"{have} and in place. The same call would render them again{go_on}"
+
     def drop(self):
         if self.lock:
             self.lock.close()
@@ -161,11 +185,11 @@ def stop_here(done, total):
     """Between two frames: end here when the client asked for it or has gone."""
     why = ops.ASKER_GONE and ops.ASKER_GONE()
     if why:
-        raise ops.OpError(f"{why}, with {done} of {total} frames finished. They are kept: the same call renders the others")
+        raise ops.Stopped(f"{why}, with {done} of {total} frames finished")
 
 
 def render(sc, args, paths, prefix):
-    """Render what is missing. Returns (files made now, files kept from the same call before, how many frames those are, what reuse did)."""
+    """Render what is missing, by steps (ops.by_steps). Returns (files made now, files kept from the same call before, how many frames those are, what reuse did)."""
     r = sc.render
     job = Job(args, paths)
     frames = sorted({f for f, _ in paths})
@@ -174,7 +198,7 @@ def render(sc, args, paths, prefix):
         frames = [f for f in frames if f in job.done or not all(os.path.lexists(p) for g, p in paths if g == f)]
         job.replaces = False
     todo = [f for f in frames if f not in job.done]
-    made = []
+    made, overwrite = [], r.use_overwrite  # asked now: the scene may be gone when the render ends
     try:
         old = Reuse(sc, args, job, todo) if args.get("reuse") else None
         ready = len(kept) + (len(old.frames) if old else 0)
@@ -185,25 +209,32 @@ def render(sc, args, paths, prefix):
             played.to(f)
             sc.frame_start = sc.frame_end = f
             r.filepath = os.path.join(job.dir, os.path.basename(prefix))
-            bpy.ops.render.render(animation=True)
+            yield {"animation": True}, {"at": min(len(job.done) + 1, len(frames)), "of": len(frames), "made": lambda: job.newest(f)}
+
+        def keep(f):
+            if not job.finished(f):
+                why = next((w for g, p in paths if g == f and (w := outputs.trouble(job.waiting(p)))), "it gives no reason")
+                raise ops.Stopped(f"Blender wrote no picture for frame {f}: {why}")
+            made.append(f)
 
         for i, f in enumerate(todo):
             stop_here(ready + i, len(frames))
             ops.progress(f"frame {f} ({ready + i + 1} of {len(frames)})")
-            shoot(f)
-            if job.finished(f):
-                made.append(f)
-        if old and old.frames and not old.check(shoot):
+            yield from shoot(f)
+            keep(f)
+        if old and old.frames and not (yield from old.check(shoot)):
             for f in old.frames:
                 stop_here(len(frames) - len(old.frames), len(frames))
                 ops.progress(f"frame {f} again")
-                shoot(f)
-                if job.finished(f):
-                    made.append(f)
+                yield from shoot(f)
+                keep(f)
             old.frames = []
         job.close()
         if old:
             old.remember(made)
+    except ops.Stopped as e:
+        e.kept = job.said(frames, lambda f: f"start {f}", skips=not overwrite, gone=e.gone)
+        raise
     finally:
         job.drop()
     names = {f: [p for g, p in paths if g == f and p in job.done.get(f, ())] for f in frames}
@@ -244,7 +275,7 @@ class Reuse:
             shutil.copyfile(source, held)
             spots.append((spot, held, source == spot))
         ops.progress(f"rendering frame {f} again to check it")
-        shoot(f)
+        yield from shoot(f)
         good = all(same_picture.alike(spot, held) for spot, held, _ in spots)
         for spot, held, waits in spots:
             if waits:

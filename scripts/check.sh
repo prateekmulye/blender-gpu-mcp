@@ -7,7 +7,7 @@
 #                                              # exports in three.js, Phaser and Bevy
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export BGMCP_HEADLESS=1   # no windows; tests/live_hands.py opens its own
+export BGMCP_HEADLESS=1   # no windows; tests/live_hands.py, live_render*.py open their own
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
@@ -47,6 +47,14 @@ if [[ "${1:-}" == "--e2e" ]]; then
   cargo build --locked
   python3 tests/live.py target/debug/blender-gpu-mcp
   python3 tests/live_hands.py target/debug/blender-gpu-mcp   # an artist and the assistant in one open window
+  if [[ "$(uname)" == Linux ]]; then   # they press real keys and look at the screen, by way of X11
+    python3 tests/live_render.py target/debug/blender-gpu-mcp   # a render seen while it is made; needs ImageMagick
+    python3 tests/live_render_safe.py target/debug/blender-gpu-mcp   # and what it must never do to the scene and the pictures
+    python3 tests/live_render_own.py target/debug/blender-gpu-mcp  # in a Blender that the artist opened, whose screen stays as it is
+    python3 tests/live_render_after.py target/debug/blender-gpu-mcp  # a timeline that plays, and what the artist does right after a render
+  else
+    echo "SKIPPED: tests/live_render*.py (Linux only)"
+  fi
   python3 tests/answers_e2e.py target/debug/blender-gpu-mcp   # yes, no and take it back, pressed in one of two open Blenders
   ws=$(mktemp -d)
   python3 tests/dump_schemas.py target/debug/blender-gpu-mcp "$ws/tools.json"

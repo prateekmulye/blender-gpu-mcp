@@ -346,12 +346,15 @@ impl Durable {
     }
 
     /// Note the call that is about to run.
-    fn started(&self, tool: &str, args: &Value) {
+    fn started(&self, ws: &Path, tool: &str, args: &Value, open: bool) {
         let mut v = json!({"tool": tool, "what": subject(args), "files": outputs(tool, args)});
         v["t"] = json!(now());
         v["seq"] = json!(self.seq);
         v["atomic"] = json!(tool == "batch" && args["atomic"] == true);
-        v["continues"] = json!(continues(tool, args));
+        v["continues"] = json!(continues(tool, args) && !open);
+        v["again"] = json!(continues(tool, args) && open);
+        // Only now can anyone tell whose pictures are in the folder.
+        v["over"] = json!(outputs(tool, args).iter().any(|f| still_there(ws, f)));
         let _ = write_atomic(&self.dir.join("inflight.json"), v.to_string().as_bytes());
     }
 
@@ -503,6 +506,15 @@ fn unfinished_note(ws: &Path, v: &Value) -> String {
         text.push_str(
             ". The frames it finished are kept. Make the same call again: only the missing frames are rendered.",
         );
+        return text;
+    }
+    if v["again"] == true {
+        text.push_str(". In an open window nothing is taken over, because anything may have been changed by hand. ");
+        text.push_str(if v["over"] == false {
+            "Its finished pictures are in the folder. The same call renders all again. If the scene is still the same, render only the others: look which pictures are there and begin at the first that is missing."
+        } else {
+            "There were files in its place before, so the pictures that are there now can be older ones: they don't show how far it came. Make the same call again, which renders all."
+        });
         return text;
     }
     let mut files: Vec<&str> = v["files"]
@@ -820,10 +832,11 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     if let Some(d) = sess.durable.as_mut().filter(|_| top) {
         d.call = d.seq;
     }
+    let open = sess.bridge.is_live();
     if watched {
         if let Some(d) = sess.durable.as_ref() {
             if top {
-                d.started(tool, &args);
+                d.started(sess.bridge.workspace(), tool, &args, open);
             } else {
                 d.reached(tool, &args);
             }
@@ -862,7 +875,7 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
         }
         if ensure(sess).is_ok() {
             if let Some(d) = sess.durable.as_ref().filter(|_| watched) {
-                d.started(tool, &args);
+                d.started(sess.bridge.workspace(), tool, &args, open);
             }
             if continues(tool, &args) {
                 ticket(sess, tool, &args)?;
@@ -2619,6 +2632,26 @@ mod tests {
         let _ = fs::remove_dir_all(&p);
         fs::create_dir_all(&p).unwrap();
         p
+    }
+
+    #[test]
+    fn a_sequence_over_earlier_files_is_never_filled_up_by_hand() {
+        let ws = tmp("over");
+        let s = sess(&ws);
+        let d = s.durable.as_ref().unwrap();
+        let args = json!({"frames": "film/f_", "start": 1, "end": 8});
+        let note = |open| {
+            d.started(&ws, "render_animation", &args, open);
+            unfinished_note(&ws, &d.unfinished().unwrap())
+        };
+        assert!(note(true).contains("begin at the first that is missing"));
+        assert!(note(false).contains("only the missing frames are rendered"));
+        fs::create_dir_all(ws.join("film")).unwrap();
+        fs::write(ws.join("film/f_0001.png"), "").unwrap();
+        let said = note(true);
+        assert!(!said.contains("missing"), "{said}");
+        assert!(said.contains("renders all"), "{said}");
+        fs::remove_dir_all(&ws).unwrap();
     }
 
     #[test]

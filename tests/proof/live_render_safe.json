@@ -1,0 +1,61 @@
+{
+ "suite": "tests/live_render_safe.py",
+ "tools": {
+  "add_light": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 3,
+   "refused": 0
+  },
+  "batch": {
+   "ok": 4,
+   "refused": 0
+  },
+  "handoff_pack": {
+   "ok": 4,
+   "refused": 1
+  },
+  "layers_render": {
+   "ok": 0,
+   "refused": 2
+  },
+  "list_objects": {
+   "ok": 10,
+   "refused": 0
+  },
+  "prop_new": {
+   "ok": 3,
+   "refused": 0
+  },
+  "render": {
+   "ok": 8,
+   "refused": 3
+  },
+  "render_animation": {
+   "ok": 15,
+   "refused": 13
+  },
+  "render_passes": {
+   "ok": 0,
+   "refused": 2
+  },
+  "save_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 1,
+   "refused": 0
+  },
+  "view_render": {
+   "ok": 0,
+   "refused": 2
+  }
+ }
+}

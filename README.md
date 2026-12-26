@@ -13,7 +13,7 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-949 of 949 claims have a recorded run.
+998 of 998 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
@@ -43,6 +43,7 @@ Each row is measured in real Blender by a test you can run. The middle column is
 | [`find_tools` has the right tool in its first five for plain requests](docs/PROOF.md#any-model-find-tools-finds-the-right-tool-from-plain-words) | 96% of the requests it was tuned on (floor 90%) 81% of the unseen requests (floor 75%) | `python3 scripts/proof.py run cargo` |
 | [The official MCP conformance suite finds no failure outside a published list of reasons](docs/PROOF.md#any-model-in-the-official-mcp-conformance-suite-revision-2025-11) | 0 | `python3 scripts/proof.py run mcp_conformance` |
 | [Changes made by hand in the open window reach the assistant in words](docs/PROOF.md#live-in-the-open-window-what-the-artist-changes-by) | holds | `python3 scripts/proof.py run live_hands` |
+| [A render is seen in the open window while it is made](docs/PROOF.md#live-a-render-is-seen-in-the-open-window-while) | holds | `python3 scripts/proof.py run live_render` |
 | [A simulated dam break follows the water heights measured in a laboratory](docs/PROOF.md#fluids-in-a-real-dam-break-measured-at-marin-spheric) | 25.7 mm (limit: at most 55) | `python3 scripts/proof.py run dam_break` |
 <!-- proof:end -->
 
