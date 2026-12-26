@@ -10,24 +10,36 @@
    "refused": 0
   },
   "batch": {
-   "ok": 1,
+   "ok": 4,
    "refused": 0
   },
   "handoff_pack": {
    "ok": 0,
    "refused": 1
   },
+  "layers_render": {
+   "ok": 0,
+   "refused": 2
+  },
   "list_objects": {
-   "ok": 4,
+   "ok": 10,
+   "refused": 0
+  },
+  "prop_new": {
+   "ok": 3,
    "refused": 0
   },
   "render": {
-   "ok": 3,
-   "refused": 1
+   "ok": 4,
+   "refused": 3
   },
   "render_animation": {
-   "ok": 6,
-   "refused": 3
+   "ok": 10,
+   "refused": 4
+  },
+  "render_passes": {
+   "ok": 0,
+   "refused": 2
   },
   "save_blend": {
    "ok": 1,
@@ -40,6 +52,10 @@
   "transform": {
    "ok": 1,
    "refused": 0
+  },
+  "view_render": {
+   "ok": 0,
+   "refused": 2
   }
  }
 }

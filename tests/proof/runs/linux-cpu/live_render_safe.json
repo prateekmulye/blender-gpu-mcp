@@ -1,9 +1,9 @@
 {
  "suite": "tests/live_render_safe.py",
  "command": "python3 tests/live_render_safe.py target/release/blender-gpu-mcp",
- "date": "2026-12-25 21:41 UTC",
+ "date": "2026-12-26 00:07 UTC",
  "seconds": 108,
- "commit": "b44b0d8a0c08",
+ "commit": "bee387c28021",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "6f59361f38aef11f",
- "product": "2570bf9643ce69d6",
- "calls": 21,
- "refused": 5,
+ "tests": "1a780c1eb28ee877",
+ "product": "1b4f4e6fc8a378ad",
+ "calls": 38,
+ "refused": 14,
  "claims": [
   {
    "claim": "In the open window a render always takes the assistant's own scene, also when another window shows a different one",
@@ -56,6 +56,24 @@
    "claim": "Opening another file during a render leaves no half picture",
    "line": "check(\"a render that another file cut short leaves no half picture and says why\"",
    "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The same holds in a batch, when the next step follows at once",
+   "line": "check(f\"nor when another step follows at once (batch {i + 1})\"",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "An Esc pressed while Blender still gets the scene ready stops the render",
+   "line": "check(\"an Esc before the first picture begins counts\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A picture that a full disk cut off never replaces an earlier one, and the reply says why",
+   "line": "check(f\"a picture that a full disk cut off replaces nothing, and the reply says why ({tool})\"",
+   "times": 5,
    "checks": []
   }
  ]

@@ -1,9 +1,9 @@
 {
  "suite": "tests/live_render.py",
  "command": "python3 tests/live_render.py target/release/blender-gpu-mcp",
- "date": "2026-12-25 21:46 UTC",
+ "date": "2026-12-26 00:05 UTC",
  "seconds": 237,
- "commit": "b44b0d8a0c08",
+ "commit": "bee387c28021",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,9 +11,9 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "6b76b064fb06f932",
- "product": "2570bf9643ce69d6",
- "calls": 40,
+ "tests": "95d70cebddbe1573",
+ "product": "1b4f4e6fc8a378ad",
+ "calls": 38,
  "refused": 8,
  "claims": [
   {
@@ -35,14 +35,8 @@
    "checks": []
   },
   {
-   "claim": "When Blender ends in the middle of a sequence in the open window, the same call makes only the missing pictures",
-   "line": "check(\"the same call makes only the missing pictures\"",
-   "times": 1,
-   "checks": []
-  },
-  {
-   "claim": "After a crash in the open window, no older picture of a sequence is taken over once the artist has changed something",
-   "line": "check(\"no older picture is taken over after a change by hand\"",
+   "claim": "When Blender ends in the middle of a sequence in the open window, no older picture is mixed with new ones: the same call renders all again",
+   "line": "check(\"after a crash and a change by hand no older picture is taken over\"",
    "times": 1,
    "checks": []
   },

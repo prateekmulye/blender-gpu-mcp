@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,996 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,564 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
-| `serve --toolsets all` | Everything at once | 310 | 550,441 bytes |
+| `serve --toolsets all` | Everything at once | 310 | 550,418 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,452 bytes |
 
 | Toolset | Tools of its own |
@@ -1460,7 +1460,7 @@ Put precision parts into the Blender scene as meshes (n-gons kept), replacing ob
 
 ### job
 
-Run a long call (rendering, baking, simulating) in the background. start {tool, args} answers at once with a job id. status or wait (up to 50 seconds) tells how far it is and gives the result; stop ends it at the next safe point; continue picks up one that was stopped or interrupted, also in a later session, and a picture sequence then renders only what is missing (in an open window all of it, unless Blender itself ended). minutes stops it when the time is up.
+Run a long call (rendering, baking, simulating) in the background. start {tool, args} answers at once with a job id. status or wait (up to 50 seconds) tells how far it is and gives the result; stop ends it at the next safe point; continue picks up one that was stopped or interrupted, also in a later session, and a picture sequence then renders only what is missing (in an open window all of it). minutes stops it when the time is up.
 
 - **Nearby jobs:** `batch` (several quick calls in one); `render_animation` (a short sequence you can wait for)
 - **Changes:** nothing in the scene
@@ -1471,7 +1471,7 @@ Run a long call (rendering, baking, simulating) in the background. start {tool, 
 
 ### render_animation
 
-Render the timeline to a video (.mp4/.mkv H.264, .webm VP9, .mov ProRes) or to an image sequence (frames = path prefix, format png/jpeg/exr/webp). Video requires step=1. Larger steps sample image sequences only. For sequences, written counts images saved by this call, including separate views, and files lists the first 20 paths. A sequence that was interrupted continues when the same call is made again: kept counts the images that were already finished. In an open window that holds only after Blender itself ended; after a stop there, the error names the start for the rest. Start, end, step and nominal integer fps override the scene for this render only. Video reports fps and the scene divisor fps_base. The configured rate is fps / fps_base. Engine also applies to the shot scenes of an animatic. GPU when available.
+Render the timeline to a video (.mp4/.mkv H.264, .webm VP9, .mov ProRes) or to an image sequence (frames = path prefix, format png/jpeg/exr/webp). Video requires step=1. Larger steps sample image sequences only. For sequences, written counts images saved by this call, including separate views, and files lists the first 20 paths. A sequence that was interrupted continues when the same call is made again: kept counts the images that were already finished. In an open window it renders all again, because anything may have been changed by hand; the error names the start for the rest. Start, end, step and nominal integer fps override the scene for this render only. Video reports fps and the scene divisor fps_base. The configured rate is fps / fps_base. Engine also applies to the shot scenes of an animatic. GPU when available.
 
 - **Nearby jobs:** `job` (a render longer than a minute); `render` (one frame); `edit_export` (hand the edit to another program); `layers_render` (layers for compositing)
 - **Needs first:** camera, light, motion
@@ -3521,7 +3521,7 @@ Render view layers with all their passes and light groups to multilayer EXR, one
 - **After a crash:** not repeated, file named
 - **Example that ran:** `{"color_space": "Linear Rec.709", "engine": "cycles", "height": 32, "output": "ws/a.exr", "samples": 4, "width": 32}`
 - **Replies with:** bytes, channels, color_space, device, engine, files, layers, samples, seconds, size, written
-- **Limits:** Stopped in the middle: the same call again renders only the missing frames.
+- **Limits:** Stopped in the middle: the same call again renders only the missing frames, in an open window all of them.
 - **Proven for:** Render view layers for compositing in one call; Put together separate render layers and passes; Keep one shot's layers apart with view layers
 
 ### color_manage

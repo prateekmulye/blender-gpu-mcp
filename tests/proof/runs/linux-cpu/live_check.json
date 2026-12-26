@@ -1,9 +1,9 @@
 {
  "suite": "tests/live_check.py",
  "command": "python3 tests/live_check.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-25 21:54 UTC",
- "seconds": 58,
- "commit": "b44b0d8a0c08",
+ "date": "2026-12-26 00:01 UTC",
+ "seconds": 28,
+ "commit": "bee387c28021",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "10ac8199d84a79a1",
- "product": "2570bf9643ce69d6",
+ "product": "1b4f4e6fc8a378ad",
  "calls": 24,
  "refused": 4,
  "claims": [

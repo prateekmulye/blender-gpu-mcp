@@ -1,11 +1,11 @@
-./addon/gpu_mcp_bridge/ops.py:1707: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:1708: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-./addon/gpu_mcp_bridge/ops.py:2448: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:2451: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if m and m.use_nodes and any(n.type == "NORMAL_MAP" for n in m.node_tree.nodes):
 INFO Draco is available, use library at /opt/bl/blender-5.3.0-linux-x64/lib/libbf_intern_draco_bridge.so
 INFO MeshOptimizer is available, use library at /opt/bl/blender-5.3.0-linux-x64/lib/libbf_intern_meshopt_bridge.so
-21:46:58 | INFO: Starting glTF 2.0 export
-21:46:58 | INFO: Extracting primitive: Box
+23:29:17 | INFO: Starting glTF 2.0 export
+23:29:17 | INFO: Extracting primitive: Box
 /opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
 /opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
@@ -14,69 +14,69 @@ INFO MeshOptimizer is available, use library at /opt/bl/blender-5.3.0-linux-x64/
   setattr(self, word, getattr(machar, word).flat[0])
 /opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-21:46:58 | INFO: Primitives created: 1
-21:46:58 | INFO: Extracting primitive: Ground
-21:46:58 | INFO: Primitives created: 1
-21:46:58 | INFO: Extracting primitive: Sheet
-21:46:58 | INFO: Primitives created: 1
-21:46:58 | INFO: Finished glTF 2.0 export in 0.0355377197265625 s
-..00:01.250  cycles           | WARNING CUEW initialization failed: Error opening the library
-./addon/gpu_mcp_bridge/ops.py:2203: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+23:29:17 | INFO: Primitives created: 1
+23:29:17 | INFO: Extracting primitive: Ground
+23:29:17 | INFO: Primitives created: 1
+23:29:17 | INFO: Extracting primitive: Sheet
+23:29:17 | INFO: Primitives created: 1
+23:29:17 | INFO: Finished glTF 2.0 export in 0.01568436622619629 s
+..00:01.473  cycles           | WARNING CUEW initialization failed: Error opening the library
+./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:01.589  render           | Saved: 'TMP/bgmcp-playback-oe48lquj/seq/.bgmcp-render-wwh0wrac/f_0001.png'
-00:01.725  render           | Saved: 'TMP/bgmcp-playback-oe48lquj/seq/.bgmcp-render-wwh0wrac/f_0002.png'
-00:01.905  render           | Saved: 'TMP/bgmcp-playback-oe48lquj/seq/.bgmcp-render-wwh0wrac/f_0003.png'
-00:02.096  render           | Saved: 'TMP/bgmcp-playback-oe48lquj/seq/.bgmcp-render-wwh0wrac/f_0004.png'
-00:02.283  render           | Saved: 'TMP/bgmcp-playback-oe48lquj/seq/.bgmcp-render-wwh0wrac/f_0005.png'
-00:02.457  render           | Saved: 'TMP/bgmcp-playback-oe48lquj/seq/.bgmcp-render-wwh0wrac/f_0006.png'
-00:02.526  render           | Saved: 'TMP/bgmcp-playback-oe48lquj/seq/.bgmcp-render-wwh0wrac/f_0007.png'
-00:02.592  render           | Saved: 'TMP/bgmcp-playback-oe48lquj/seq/.bgmcp-render-wwh0wrac/f_0008.png'
-00:02.661  render           | Saved: 'TMP/bgmcp-playback-oe48lquj/seq/.bgmcp-render-wwh0wrac/f_0009.png'
-00:02.780  render           | Saved: 'TMP/bgmcp-playback-oe48lquj/seq/.bgmcp-render-wwh0wrac/f_0010.png'
-00:02.905  render           | Saved: 'TMP/bgmcp-playback-oe48lquj/seq/.bgmcp-render-wwh0wrac/f_0011.png'
-00:03.104  render           | Saved: 'TMP/bgmcp-playback-oe48lquj/seq/.bgmcp-render-wwh0wrac/f_0012.png'
-00:03.261  render           | Saved: 'TMP/bgmcp-playback-oe48lquj/seq/.bgmcp-render-wwh0wrac/f_0013.png'
-00:03.396  render           | Saved: 'TMP/bgmcp-playback-oe48lquj/seq/.bgmcp-render-wwh0wrac/f_0014.png'
+00:01.694  render           | Saved: 'TMP/bgmcp-playback-3fd87q7x/seq/.bgmcp-render-jekrsiy9/f_0001.png'
+00:01.783  render           | Saved: 'TMP/bgmcp-playback-3fd87q7x/seq/.bgmcp-render-jekrsiy9/f_0002.png'
+00:01.855  render           | Saved: 'TMP/bgmcp-playback-3fd87q7x/seq/.bgmcp-render-jekrsiy9/f_0003.png'
+00:01.950  render           | Saved: 'TMP/bgmcp-playback-3fd87q7x/seq/.bgmcp-render-jekrsiy9/f_0004.png'
+00:02.038  render           | Saved: 'TMP/bgmcp-playback-3fd87q7x/seq/.bgmcp-render-jekrsiy9/f_0005.png'
+00:02.177  render           | Saved: 'TMP/bgmcp-playback-3fd87q7x/seq/.bgmcp-render-jekrsiy9/f_0006.png'
+00:02.328  render           | Saved: 'TMP/bgmcp-playback-3fd87q7x/seq/.bgmcp-render-jekrsiy9/f_0007.png'
+00:02.469  render           | Saved: 'TMP/bgmcp-playback-3fd87q7x/seq/.bgmcp-render-jekrsiy9/f_0008.png'
+00:02.642  render           | Saved: 'TMP/bgmcp-playback-3fd87q7x/seq/.bgmcp-render-jekrsiy9/f_0009.png'
+00:02.732  render           | Saved: 'TMP/bgmcp-playback-3fd87q7x/seq/.bgmcp-render-jekrsiy9/f_0010.png'
+00:02.812  render           | Saved: 'TMP/bgmcp-playback-3fd87q7x/seq/.bgmcp-render-jekrsiy9/f_0011.png'
+00:02.940  render           | Saved: 'TMP/bgmcp-playback-3fd87q7x/seq/.bgmcp-render-jekrsiy9/f_0012.png'
+00:03.158  render           | Saved: 'TMP/bgmcp-playback-3fd87q7x/seq/.bgmcp-render-jekrsiy9/f_0013.png'
+00:03.409  render           | Saved: 'TMP/bgmcp-playback-3fd87q7x/seq/.bgmcp-render-jekrsiy9/f_0014.png'
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   out[p.identifier] = _plain(getattr(owner, p.identifier))
-../addon/gpu_mcp_bridge/ops.py:1707: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+../addon/gpu_mcp_bridge/ops.py:1708: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-....../addon/gpu_mcp_bridge/ops.py:2203: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+....../addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:04.050  render           | Saved: 'TMP/bgmcp-playback-s8jhxgxa/all/.bgmcp-render-1tzje6k3/f_0001.png'
-00:04.143  render           | Saved: 'TMP/bgmcp-playback-s8jhxgxa/all/.bgmcp-render-1tzje6k3/f_0002.png'
-00:04.271  render           | Saved: 'TMP/bgmcp-playback-s8jhxgxa/all/.bgmcp-render-1tzje6k3/f_0003.png'
-00:04.346  render           | Saved: 'TMP/bgmcp-playback-s8jhxgxa/all/.bgmcp-render-1tzje6k3/f_0004.png'
-00:04.413  render           | Saved: 'TMP/bgmcp-playback-s8jhxgxa/all/.bgmcp-render-1tzje6k3/f_0005.png'
-00:04.482  render           | Saved: 'TMP/bgmcp-playback-s8jhxgxa/all/.bgmcp-render-1tzje6k3/f_0006.png'
-00:04.551  render           | Saved: 'TMP/bgmcp-playback-s8jhxgxa/all/.bgmcp-render-1tzje6k3/f_0007.png'
-00:04.621  render           | Saved: 'TMP/bgmcp-playback-s8jhxgxa/all/.bgmcp-render-1tzje6k3/f_0008.png'
-00:04.687  render           | Saved: 'TMP/bgmcp-playback-s8jhxgxa/all/.bgmcp-render-1tzje6k3/f_0009.png'
-00:04.818  render           | Saved: 'TMP/bgmcp-playback-s8jhxgxa/all/.bgmcp-render-1tzje6k3/f_0010.png'
-00:04.957  render           | Saved: 'TMP/bgmcp-playback-s8jhxgxa/all/.bgmcp-render-1tzje6k3/f_0011.png'
-00:05.084  render           | Saved: 'TMP/bgmcp-playback-s8jhxgxa/all/.bgmcp-render-1tzje6k3/f_0012.png'
-00:05.232  render           | Saved: 'TMP/bgmcp-playback-s8jhxgxa/all/.bgmcp-render-1tzje6k3/f_0013.png'
-00:05.340  render           | Saved: 'TMP/bgmcp-playback-s8jhxgxa/all/.bgmcp-render-1tzje6k3/f_0014.png'
+00:04.172  render           | Saved: 'TMP/bgmcp-playback-dzzr4upa/all/.bgmcp-render-c5u3q2fu/f_0001.png'
+00:04.229  render           | Saved: 'TMP/bgmcp-playback-dzzr4upa/all/.bgmcp-render-c5u3q2fu/f_0002.png'
+00:04.286  render           | Saved: 'TMP/bgmcp-playback-dzzr4upa/all/.bgmcp-render-c5u3q2fu/f_0003.png'
+00:04.349  render           | Saved: 'TMP/bgmcp-playback-dzzr4upa/all/.bgmcp-render-c5u3q2fu/f_0004.png'
+00:04.414  render           | Saved: 'TMP/bgmcp-playback-dzzr4upa/all/.bgmcp-render-c5u3q2fu/f_0005.png'
+00:04.558  render           | Saved: 'TMP/bgmcp-playback-dzzr4upa/all/.bgmcp-render-c5u3q2fu/f_0006.png'
+00:04.715  render           | Saved: 'TMP/bgmcp-playback-dzzr4upa/all/.bgmcp-render-c5u3q2fu/f_0007.png'
+00:04.902  render           | Saved: 'TMP/bgmcp-playback-dzzr4upa/all/.bgmcp-render-c5u3q2fu/f_0008.png'
+00:05.012  render           | Saved: 'TMP/bgmcp-playback-dzzr4upa/all/.bgmcp-render-c5u3q2fu/f_0009.png'
+00:05.138  render           | Saved: 'TMP/bgmcp-playback-dzzr4upa/all/.bgmcp-render-c5u3q2fu/f_0010.png'
+00:05.334  render           | Saved: 'TMP/bgmcp-playback-dzzr4upa/all/.bgmcp-render-c5u3q2fu/f_0011.png'
+00:05.455  render           | Saved: 'TMP/bgmcp-playback-dzzr4upa/all/.bgmcp-render-c5u3q2fu/f_0012.png'
+00:05.560  render           | Saved: 'TMP/bgmcp-playback-dzzr4upa/all/.bgmcp-render-c5u3q2fu/f_0013.png'
+00:05.649  render           | Saved: 'TMP/bgmcp-playback-dzzr4upa/all/.bgmcp-render-c5u3q2fu/f_0014.png'
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   out[p.identifier] = _plain(getattr(owner, p.identifier))
-./addon/gpu_mcp_bridge/ops.py:1707: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:1708: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-./addon/gpu_mcp_bridge/ops.py:2203: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:05.531  render           | Saved: 'TMP/bgmcp-playback-4loslair/part/.bgmcp-render-mtzkrli6/f_0014.png'
+00:05.921  render           | Saved: 'TMP/bgmcp-playback-5u93pv_f/part/.bgmcp-render-ph8yujlz/f_0014.png'
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   out[p.identifier] = _plain(getattr(owner, p.identifier))
-../addon/gpu_mcp_bridge/ops.py:1707: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+../addon/gpu_mcp_bridge/ops.py:1708: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 .
 ----------------------------------------------------------------------
-Ran 10 tests in 6.290s
+Ran 10 tests in 5.827s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
-Alembic export of 'TMP/bgmcp-playback-gach0p4d/.bgmcp-export-pgro77jp/a.abc' took 26.56 ms
-Alembic import TMP/bgmcp-playback-gach0p4d/a.abc took 2.68 ms
-Alembic import took 2.79 ms
+Alembic export of 'TMP/bgmcp-playback-a7i_7t2p/.bgmcp-export-2q1mrid5/a.abc' took 21.16 ms
+Alembic import TMP/bgmcp-playback-a7i_7t2p/a.abc took 3.97 ms
+Alembic import took 4.08 ms
 bake: frame 1 :: 14
 bake: frame 2 :: 14
 bake: frame 3 :: 14
@@ -91,6 +91,6 @@ bake: frame 11 :: 14
 bake: frame 12 :: 14
 bake: frame 13 :: 14
 bake: frame 14 :: 14
-USD export of 'TMP/bgmcp-playback-d6qdj36s/.bgmcp-export-52ppam51/a.usdc' took 132.78 ms
-USD import of 'TMP/bgmcp-playback-d6qdj36s/a.usdc' took 11.75 ms
+USD export of 'TMP/bgmcp-playback-d3xrw9sb/.bgmcp-export-_nnjvqh2/a.usdc' took 112.43 ms
+USD import of 'TMP/bgmcp-playback-d3xrw9sb/a.usdc' took 5.65 ms
 
