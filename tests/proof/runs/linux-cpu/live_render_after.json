@@ -1,9 +1,9 @@
 {
  "suite": "tests/live_render_after.py",
  "command": "python3 tests/live_render_after.py target/release/blender-gpu-mcp",
- "date": "2026-12-26 07:34 UTC",
- "seconds": 174,
- "commit": "ca98d17b0149",
+ "date": "2026-12-26 08:17 UTC",
+ "seconds": 180,
+ "commit": "6ac4a6300dc6",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "fef110ea4c8047d9",
- "product": "372837fe8cda399c",
- "calls": 34,
- "refused": 6,
+ "tests": "13f2acbf202bdb0c",
+ "product": "087358df6127864d",
+ "calls": 41,
+ "refused": 12,
  "claims": [
   {
    "claim": "A sequence or a pack for a video model shows the right moments also when the timeline plays as it begins",
@@ -91,6 +91,24 @@
   {
    "claim": "What an animation moves in another frame is not told as work done by hand",
    "line": "check(\"what an animation moves in another frame",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A background job whose render the artist stopped counts as stopped, and the assistant is told to ask them first",
+   "line": "check(\"a job whose render the artist stopped counts as stopped",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A move by hand is told also when a driver sets another part of the same value",
+   "line": "check(\"a move by hand beside a value that a driver sets is told",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A setting changed by hand in a scene that the window had not shown before is told",
+   "line": "check(\"a setting changed by hand in a scene that was never shown before is told",
    "times": 1,
    "checks": []
   }

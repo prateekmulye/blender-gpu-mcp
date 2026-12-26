@@ -7,13 +7,17 @@
   },
   "add_primitive": {
    "ok": 3,
-   "refused": 1
+   "refused": 2
   },
   "batch": {
    "ok": 1,
    "refused": 0
   },
   "handoff_pack": {
+   "ok": 2,
+   "refused": 0
+  },
+  "job": {
    "ok": 2,
    "refused": 0
   },
@@ -26,12 +30,12 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 6,
+   "ok": 10,
    "refused": 0
   },
   "render": {
    "ok": 8,
-   "refused": 2
+   "refused": 5
   },
   "render_animation": {
    "ok": 3,
@@ -42,8 +46,8 @@
    "refused": 0
   },
   "scene_use": {
-   "ok": 3,
-   "refused": 0
+   "ok": 4,
+   "refused": 1
   },
   "set_camera": {
    "ok": 1,
@@ -51,7 +55,7 @@
   },
   "transform": {
    "ok": 1,
-   "refused": 2
+   "refused": 3
   }
  }
 }

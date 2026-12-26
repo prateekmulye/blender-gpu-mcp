@@ -1,11 +1,14 @@
-  17 s ok   Esc stops a render (WINDOW)
-  21 s ok   windows, areas, screens and settings are as before, whatever Blender is set to do with a render (WINDOW)
-  30 s ok   Esc stops a render (SCREEN)
-  32 s ok   windows, areas, screens and settings are as before, whatever Blender is set to do with a render (SCREEN)
-  41 s ok   Esc stops a render (AREA)
-  44 s ok   windows, areas, screens and settings are as before, whatever Blender is set to do with a render (AREA)
+  20 s ok   Esc stops a render (WINDOW)
+  23 s ok   windows, areas, screens and settings are as before, whatever Blender is set to do with a render (WINDOW)
+  32 s ok   Esc stops a render (SCREEN)
+  35 s ok   windows, areas, screens and settings are as before, whatever Blender is set to do with a render (SCREEN)
+  43 s ok   Esc stops a render (AREA)
+  46 s ok   windows, areas, screens and settings are as before, whatever Blender is set to do with a render (AREA)
   54 s ok   Esc stops a render (NONE)
   56 s ok   windows, areas, screens and settings are as before, whatever Blender is set to do with a render (NONE)
   58 s ok   the line at the bottom of Blender says that a render runs and how to stop it
- 101 s ok   an Esc from before a render does not stop it, also not while the mouse moves
- 131 s ok   nor with two windows
+ 104 s ok   an Esc from before a render does not stop it, also not while the mouse moves
+ 137 s ok   nor with two windows
+ 139 s ok   the bridge does not start again while the last render is still ending
+ 142 s ok   and does as soon as it has ended, which is soon
+ 144 s ok   the scene has its own settings then are as before

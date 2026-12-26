@@ -1,32 +1,39 @@
-  14 s ok   the picture is still shown when the artist goes on
-  15 s ok   a click on the picture brings the scene back and does nothing else
-  17 s ok   the picture is still shown when the artist goes on
-  18 s ok   and so does a key pressed over it
-  20 s ok   the picture is still shown when the artist goes on
-  38 s ok   a click on Back to Previous right after a render brings the 3D view back
-  41 s ok   the picture is still shown when the artist goes on
-  47 s ok   and so does a click on another workspace
-  50 s ok   the picture is still shown when the artist goes on
-  58 s ok   the 3D view comes back too when a script leaves the large view
-  60 s ok   the picture is still shown when the artist goes on
-  70 s ok   or shows another workspace for a while
-  72 s ok   the picture is still shown when the artist goes on
-  75 s ok   a file saved while the picture is shown opens with the 3D view
-  94 s ok   with the timeline playing, the first picture is the same (render_animation)
-  94 s ok   and it plays on afterwards (render_animation)
- 105 s ok   with the timeline playing, the first picture is the same (layers_render)
- 105 s ok   and it plays on afterwards (layers_render)
- 118 s ok   with the timeline playing, the first picture is the same (handoff_pack)
- 118 s ok   and it plays on afterwards (handoff_pack)
- 118 s ok   a pack for a video model leaves the scene its own samples
- 154 s ok   the time left is never more than the pictures still to come can take
- 157 s ok   when its window is closed the reply says so
- 159 s ok   after the window was turned to another scene a render is refused once, by name
- 160 s ok   and the assistant can go back
- 162 s ok   or go on there when it asks again
- 164 s ok   what an animation moves in another frame is not told as work done by hand
- 165 s ok   but a move by hand there is
- 167 s ok   work done by hand just before the window was turned is told
- 169 s ok   also when they turned it back before the assistant looked
- 170 s ok   and when it only read in the other scene, which is not called the one it works in
- 174 s ok   after another file was opened no reply says how to render the rest
+  13 s ok   the picture is still shown when the artist goes on
+  14 s ok   a click on the picture brings the scene back and does nothing else
+  16 s ok   the picture is still shown when the artist goes on
+  17 s ok   and so does a key pressed over it
+  19 s ok   the picture is still shown when the artist goes on
+  36 s ok   a click on Back to Previous right after a render brings the 3D view back
+  38 s ok   the picture is still shown when the artist goes on
+  43 s ok   and so does a click on another workspace
+  45 s ok   the picture is still shown when the artist goes on
+  54 s ok   the 3D view comes back too when a script leaves the large view
+  55 s ok   the picture is still shown when the artist goes on
+  65 s ok   or shows another workspace for a while
+  68 s ok   the picture is still shown when the artist goes on
+  70 s ok   a file saved while the picture is shown opens with the 3D view
+  91 s ok   with the timeline playing, the first picture is the same (render_animation)
+  91 s ok   and it plays on afterwards (render_animation)
+ 102 s ok   with the timeline playing, the first picture is the same (layers_render)
+ 102 s ok   and it plays on afterwards (layers_render)
+ 115 s ok   with the timeline playing, the first picture is the same (handoff_pack)
+ 115 s ok   and it plays on afterwards (handoff_pack)
+ 115 s ok   a pack for a video model leaves the scene its own samples
+ 151 s ok   the time left is never more than the pictures still to come can take
+ 154 s ok   when its window is closed the reply says so
+ 156 s ok   a job whose render the artist stopped counts as stopped, and they are asked first
+ 160 s ok   a render that could not be ended at once is ended a moment later
+ 161 s ok   when only the preview fails the reply says that the picture is finished
+ 161 s ok   after the window was turned to another scene a render is refused once, by name
+ 163 s ok   and the assistant can go back
+ 163 s ok   or go on there when it asks again
+ 165 s ok   what an animation moves in another frame is not told as work done by hand
+ 166 s ok   but a move by hand there is
+ 168 s ok   nor what drives or turns only a part of a value
+ 169 s ok   a move by hand beside a value that a driver sets is told
+ 170 s ok   a setting changed by hand in a scene that was never shown before is told
+ 171 s ok   after a scene was not found the assistant is still asked which one it means
+ 173 s ok   work done by hand just before the window was turned is told
+ 175 s ok   also when they turned it back before the assistant looked
+ 176 s ok   and when it only read in the other scene, which is not called the one it works in
+ 180 s ok   after another file was opened no reply says how to render the rest
