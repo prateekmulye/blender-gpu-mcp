@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**985 of 985 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**984 of 992 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -37,10 +37,18 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 - **The MCP revision of 2026-07-28.** The server speaks 2025-11-25. The official conformance suite finds nearly every scenario of the newer revision failing.
 - **Paid AI video models.** The handoff pack and the check of what comes back are tested with plates made by the test. Two clips of one product from one paid model have been through it by hand, one take each. They are not in the repository, so no run is recorded and nothing is claimed from them.
 - **Taste.** A test can say that a walk follows measured people or that a style matches a reference. It cannot say that a picture is good.
+- **47 kinds of work by hand on parts that a style changes or removes, from paint, seams and drivers to copies and deletions: undo, redo and going back each give the whole scene as it stood, and what would go away is asked about.** No recorded run yet: `python3 scripts/proof.py run world_same`.
+- **Your own sky is never copied, deleted or forgotten: once a style or light of the world has taken its place, undo, redo, going back or taking the light away puts the very same sky back.** No recorded run yet: `python3 scripts/proof.py run world_same`.
+- **After random rows of changes, undo, redo and going back, with skies put in, edited and taken out by hand between them, no sky of yours is gone.** No recorded run yet: `python3 scripts/proof.py run world_same`.
+- **A material you put on the object itself, and not on its mesh, stays or is asked about when a style gives the part fewer places for materials, and undo brings it back.** No recorded run yet: `python3 scripts/proof.py run world_same`.
+- **When a style would remove a part that your camera, modifier or constraint points at, the question names what points at it, and undo joins them again.** No recorded run yet: `python3 scripts/proof.py run world_same`.
+- **A wall you kept comes back in the color it had when you go back several steps.** No recorded run yet: `python3 scripts/proof.py run world_same`.
+- **Data of yours under the name the world uses for its colors stays when colors change.** No recorded run yet: `python3 scripts/proof.py run world_same`.
+- **The sign of a shop with a porch hangs under the porch roof and does not cut through it, in every way of building.** No recorded run yet: `python3 scripts/proof.py run world_styles`.
 
 ## Where the runs were made
 
-- **linux-cpu**: 133 tests, 268 min in total. 85 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0; 47 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, Cycles on CPU, Blender 5.3.0; 1 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0.
+- **linux-cpu**: 133 tests, 268 min in total. 89 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0; 43 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, Cycles on CPU, Blender 5.3.0; 1 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0.
 - **mac-metal**: 3 tests, 0 min in total. macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0.
 
 <a id="core"></a>
@@ -1322,13 +1330,19 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="world_same-a-place-changed-to-a-way-of-building-is"></a>A place changed to a way of building is the same as one built that way, in every point, face, material, map and mark, for every style of house in two of the six ways | linux-cpu: holds | [`world_same`](../tests/world_same.py#L63) |
-| <a id="world_same-41-kinds-of-work-by-hand-on-parts-that"></a>41 kinds of work by hand on parts that a style changes or removes, from paint, seams and drivers to copies and deletions: undo, redo and going back each give the whole scene as it stood, and what would go away is asked about | linux-cpu: holds | [`world_same`](../tests/world_same.py#L196) |
-| <a id="world_same-a-copy-of-a-part-that-a-style-takes"></a>A copy of a part that a style takes away is never taken for the part itself, through three styles and back | linux-cpu: holds | [`world_same`](../tests/world_same.py#L223) |
-| <a id="world_same-in-a-file-from-an-earlier-version-of-the"></a>In a file from an earlier version of the add-on, changing colors moves no point of a building where the parts still have the same faces | linux-cpu: holds | [`world_same`](../tests/world_same.py#L573) |
-| <a id="world_same-no-rafter-or-beam-hangs-into-a-room-below"></a>No rafter or beam hangs into a room below its ceiling, in every style with rooms and every way of building | linux-cpu: holds | [`world_same`](../tests/world_same.py#L659) |
-| <a id="world_same-random-rows-of-hand-work-styles-colors-undo-redo"></a>Random rows of hand work, styles, colors, undo, redo and going back give every earlier scene again, compared whole | linux-cpu: holds | [`world_same`](../tests/world_same.py#L715) |
-| <a id="world_same-after-going-back-another-target-weight-input-angle-or"></a>After going back, another target, weight, input, angle or curve point on your own constraints and modifiers is noticed, and undo asks before it would be lost | linux-cpu: holds | [`world_same`](../tests/world_same.py#L328) |
+| <a id="world_same-a-place-changed-to-a-way-of-building-is"></a>A place changed to a way of building is the same as one built that way, in every point, face, material, map and mark, for every style of house in two of the six ways | linux-cpu: holds | [`world_same`](../tests/world_same.py#L64) |
+| <a id="world_same-47-kinds-of-work-by-hand-on-parts-that"></a>47 kinds of work by hand on parts that a style changes or removes, from paint, seams and drivers to copies and deletions: undo, redo and going back each give the whole scene as it stood, and what would go away is asked about | **no record yet** | [`world_same`](../tests/world_same.py#L212) |
+| <a id="world_same-a-copy-of-a-part-that-a-style-takes"></a>A copy of a part that a style takes away is never taken for the part itself, through three styles and back | linux-cpu: holds | [`world_same`](../tests/world_same.py#L239) |
+| <a id="world_same-in-a-file-from-an-earlier-version-of-the"></a>In a file from an earlier version of the add-on, changing colors moves no point of a building where the parts still have the same faces | linux-cpu: holds | [`world_same`](../tests/world_same.py#L949) |
+| <a id="world_same-no-rafter-or-beam-hangs-into-a-room-below"></a>No rafter or beam hangs into a room below its ceiling, in every style with rooms and every way of building | linux-cpu: holds | [`world_same`](../tests/world_same.py#L1035) |
+| <a id="world_same-random-rows-of-hand-work-styles-colors-undo-redo"></a>Random rows of hand work, styles, colors, undo, redo and going back give every earlier scene again, compared whole | linux-cpu: holds | [`world_same`](../tests/world_same.py#L730) |
+| <a id="world_same-after-going-back-another-target-weight-input-angle-or"></a>After going back, another target, weight, input, angle or curve point on your own constraints and modifiers is noticed, and undo asks before it would be lost | linux-cpu: holds | [`world_same`](../tests/world_same.py#L344) |
+| <a id="world_same-your-own-sky-is-never-copied-deleted-or-forgotten"></a>Your own sky is never copied, deleted or forgotten: once a style or light of the world has taken its place, undo, redo, going back or taking the light away puts the very same sky back | **no record yet** | [`world_same`](../tests/world_same.py#L628) |
+| <a id="world_same-after-random-rows-of-changes-undo-redo-and-going"></a>After random rows of changes, undo, redo and going back, with skies put in, edited and taken out by hand between them, no sky of yours is gone | **no record yet** | [`world_same`](../tests/world_same.py#L732) |
+| <a id="world_same-a-material-you-put-on-the-object-itself-and"></a>A material you put on the object itself, and not on its mesh, stays or is asked about when a style gives the part fewer places for materials, and undo brings it back | **no record yet** | [`world_same`](../tests/world_same.py#L761) |
+| <a id="world_same-when-a-style-would-remove-a-part-that-your"></a>When a style would remove a part that your camera, modifier or constraint points at, the question names what points at it, and undo joins them again | **no record yet** | [`world_same`](../tests/world_same.py#L842) |
+| <a id="world_same-a-wall-you-kept-comes-back-in-the-color"></a>A wall you kept comes back in the color it had when you go back several steps | **no record yet** | [`world_same`](../tests/world_same.py#L885) |
+| <a id="world_same-data-of-yours-under-the-name-the-world-uses"></a>Data of yours under the name the world uses for its colors stays when colors change | **no record yet** | [`world_same`](../tests/world_same.py#L404) |
 
 <a id="world_styles"></a>
 
@@ -1342,12 +1356,12 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="world_styles-taking-the-way-of-building-away-again-gives-back"></a>Taking the way of building away again gives back the first scene, byte for byte | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L127) |
 | <a id="world_styles-what-was-said-about-one-building-wins-over-the"></a>What was said about one building wins over the style of the place, and a building kept as it is does not change at all | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L354) |
 | <a id="world_styles-a-single-house-also-one-in-a-town-can"></a>A single house, also one in a town, can be built its own way and given back to the style of the place | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L376) |
-| <a id="world_styles-where-thick-walls-leave-too-little-room-nothing-changes"></a>Where thick walls leave too little room, nothing changes, and the way out that the refusal names works | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L601) |
-| <a id="world_styles-another-palette-changes-colours-only-every-point-of-every"></a>Another palette changes colours only: every point of every mesh stays where it is | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L675) |
-| <a id="world_styles-in-every-palette-a-path-is-at-least-1"></a>In every palette a path is at least 1.4 times as bright or as dark as the land beside it | linux-cpu: 1.49 (limit: over 1.4) | [`world_styles`](../tests/world_styles.py#L694) |
-| <a id="world_styles-ground-painted-by-hand-stays-painted-under-another-palette"></a>Ground painted by hand stays painted under another palette | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L704) |
-| <a id="world_styles-a-thinner-planting-is-some-of-the-same-plants"></a>A thinner planting is some of the same plants in the same places | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L736) |
-| <a id="world_styles-a-mood-sets-light-and-weather-and-touches-nothing"></a>A mood sets light and weather and touches nothing else | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L814) |
+| <a id="world_styles-where-thick-walls-leave-too-little-room-nothing-changes"></a>Where thick walls leave too little room, nothing changes, and the way out that the refusal names works | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L612) |
+| <a id="world_styles-another-palette-changes-colours-only-every-point-of-every"></a>Another palette changes colours only: every point of every mesh stays where it is | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L715) |
+| <a id="world_styles-in-every-palette-a-path-is-at-least-1"></a>In every palette a path is at least 1.4 times as bright or as dark as the land beside it | linux-cpu: 1.49 (limit: over 1.4) | [`world_styles`](../tests/world_styles.py#L734) |
+| <a id="world_styles-ground-painted-by-hand-stays-painted-under-another-palette"></a>Ground painted by hand stays painted under another palette | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L744) |
+| <a id="world_styles-a-thinner-planting-is-some-of-the-same-plants"></a>A thinner planting is some of the same plants in the same places | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L776) |
+| <a id="world_styles-a-mood-sets-light-and-weather-and-touches-nothing"></a>A mood sets light and weather and touches nothing else | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L854) |
 | <a id="world_styles-a-building-painted-by-colour-alone-really-changes-on"></a>A building painted by colour alone really changes on screen, and goes back | linux-cpu: 0.483 (limit: over 0.476) | [`world_styles`](../tests/world_styles.py#L123) |
 | <a id="world_styles-a-street-with-an-artist-s-own-keyed-prop"></a>A street with an artist's own keyed prop and a lamp pushed aside goes from brick to clay, in the saved file read in plain Blender: the prop is the same, houses stand on the same ground to within 10 cm, the depth of their beams and mouldings, and reach no further above, and doors move by under 3 cm | linux-cpu: 0 (limit: under 0.1) | [`world_styles_e2e`](../tests/world_styles_e2e.py#L102) |
 | <a id="world_styles-back-in-its-first-style-every-part-of-that"></a>Back in its first style, every part of that street is what it was, to the last point | linux-cpu: holds | [`world_styles_e2e`](../tests/world_styles_e2e.py#L121) |
@@ -1355,14 +1369,15 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="world_styles-a-colour-that-light-and-shade-push-past-white"></a>A colour that light and shade push past white is not taken for paint of the artist's: it changes with the style and comes back | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L135) |
 | <a id="world_styles-moss-that-somebody-painted-on-a-stone-stays-when"></a>Moss that somebody painted on a stone stays when the season and the style change, while the stone's own colour still follows | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L201) |
 | <a id="world_styles-a-wall-painted-by-hand-is-not-made-again"></a>A wall painted by hand is not made again in another shape without asking first | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L264) |
-| <a id="world_styles-in-every-style-and-way-of-building-77-together"></a>In every style and way of building, 77 together, nothing but boards along the gables comes up through the roof | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L616) |
-| <a id="world_styles-no-outer-faces-of-these-77-buildings-lie-on"></a>No outer faces of these 77 buildings lie on each other in one plane, except for less than 0.07 square metres and the brackets of temples | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L617) |
+| <a id="world_styles-in-every-style-and-way-of-building-77-together"></a>In every style and way of building, 77 together, nothing but boards along the gables comes up through the roof | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L627) |
+| <a id="world_styles-no-outer-faces-of-these-77-buildings-lie-on"></a>No outer faces of these 77 buildings lie on each other in one plane, except for less than 0.07 square metres and the brackets of temples | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L628) |
 | <a id="world_styles-where-another-way-of-building-makes-rooms-smaller-the"></a>Where another way of building makes rooms smaller, the reply gives their floor area before and after | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L426) |
 | <a id="world_styles-a-window-that-thicker-walls-leave-no-space-for"></a>A window that thicker walls leave no space for is named in the reply | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L431) |
-| <a id="world_styles-nine-kinds-of-hand-work-on-a-part-paint"></a>Nine kinds of hand work on a part (paint, materials, own data, weights, modifiers, shape keys, a pulled point, a move, protection) come through another shape, another colour and a part that goes, kept or given up, and undo, redo and going back bring back exactly what stood there | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L1011) |
-| <a id="world_styles-a-sun-you-had-set-by-hand-and-that"></a>A sun you had set by hand and that later changes took away comes back as you had set it | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L1060) |
+| <a id="world_styles-nine-kinds-of-hand-work-on-a-part-paint"></a>Nine kinds of hand work on a part (paint, materials, own data, weights, modifiers, shape keys, a pulled point, a move, protection) come through another shape, another colour and a part that goes, kept or given up, and undo, redo and going back bring back exactly what stood there | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L1051) |
+| <a id="world_styles-a-sun-you-had-set-by-hand-and-that"></a>A sun you had set by hand and that later changes took away comes back as you had set it | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L1100) |
 | <a id="world_styles-a-doorway-that-thicker-walls-make-narrower-is-named"></a>A doorway that thicker walls make narrower is named with both widths | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L526) |
-| <a id="world_styles-no-construction-makes-a-doorway-narrower-than-0-8"></a>No construction makes a doorway narrower than 0.8 m: it is refused, with the way out, and nothing changes | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L592) |
+| <a id="world_styles-no-construction-makes-a-doorway-narrower-than-0-8"></a>No construction makes a doorway narrower than 0.8 m: it is refused, with the way out, and nothing changes | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L603) |
+| <a id="world_styles-the-sign-of-a-shop-with-a-porch-hangs"></a>The sign of a shop with a porch hangs under the porch roof and does not cut through it, in every way of building | **no record yet** | [`world_styles`](../tests/world_styles.py#L638) |
 
 ## The tests
 
@@ -1383,13 +1398,13 @@ What `run` does for each test, if you prefer to type it yourself.
 | `buildings_e2e` | `python3 tests/buildings_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-26 06:00 UTC, 92 s, commit `1476d752`, [output](../tests/proof/runs/linux-cpu/buildings_e2e.log) |
 | `camera_solve` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py` | 2026-12-26 05:04 UTC, 6 s, commit `18074c8c`, [output](../tests/proof/runs/linux-cpu/camera_solve.log) |
 | `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-26 06:23 UTC, 52 s, commit `bb7fb878`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
-| `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | 2026-12-26 06:22 UTC, 1 s, commit `bb7fb878`, [output](../tests/proof/runs/linux-cpu/catalog.log) |
+| `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | 2026-12-26 08:09 UTC, 1 s, commit `e550dc5e`, [output](../tests/proof/runs/linux-cpu/catalog.log) |
 | `caves` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/caves.py` | 2026-12-26 05:57 UTC, 83 s, commit `1476d752`, [output](../tests/proof/runs/linux-cpu/caves.log) |
 | `caves_e2e` | `python3 tests/caves_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-26 05:59 UTC, 19 s, commit `1476d752`, [output](../tests/proof/runs/linux-cpu/caves_e2e.log) |
 | `continues` | `python3 tests/continues.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-26 05:06 UTC, 116 s, commit `18074c8c`, [output](../tests/proof/runs/linux-cpu/continues.log) |
 | `copies_e2e` | `python3 tests/copies_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-26 05:05 UTC, 28 s, commit `18074c8c`, [output](../tests/proof/runs/linux-cpu/copies_e2e.log) |
-| `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-26 06:23 UTC, 0 s, commit `bb7fb878`, [output](../tests/proof/runs/linux-cpu/counts.log) |
-| `coverage` | `python3 scripts/coverage.py check` | 2026-12-26 06:21 UTC, 0 s, commit `bb7fb878`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
+| `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-26 08:08 UTC, 1 s, commit `e550dc5e`, [output](../tests/proof/runs/linux-cpu/counts.log) |
+| `coverage` | `python3 scripts/coverage.py check` | 2026-12-26 08:08 UTC, 0 s, commit `e550dc5e`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
 | `crowd_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py` | 2026-12-26 05:11 UTC, 338 s, commit `18074c8c`, [output](../tests/proof/runs/linux-cpu/crowd_blender.log) |
 | `crowd_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py` | 2026-12-26 05:06 UTC, 21 s, commit `18074c8c`, [output](../tests/proof/runs/linux-cpu/crowd_math.log) |
 | `crowds` | `python3 tests/crowds.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-26 05:07 UTC, 14 s, commit `18074c8c`, [output](../tests/proof/runs/linux-cpu/crowds.log) |
@@ -1484,7 +1499,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `surface` | `python3 tests/surface.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-26 05:34 UTC, 149 s, commit `18074c8c`, [output](../tests/proof/runs/linux-cpu/surface.log) |
 | `surface_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py` | 2026-12-26 05:32 UTC, 3 s, commit `18074c8c`, [output](../tests/proof/runs/linux-cpu/surface_math.log) |
 | `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-26 05:34 UTC, 134 s, commit `18074c8c`, [output](../tests/proof/runs/linux-cpu/together.log) |
-| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-26 06:21 UTC, 5 s, commit `bb7fb878`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
+| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-26 08:08 UTC, 5 s, commit `e550dc5e`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
 | `traffic` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/traffic.py` | 2026-12-26 05:58 UTC, 37 s, commit `1476d752`, [output](../tests/proof/runs/linux-cpu/traffic.log) |
 | `traffic_e2e` | `python3 tests/traffic_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-26 05:59 UTC, 25 s, commit `1476d752`, [output](../tests/proof/runs/linux-cpu/traffic_e2e.log) |
 | `undo` | `python3 tests/undo.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 11:31 UTC, 115 s, commit `8950f2e7`, [output](../tests/proof/runs/linux-cpu/undo.log) |

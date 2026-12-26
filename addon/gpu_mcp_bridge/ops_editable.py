@@ -623,6 +623,8 @@ def _own_words(x):
 
 def _sky_full(w):
     """All of a sky. The short look is what older versions of this add-on compare, and misses most of what can be set."""
+    if w is None:
+        return ""
     sets = [repr(_set_otherwise(x)) for x in (w, w.mist_settings, w.light_settings, getattr(w, "cycles", None)) if x is not None]
     return M.digest(_tree_print(w.node_tree), sets, _own_words(w), _moves(w))
 
@@ -1040,7 +1042,7 @@ def _work(args, force=()):
             return got
         of, _sep, side = ident.rpartition(":")
         left = p.step.get("left", {}).get(of) if p.way == "undo" else None
-        if got is None and left and "take" in choices and there.get(of) and side in ("shape", "place", "data", "paint", "look", "remove") and left == _left(there[of][0], known[of]):
+        if got is None and left and "take" in choices and there.get(of) and side in ("shape", "place", "data", "paint", "look", "remove") and left == _left(p, there[of][0], known[of]):
             return "take"  # it came back with the step that is undone, and nobody touched it since
         if got is not None:
             raise OpError(f"{ident} can be: {', '.join(choices) or 'only fixed by changing the request'}")
@@ -1310,6 +1312,7 @@ def _work(args, force=()):
     passed = set(p.step.get("passed", [])) if p.way in ("undo", "redo") else set()  # what the change itself did not write
     since = [h for h in book["history"] if h["revision"] >= p.to] if p.way != "undo" and p.to is not None else []  # a way back, or the same done again
     whole = {i for i in known if since and all("wrote" in h and i not in h["wrote"] for h in since)}  # the mesh is the one it was then, whatever was asked for in between
+    as_it_was = {i for i in known if since and all("painted" in h and i not in h["painted"] for h in since)}  # its colours too
     for part in p.parts:
         if part.kind == "ground":
             continue
@@ -1328,6 +1331,8 @@ def _work(args, force=()):
         # Kept once for what is on it, it has stood since in the shape an earlier description gave it. A way back gives it the one it had then.
         adrift = (p.way == "back_to" or p.way == "redo" and "to" in p.step) and o is not None and "lies" in (rec or {}) and part.kind == "mesh" and part.id not in whole and part.current["shape"] == rec["lies"] != rec["base"]["shape"]
         owed += ["shape"] * (adrift and "shape" not in owed)
+        if "shape" not in owed and part.id in whole and part.id not in as_it_was and o is not None and (_comes_back(p, part.id, "shape", None) or {}).get("shape"):  # only its colours were written since, and what it wore then was kept
+            owed.append("shape")
         kept = o is not None and rec and not forced and part.id not in leave and p.kept.get(part.id, {}).get("object")
         if o is not None and rec["key"] == part.key and not forced and not owed and not kept:
             continue
@@ -1377,6 +1382,8 @@ def _work(args, force=()):
             back = _comes_back(p, part.id, side, new[side]) if part.kind in ("mesh", "lamp") else None
             if back and back.get("object") and (part.kind == "lamp" or "leaf" in part.made):
                 back = None  # the leaves it had are on the tree that was taken out
+            if edited and back and side == "shape" and part.kind == "mesh" and isinstance(was := _kept_mesh(p, back), bpy.types.Mesh) and M.digest(_rest(was), *_faces(was)) == part.current[side]:
+                edited = False  # the same work, in the colours it had then
             mine = bool({side, "paint"} & set(rec.get("protect", []))) if back and side == "shape" else side in rec.get("protect", [])
             if edited and side == "shape" and getattr(part, "merged", False):
                 edited = False  # what was done by hand is already in it
@@ -1400,7 +1407,7 @@ def _work(args, force=()):
                 part.write.append("give back " + side if back else side)
             if back and "give back " + side in part.write:
                 part.returns = {**getattr(part, "returns", {}), side: back}
-        if part.kind == "mesh":
+        if part.kind == "mesh" and (forced or part.id not in as_it_was):
             _plan_paint(p, part, o, rec, new, clash, passed)
         if "flow" in (part.made or {}) and "shape" not in part.write and _deeper(o, part.made):
             part.write.append("depth")  # the bed under it moved; the surface itself stays as it is
@@ -1417,6 +1424,7 @@ def _work(args, force=()):
         elif part.kind == "mesh" and "give back shape" in part.write:
             was = _kept_mesh(p, part.returns["shape"])
             extra = _not_on(p, o.data, was, rec) if isinstance(was, bpy.types.Mesh) else []
+            extra += _said_slots(x for x in _own_slots(o) if x not in part.returns["shape"].get("slots", _own_slots(o)))
             if extra and clash(f"{part.id}:data", "edited", f"{o.name} gets back the shape you had given it, which would drop what you added since: {', '.join(extra)}", ["keep", "take"], [part.id]) == "keep":
                 part.write.remove("give back shape")
         elif "shape" in part.write and (part.kind == "layer" or part.kind == "mesh" and not _in_place(o.data, part.made)):
@@ -1425,6 +1433,10 @@ def _work(args, force=()):
                 got = clash(f"{part.id}:data", "edited", f"{o.name} gets {'its plants placed again' if part.kind == 'layer' else 'another number of vertices'}, which would drop what you added to it: {', '.join(extra)}", ["keep", "take"], [part.id])
                 if got == "keep":
                     part.write.remove("shape")
+        if {"place", "carry"} & set(part.write) and "at" in rec and part.made.get("at") is not None:
+            along, far = [c.name for c in o.children if TAG not in c and c.users_scene], float(np.linalg.norm(np.subtract(part.made["at"], rec["at"])))
+            if along:
+                p.notes.append(f"{', '.join(along[:5])} hangs on {o.name}, which moves {far:.2f} m or turns, so it goes along")
         p.actions.append((part, o))
 
     for layer in spec["layers"]:
@@ -1452,7 +1464,9 @@ def _work(args, force=()):
             p.strays += copies.get(ident, [])
         if not got:
             choice, w = "take", _scene().world
-            if ident == "light.sky" and w is not None and w.get(TAG) == f"{p.wid}/light.sky" and _sky_touched(w, rec["base"], book["spec"]):
+            if ident == "light.sky" and w is not None and _sky_then(p)[0] == "same":  # the step that comes back out took it in as it was
+                choice = "keep"
+            elif ident == "light.sky" and w is not None and w.get(TAG) == f"{p.wid}/light.sky" and _sky_touched(w, rec["base"], book["spec"]):
                 choice = clash("light.sky:remove", "removing_your_work", f"{w.name} would be removed, but you changed it by hand", ["keep", "take"], [ident])
             p.remove.append((ident, None, choice))
     for kit in M.KITS.values():
@@ -1475,7 +1489,7 @@ def _work(args, force=()):
                     raise OpError(f"this change needs new {what} in the {ident}, which you asked to leave alone")
                 if ident not in p.create:
                     p.update.setdefault(ident, []).append(what)
-    state = {i: [[o.name, _now(o, known[i]["kind"]) if i in known and known[i]["kind"] != "copy" else "", _keys_now(o.data) if o.type == "MESH" else ""] for o in got] for i, got in there.items() if "#" not in i}
+    state = {i: [[o.name, _now(o, known[i]["kind"]) if i in known and known[i]["kind"] != "copy" else "", _keys_now(o.data) if o.type == "MESH" else "", *_own_slots(o)] for o in got] for i, got in there.items() if "#" not in i}
     shot = [[c.name, f, np.array(m, np.float32).tolist(), round(longer, 5)] for c, f, m, longer in p.views] if any(k.startswith("view:") for k in p.used) else ""
     p.digest = M.digest(M.VERSION, shot, p.wid, book["revision"] if book else 0, spec, p.first, p.promoted, resolve, state, p.create, p.update, sorted(i for i, _o, _c in p.remove),
                         p.conflicts, {**{k: _outline(o) for k, o in sorted(p.refs.items())}, **p.seen}, sorted(leave), p.way, [(p.step or {}).get(k) for k in ("revision", "weather")], [_sky_look(_scene().world), _sky_full(_scene().world) if _scene().world else ""] if spec["light"] or "light.sky" in known else "", *([Y.sliders(p.wid) if p.step else Y.by_hand(p.wid)] if spec.get("weather") or (old or {}).get("weather") else []))
@@ -1686,30 +1700,77 @@ def _plan_sky(p, part, rec, clash, forced):
         p.actions.append((part, None))
         return
     edited = part.edited = bool(rec) and ours and _sky_touched(now, rec["base"], p.book["spec"])
+    whose, want = ("", None) if forced else _sky_then(p)
+    gone = p.way == "undo" and now is None and (p.step.get("sky") or {}).get("left") and whose != "theirs" and not forced
+    if gone:
+        p.notes.append("the sky was taken out by hand and stays out")
+    if gone or whose == "same" or whose == "theirs" and want is not None and want == now:
+        p.actions.append((part, None))
+        return
+    if whose == "none" or whose == "theirs" and want is not None:
+        yours = now is not None and not _plain_sky(now) and (edited or not ours) and not _sky_as_left(p, now)
+        if not yours or clash("light.sky:look", "edited" if ours else "your_sky", f"the scene had {f'your sky {want.name}' if want else 'no sky'} then, and now it has {now.name}, " + ("which was changed by hand" if ours else "which this world did not make"), ["keep", "take"], ["light.sky"]) == "take":
+            part.write, part.instead_of = ["give back look"] if rec else ["new"], (want,)
+            _makes_way(p, now, yours)
+        p.actions.append((part, None))
+        return
     back = None if forced else _comes_back(p, part.id, "look", part.key)
     if rec and rec["key"] == part.key and not forced and not (back and not edited or edited and p.way == "undo" and "look" in p.step.get("gave", {}).get(part.id, ())):
         return
     same = rec["base"]["for"] == part.key if rec and "for" in rec["base"] else p.way == "undo" and p.step["resolve"].get("light.sky:look") == "keep"
     if edited and same and not forced and not back:  # you kept it when the light changed, and it was made for the light that is wanted again
         got = "keep"
-    elif not forced and now is not None and not _plain_sky(now) and (not ours or edited):
+    elif not forced and now is not None and not _plain_sky(now) and (not ours or edited) and not _sky_as_left(p, now):
         got = clash("light.sky:look", "edited" if ours else "your_sky", f"the scene has the sky {now.name}, " + ("which was changed by hand" if ours else "which this world did not make"), ["keep", "take"], ["light.sky"])
     else:
         got = "take"
     if got == "take":
         part.write = ["give back look"] if rec and back else ["look"] if rec else ["new"]
         part.returns = {"look": back} if back else {}
-        if edited and p.way == "undo":
-            p.notes.append(f"{now.name}, the sky you changed since, makes way. It stays in the file as yours, under World in the list of worlds")
+        _makes_way(p, now, now is not None and (edited or not ours and not _plain_sky(now)) and not _sky_as_left(p, now))
     p.actions.append((part, None))
+
+
+def _makes_way(p, now, yours):
+    if yours and p.way == "undo":
+        p.notes.append(f"{now.name}, the sky you {'changed' if now.get(TAG) == f'{p.wid}/light.sky' else 'put there'} since, makes way. It stays in the file as yours, under World in the list of worlds")
+
+
+def _whose_sky(p, w):
+    return "none" if w is None else "ours" if w.get(TAG) == f"{p.wid}/light.sky" else "theirs"
+
+
+def _sky_then(p):
+    """Whose sky stood in the scene that comes back, and that sky where it was yours. "same" where the step that is undone left it alone."""
+    if p.way == "redo" and "sky" in p.step and (p.step["sky"]["same"] or p.step["sky"]["whose"] == "none"):  # as it was when the step was undone
+        return "same" if p.step["sky"]["same"] else "none", None
+    steps = [h for h in p.book["history"] if h["revision"] >= p.to and "sky" in h] if p.book and p.to is not None else []
+    if not steps:
+        return "", None
+    if p.way == "undo" and steps[0]["sky"]["same"]:
+        return "same", None
+    if steps[0]["sky"]["whose"] != "theirs":
+        return steps[0]["sky"]["whose"], None
+    kept = next((h for h in steps if (h["kept"].get("light.sky") or {}).get("theirs")), None)
+    now = _scene().world
+    return "theirs", p.root.get(f"kept {kept['revision']}/light.sky/theirs") if kept else now if _whose_sky(p, now) == "theirs" else None
+
+
+def _sky_as_left(p, w):
+    """Whether the sky is the one that the step which is undone put there, and nobody touched it since."""
+    return p.way == "undo" and w is not None and (p.step.get("sky") or {}).get("left") == M.digest(w.name, _sky_full(w))
 
 
 def _put_sky(p, part):
     """A new sky each time; the scene's old one is put back if anything fails."""
     q, sc = p.spec["light"], _scene()
     old, rec = sc.world, p.book["parts"].get(part.id) if p.book else None
-    if rec and old is not None and old.get(TAG) == f"{p.wid}/light.sky" and p.way != "undo" and ("give back look" in part.write or part.edited):
+    if p.book and p.way != "undo" and old is not None and (_whose_sky(p, old) == "theirs" or rec and ("give back look" in part.write or part.edited)):
         _keep_sky(p, old, rec)
+    if hasattr(part, "instead_of"):  # one of yours is never copied: it is that very one again
+        if rec:
+            part.known = next((h["kept"]["light.sky"]["ours"] for h in p.book["history"] if p.to is not None and h["revision"] >= p.to and "ours" in (h["kept"].get("light.sky") or {})), rec["base"])
+        return _new_sky(p, sc, old, part.instead_of[0], part.edited)
     if part.returns:
         w = _take_back(p, part.returns["look"]["at"] + "sky")
         if isinstance(w, bpy.types.World):
@@ -1762,30 +1823,53 @@ def _stars(nt):
 
 
 def _keep_sky(p, w, rec):
-    """A sky that somebody changed, for the step that brings it back."""
-    _pin(p, f"kept {p.book['revision']}/light.sky/sky", w)
-    p.keep["light.sky"] = {"look": True, "ours": dict(rec["base"]), "on": {"look": rec["key"]}}
+    """A sky that somebody changed or put there, for the step that brings it back."""
+    theirs = _whose_sky(p, w) == "theirs"
+    _pin(p, f"kept {p.book['revision']}/light.sky/{'theirs' if theirs else 'sky'}", w)
+    p.keep["light.sky"] = {"theirs": True, **({"ours": dict(rec["base"])} if rec else {})} if theirs else {"look": True, "ours": dict(rec["base"]), "on": {"look": rec["key"]}}
 
 
 def _part_with_sky(p, w):
     """A sky with your work on it is never deleted: it stays in the file as yours."""
-    tag, held = w[TAG], w.use_fake_user
-    p.back.append(lambda: (w.__setitem__(TAG, tag), setattr(w, "use_fake_user", held)))
-    del w[TAG]
+    tag, held = w.get(TAG), w.use_fake_user
+    p.back.append(lambda: (tag is None or w.__setitem__(TAG, tag), setattr(w, "use_fake_user", held)))
+    if tag == f"{p.wid}/light.sky":
+        del w[TAG]
     w.use_fake_user = True
 
 
 def _new_sky(p, sc, old, w, edited=False):
     p.back.append(lambda: setattr(sc, "world", old))
     sc.world = w
-    if edited and p.way == "undo":
-        _part_with_sky(p, old)
-    elif old is not None and old.get(TAG) == w[TAG]:
-        p.drop.append(("worlds", old))
-    elif old is not None and "sky before" not in p.root:
-        p.root["sky before"] = old
-        p.back.append(lambda: p.root.pop("sky before", None))
+    if _whose_sky(p, old) == "ours":
+        if edited and p.way == "undo":
+            _part_with_sky(p, old)
+        else:
+            p.drop.append(("worlds", old))
+    elif old is not None and p.way == "undo":
+        if not old.users:
+            _part_with_sky(p, old)
+    elif old is not None:  # the last one of yours is what the scene has again when this world gives up its sky
+        was = p.root.get("sky before")
+        if was != old:
+            p.back.append(lambda: p.root.pop("sky before", None) if was is None else p.root.__setitem__("sky before", was))
+            p.root["sky before"] = old
+            if "light.sky" in p.keep:
+                p.keep["light.sky"]["before"] = was is not None
+                if was is not None:
+                    _pin(p, f"kept {p.book['revision']}/light.sky/before", was)
+    if p.way == "undo" and "before" in (p.step["kept"].get("light.sky") or {}):
+        _sky_before(p, p.root.get(f"kept {p.step['revision']}/light.sky/before"))
     return w
+
+
+def _sky_before(p, w):
+    was = p.root.get("sky before")
+    p.back.append(lambda: p.root.pop("sky before", None) if was is None else p.root.__setitem__("sky before", was))
+    if w is not None:
+        p.root["sky before"] = w
+    elif was is not None:
+        del p.root["sky before"]
 
 
 def _one(p, ident, there, clash):
@@ -1920,6 +2004,47 @@ def _shading(me):
     return M.digest(*out)
 
 
+def _aims(p, x, o):
+    """Whether something an artist put on a part of the world, a constraint or a modifier, points at another object."""
+    def at(y, deep=3):
+        for q in y.bl_rna.properties if y is not None else ():
+            v = getattr(y, q.identifier, None) if q.type in ("POINTER", "COLLECTION") and q.identifier != "rna_type" else None
+            if v == o or deep and v is not None and not isinstance(v, bpy.types.ID) and any(at(i, deep - 1) for i in (v if q.type == "COLLECTION" else [v])):
+                return True
+        return False
+    return any(at(y) for y in (*x.constraints, *(m for m in x.modifiers if not _our_modifier(p, m)))) or x.animation_data is not None and any(t.id == o for d in x.animation_data.drivers for v in d.driver.variables for t in v.targets) or any(v == o for k, v in x.items() if not k.startswith("bgmcp"))
+
+
+def _pointing(p, again=False):
+    """Object of this world -> the names of what an artist made that points at it: a modifier, a camera's focus, a driver, a node, a property."""
+    if again or not hasattr(p, "pointing"):
+        mine = f"{p.wid}/"
+        ours = lambda x: str(x.get(TAG, "")).startswith(mine)
+        here = {o for got in _find(p.wid).values() for o in got}
+        out, seen = {}, {}
+        for o, users in bpy.data.user_map(subset=here).items() if here else ():
+            for x in users - {o}:
+                if isinstance(x, (bpy.types.Collection, bpy.types.Screen, bpy.types.WindowManager, bpy.types.WorkSpace)) or isinstance(x, bpy.types.Scene) and not any(v == o for v in x.values()):
+                    continue
+                if isinstance(x, bpy.types.Object):
+                    if not x.users_collection or x.parent == o or F.FAR in x or ours(x) and not _aims(p, x, o):
+                        continue
+                elif isinstance(x, (bpy.types.NodeTree, bpy.types.Material)):
+                    if x not in seen:
+                        by = bpy.data.user_map(subset=[x])[x] - {x}
+                        seen[x] = ours(x) or bool(by) and all(isinstance(y, bpy.types.Object) and ours(y) and _our_group(y, x) for y in by)
+                    if seen[x]:
+                        continue
+                out.setdefault(o, set()).add(x.name)
+        p.pointing = {o: sorted(v) for o, v in out.items()}
+    return p.pointing
+
+
+def _our_group(o, group):
+    m = o.modifiers.get("World Scatter")
+    return m is not None and m.type == "NODES" and m.node_group == group
+
+
 def _worth_keeping(p, ident, o, rec):
     why = []
     given = _given(p, ident, o, rec) if rec["kind"] in ("mesh", "lamp") else []
@@ -1937,9 +2062,9 @@ def _worth_keeping(p, ident, o, rec):
         why.append(f"{', '.join(kids[:5])} hangs on it")
     if o.animation_data and o.animation_data.action:
         why.append("it is animated")
-    users = sorted({x.name for x in bpy.data.objects for c in x.constraints if getattr(c, "target", None) == o})
+    users = _pointing(p).get(o)
     if users:
-        why.append(f"{', '.join(users[:5])} follows it")
+        why.append(f"{', '.join(users[:5])} {'points' if len(users) == 1 else 'point'} at it")
     return " and ".join(why)
 
 
@@ -1948,7 +2073,7 @@ def _all_worth(p, ident, o, rec):
     why = _worth_keeping(p, ident, o, rec)
     if o.type == "MESH" and rec["kind"] == "mesh":
         more = [x for x in _added(p, o, rec) if x != "shape keys"] + [f"the modifier {m.name}" for m in o.modifiers if not _our_modifier(p, m)]
-        more += [f"the material {n}" for n in _foreign(p, [q.material for q in o.material_slots if q.link == "OBJECT"])] + [f"the constraint {c.name}" for c in o.constraints]
+        more += [f"the constraint {c.name}" for c in o.constraints]
         why = " and ".join(filter(None, [why, more and f"you added to it: {', '.join(more)}"]))
     return why
 
@@ -1989,9 +2114,9 @@ def _stands(o, kind):
     return M.digest(*out)
 
 
-def _left(o, rec):
-    """The same, and what is protected on it."""
-    return M.digest(_stands(o, rec["kind"]), sorted(rec.get("protect", [])))
+def _left(p, o, rec):
+    """The same, what is protected on it and what points at it."""
+    return M.digest(_stands(o, rec["kind"]), sorted(rec.get("protect", [])), *_pointing(p).get(o, ()))
 
 
 def _moves(x):
@@ -2030,7 +2155,22 @@ def _make_way(p, part, o, book):
     for c in homes:
         c.objects.unlink(o)
     del o[TAG]
+    _let_go(p, part.id, o)
+
+
+def _let_go(p, ident, o):
+    """An object that goes with the step that is undone. Where an older step holds a copy of it, that one is it from now on, for all that points at it."""
     p.drop.append(("objects", o))
+
+    def hand_over():
+        keys = [k for k in p.root.keys() if k.startswith("kept ") and k.endswith(f"/{ident}/object") and int(k.split("/")[0][5:]) != p.step["revision"]]
+        x = next((x for k in sorted(keys, key=lambda k: -int(k.split("/")[0][5:])) for x in [p.root[k]] if isinstance(x, bpy.types.Object) and x != o and x.get("bgmcp_name") == o.name), None)
+        if x is not None:
+            for c in list(o.users_collection):
+                c.objects.unlink(o)
+            o.user_remap(x)
+            p.renamed += [(x, x.pop("bgmcp_name")), (x.data, o.data.name)]
+    p.last.append(hand_over)
 
 
 def _own_uv(me):
@@ -2144,12 +2284,13 @@ def _kept(p, what):
 def _kept_work(book, revision):
     """The hand work on each part that the changes since this revision went over, by side, oldest first. What a later
     one of them kept was made on something else, unless its base is what comes back."""
-    out = {}
-    for h in book["history"]:
-        for ident, note in h["kept"].items() if h["revision"] >= revision else ():
+    out, touched = {}, set()  # touched: whose mesh a step before this one wrote. The first that does so holds the very one that stood there then
+    for h in (h for h in book["history"] if h["revision"] >= revision):
+        for ident, note in h["kept"].items():
             for side in ("shape", "place", "look", "object"):  # a part that was taken out holds its shape and place too
                 if isinstance(note, dict) and (note.get(side) or side != "look" and note.get("object") and "ours" in note) and (h["revision"] == revision or "on" in note):
-                    out.setdefault(ident, {}).setdefault(side, []).append({**note, "on": None if h["revision"] == revision else note["on"] if side == "object" else note["on"].get(side), "at": f"kept {h['revision']}/{ident}/"})
+                    out.setdefault(ident, {}).setdefault(side, []).append({**note, "on": None if h["revision"] == revision or side == "shape" and touched is not None and ident not in touched else note["on"] if side == "object" else note["on"].get(side), "at": f"kept {h['revision']}/{ident}/"})
+        touched = touched | set(h["painted"]) if touched is not None and "painted" in h else None  # a file from before says nothing of it
     return out
 
 
@@ -2219,6 +2360,33 @@ def _our_modifier(p, m):
     return group is not None and (bool(group.get("bgmcp_leaves")) or str(group.get(TAG, "")).startswith(f"{p.wid}/"))
 
 
+def _own_slots(o):
+    """Which materials hang on the object itself and not on its mesh. Blender drops them with their place when a mesh has fewer."""
+    return [[i, q.material.name if q.material else ""] for i, q in enumerate(o.material_slots) if q.link == "OBJECT"]
+
+
+def _said_slots(slots):
+    return [f"the material {n} on the object itself" if n else "the empty place for a material on the object itself" for _i, n in slots]
+
+
+def _set_slots(p, o, slots):
+    """Hang these materials on the object, by place, and no others."""
+    was = [(q.link, q.material) for q in o.material_slots]
+
+    def dress(them):
+        for q in o.material_slots:
+            if q.link == "OBJECT":
+                q.material = None
+                q.link = "DATA"
+        for i, m in them:
+            if i < len(o.material_slots):
+                o.material_slots[i].link = "OBJECT"
+                o.material_slots[i].material = m
+    own = [(i, m) for i, (link, m) in enumerate(was) if link == "OBJECT"]
+    p.back.append(lambda: dress(own))
+    dress(slots)
+
+
 def _added(p, o, rec):
     """What somebody added to the mesh of a part, in words: all that a new mesh would not have."""
     me = o.data
@@ -2226,7 +2394,7 @@ def _added(p, o, rec):
     mats = _foreign(p, me.materials)
     out += [f"the material {n}" for n in mats] or ["the materials you gave its faces"] * ("faces" in rec and rec["faces"] != M.digest(_faces_worn(me)))
     out += ["the smooth faces and sharp edges you set"] * ("shading" in rec and rec["shading"] != _shading(me))
-    return out + ["the weights you gave its points"] * bool(_weights(me))
+    return out + ["the weights you gave its points"] * bool(_weights(me)) + _said_slots(_own_slots(o))
 
 
 def _not_on(p, me, was, rec):
@@ -3152,6 +3320,7 @@ def _wear(p, part, me):
     has, at = list(me.materials), np.empty(n, np.int32)
     me.polygons.foreach_get("material_index", at)
     want = [_material(p, m) if isinstance(m, str) else m for m in want]
+    want += has[len(want):max((i + 1 for o in bpy.data.objects if o.data is me for i, _n in _own_slots(o)), default=0)]  # a place with a material on the object stays
     rec = _known(p, part)
     if "faces" in rec and rec["faces"] != M.digest(at) and not _foreign(p, has) and at.max(initial=0) < len(want):  # given to them by hand
         slot = at.copy()
@@ -3367,6 +3536,7 @@ def _put(p, part, o):
             for k in me.keys():
                 if k != TIED:
                     new[k] = me[k]
+            _set_slots(p, o, [])  # asked about, and let go
             back(lambda: setattr(o, "data", me))
             o.data = _tied(p, part, me, new)
             if o.data == new:
@@ -3452,6 +3622,8 @@ def _give_back(p, part, o, returns):
             mine = _take_back(p, kept["at"] + "shape")
         p.back.append(lambda: setattr(o, "data", me))
         o.data = mine
+        if "slots" in kept:
+            _set_slots(p, o, [(i, p.root.get(f"{kept['at']}slot{i}")) for i, _n in kept["slots"]])
         if p.way != "undo" and _linked(mine) and "ours" in kept and part.id in p.keep:  # a linked copy shows it too, and will change with it
             now = mine.copy()
             p.born.append(("meshes", now))
@@ -3537,6 +3709,10 @@ def _keep_work(p, part, o):
             me = me.copy()
             p.born.append(("meshes", me))
         _pin(p, at + "shape", me)
+        note["slots"] = _own_slots(o)
+        for i, n in note["slots"]:
+            if n:
+                _pin(p, f"{at}slot{i}", o.material_slots[i].material)
         note["shape"], note["ours"] = True, copy.deepcopy({k: rec[k] for k in OURS if k in rec})
         if rec.get("maker", 1) != M.MADE_BY:
             note["ours"].update({k: rec[k] for k in ("paint", "meant") if k in rec}, maker=rec.get("maker", 1))
@@ -3720,8 +3896,9 @@ def _commit(p, summary, show=None):
     p.back, p.born, p.drop, p.keep, p.last = [], [], [], {}, []  # last: what to do once nothing can go wrong any more
     fresh = p.root is None
     book = p.book or {"format": 1, "id": p.wid, "revision": 0, "parts": {}, "history": [], "redo": [], "done": []}
-    before = p.was
-    passed, wrote, stood, weather = [], [], {}, Y.sliders(p.wid)
+    before, sky = p.was, _scene().world
+    lit, whose = bool(p.spec["light"] or "light.sky" in book["parts"]), _whose_sky(p, sky)
+    passed, wrote, painted, stood, weather = [], [], [], {}, Y.sliders(p.wid)
     cleared = {i: list(o.data["cleared"]) for i, (o, *_more) in _find(p.wid).items() if o.type == "MESH" and "cleared" in o.data} if p.way == "undo" else {}
     try:
         for ident, o in p.adopt.items():
@@ -3787,6 +3964,8 @@ def _commit(p, summary, show=None):
                 if getattr(part, "merged", False) and part.kind == "mesh" and part.write:
                     rec["wrote"] = _now(o, "mesh")["shape"]
                 if part.kind == "mesh":
+                    if {"new", "shape", "give back shape", "paint"} & set(part.write):
+                        painted.append(part.id)
                     if {"new", "shape", "give back shape"} & set(part.write):
                         wrote.append(part.id)
                     if "new" in written or getattr(part, "remade", False):
@@ -3853,25 +4032,23 @@ def _commit(p, summary, show=None):
                 _set_aside(p, ident, o)
                 p.keep[ident] = _apart(p, ident, rec)
             elif o is not None:
-                p.drop.append(("objects", o))
+                _let_go(p, ident, o) if p.way == "undo" else p.drop.append(("objects", o))
             elif ident == "light.sky":
                 sc, old = _scene(), _scene().world
-                if choice == "keep":
+                then, want = _sky_then(p)
+                if choice == "keep" and _whose_sky(p, old) == "ours":
                     p.back.append(lambda: old.__setitem__(TAG, f"{p.wid}/light.sky"))
                     del old[TAG]
                     if p.way != "undo" and p.book is not None:
                         _pin(p, f"kept {p.book['revision']}/{ident}/stays", old)
                         p.keep[ident] = {"stays": rec, "on": {}}
-                elif old is not None and old.get(TAG) == f"{p.wid}/light.sky":
+                elif choice != "keep" and _whose_sky(p, old) == "ours":
                     edited = _sky_touched(old, rec["base"], p.book["spec"])
                     if edited and p.way != "undo":
                         _keep_sky(p, old, rec)
-                    p.back.append(lambda: setattr(sc, "world", old))
-                    sc.world = p.root.get("sky before")
-                    if edited and p.way == "undo":
-                        _part_with_sky(p, old)
-                    else:
-                        p.drop.append(("worlds", old))
+                    _new_sky(p, sc, old, want if then in ("theirs", "none") else p.root.get("sky before"), edited)
+                elif want is not None and want != old and (old is None or _sky_as_left(p, old)):
+                    _new_sky(p, sc, old, want)
         F.finish(p, book, _find(p.wid))
         for kit in M.KITS.values():
             if hasattr(kit, "finish"):
@@ -3879,10 +4056,11 @@ def _commit(p, summary, show=None):
         Y.finish(p, _find(p.wid))
         if p.spec["size"]:
             A.finish(p, _find(p.wid).get("ground", [None])[0], _axes(p.spec))
+        _pointing(p, again=True)
         here, said = _find(p.wid), {k.rpartition(":")[0] for k, v in p.resolve.items() if v in ("take", "carry")}
         for part, _o in p.actions:
             if p.way != "undo" and part.id in here and part.kind in ("mesh", "lamp") and (part.id in p.keep or hasattr(part, "known") or any(k.startswith("give back ") for k in part.write) or part.write and part.id in said):
-                stood[part.id] = _left(here[part.id][0], book["parts"][part.id])
+                stood[part.id] = _left(p, here[part.id][0], book["parts"][part.id])
             if hasattr(part, "over") and part.id in p.keep:
                 p.keep[part.id]["over"] = _stands(here[part.id][0], part.kind)
             if "new" in part.write and not hasattr(part, "known") and part.kind in ("mesh", "lamp"):
@@ -3897,12 +4075,12 @@ def _commit(p, summary, show=None):
                 gone = book["history"].pop()
                 if weather is not None:  # where this undo left the sliders: what is moved after that stays when it is done again
                     weather["put"] = Y.sliders(p.wid)["now"] if p.spec.get("weather") else {}
-                book["redo"].append({**here, **({"mine": True} if gave or Y.moved(gone.get("weather")) else {}), "why": gone["why"], "resolve": gone["resolve"], "passed": gone.get("passed", []), "cleared": cleared, **({"to": gone["to"]} if "to" in gone else {})})
+                book["redo"].append({**here, **({"mine": True} if gave or Y.moved(gone.get("weather")) else {}), "why": gone["why"], "resolve": gone["resolve"], "passed": gone.get("passed", []), "cleared": cleared, **({"sky": {"whose": whose, "same": _scene().world == sky}} if "sky" in gone else {}), **({"to": gone["to"]} if "to" in gone else {})})
             else:
                 why = book["redo"].pop()["why"] if p.way == "redo" else summary
                 if p.way != "redo":
                     book["redo"] = []
-                book["history"] = (book["history"] + [{"revision": book["revision"], **here, "why": why, "resolve": p.resolve, "kept": p.keep, "passed": passed, "wrote": wrote + [i for i, *_more in p.remove], **({"gave": gave} if gave else {}), **({"left": stood} if stood else {}), **({"adopted": sorted(p.adopt)} if p.adopt else {}), **({"to": p.to} if p.to is not None else {})}])[-HISTORY:]
+                book["history"] = (book["history"] + [{"revision": book["revision"], **here, "why": why, "resolve": p.resolve, "kept": p.keep, **({"sky": {"whose": whose, "same": _scene().world == sky, "left": M.digest(_scene().world.name, _sky_full(_scene().world)) if _scene().world else ""}} if lit else {}), "passed": passed, "wrote": wrote + [i for i, *_more in p.remove], "painted": painted + [i for i, *_more in p.remove], **({"gave": gave} if gave else {}), **({"left": stood} if stood else {}), **({"adopted": sorted(p.adopt)} if p.adopt else {}), **({"to": p.to} if p.to is not None else {})}])[-HISTORY:]
         if p.step is None:
             fresh_ones = {q.id for q, _o in p.actions if {"new", "shape"} & set(q.write) or "paint" in q.write and f"{q.id}:shape" not in passed and q.id not in p.astray}
             book["astray"] = sorted((p.astray - fresh_ones | {x.rpartition(":")[0] for x in passed if x.endswith((":shape", ":paint"))}) & set(book["parts"]))
@@ -3964,7 +4142,9 @@ def _commit(p, summary, show=None):
     for k in [k for k in p.root.keys() if k.startswith("kept ") and k[5:].split("/")[0] not in alive]:
         x = p.root[k]
         del p.root[k]
-        if isinstance(x, (bpy.types.Object, bpy.types.Mesh, bpy.types.World)) and x.users == 0:  # kept leaf shapes go with the next change
+        if isinstance(x, bpy.types.World) and x.users == 0 and TAG not in x:  # a sky of yours is never thrown away
+            x.use_fake_user = True
+        elif isinstance(x, (bpy.types.Object, bpy.types.Mesh, bpy.types.World)) and x.users == 0:  # kept leaf shapes go with the next change
             p.drop.append(("objects" if isinstance(x, bpy.types.Object) else "worlds" if isinstance(x, bpy.types.World) else "meshes", x))
     for k in [k for k in p.root.keys() if k.startswith("yours ") and not (p.root[k] and p.root[k].users_scene)]:  # deleted by hand since
         x = p.root[k]
@@ -3978,11 +4158,11 @@ def _commit(p, summary, show=None):
         sets |= {c for c in x.users_collection if str(c.get(TAG, "")).startswith((p.wid + "/set.", p.wid + "/leaves.", p.wid + "/in."))}
     bpy.data.batch_remove(dead)  # all at once: one by one Blender goes through the whole file for each
     bpy.data.batch_remove(list({x.as_pointer(): x for x in orphans if x.users == 0}.values()))
-    for me, name in p.renamed:
-        me.name = name  # free now that the mesh it takes the place of is gone
+    for x, name in p.renamed:
+        x.name = name  # free now that what it takes the place of is gone
     if stood and p.renamed:
-        here, new = _find(p.wid), [me for me, _name in p.renamed]
-        stood.update({i: _left(here[i][0], book["parts"][i]) for i in stood if here[i][0].data in new})
+        here, new = _find(p.wid), [x for x, _name in p.renamed]
+        stood.update({i: _left(p, here[i][0], book["parts"][i]) for i in stood if here[i][0].data in new})
         p.root[BOOK] = _written(book)
     shown = {o.instance_collection for o in bpy.data.objects if o.instance_collection} if sets else ()
     for c in sets:

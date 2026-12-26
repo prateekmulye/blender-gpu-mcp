@@ -1134,11 +1134,11 @@ def gable(p, form, sgn):
             co = [(a, y0, 0), (b, y0, 0), (b, y1, 0), (a, y1, 0), (a, y0, za), (b, y0, zb), (b, y1, zb), (a, y1, za)]
             k.add(co, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], slot=k.m("board"), tint=_shade(c, p.seed, "gboard", sgn, i, spread=0.5))
     wood = p.colors["wood"]
-    if s["frame"] not in BARE:
-        w, y = max(s["post"] * 0.9, 0.12) if not timber else 0.14, -0.02
-        fits = np.linspace(-half, half, 97)
-        fits = fits[np.interp(fits, t, hi) > foot + w]  # where it stays under the tiles
-        ends = (float(fits[0]), float(fits[-1])) if len(fits) > 1 else (-half, half)
+    w, y = max(s["post"] * 0.9, 0.12) if not timber else 0.14, -0.02
+    fits = np.linspace(-half, half, 97)
+    fits = fits[np.interp(fits, t, hi) > foot + w]  # where a beam stays under the tiles: nowhere at the end of a very low roof
+    if s["frame"] not in BARE and len(fits) > 1:
+        ends = (float(fits[0]), float(fits[-1]))
         k.beam((ends[0], y, foot + w / 2), (ends[1], y, foot + w / 2), 0.13, w, "timber", wood, chamfer=0.07)
         edge = np.array([0, 1.0, 0])
         for q in (-1, 1) if form.kind != "shed" else ():
@@ -1421,7 +1421,7 @@ def parts(p):
         i = ks.index(p.door_bay) if p.door_bay in ks else 0
         z = p.floor + min(p.high - 0.15, 2.75)
         for name, form in p.roofs():  # its arm stays under the eave
-            if name == "roof1" or name == "roof" and p.storeys == 1:
+            if name in ("roof1", "porch_roof") or name == "roof" and p.storeys == 1:
                 z = min(z, float(form.under(x[i + 1], max(-far - 1.0, -(form.A if form.across else form.C)))) - THICK - 0.06)
         put("sign", lambda: sign(p), (x[i + 1], -far - 0.05, z))
     if p.inside:

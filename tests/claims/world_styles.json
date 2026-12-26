@@ -119,7 +119,24 @@
   "test": "tests/world_styles.py",
   "line": "self.assertEqual(now, want, way)"
  },
- {"claim": "A sun you had set by hand and that later changes took away comes back as you had set it", "test": "tests/world_styles.py", "line": "self.assertEqual(look(), before)"},
- {"claim": "A doorway that thicker walls make narrower is named with both widths", "test": "tests/world_styles.py", "line": "self.assertRegex(says, r\"doorways? get narrower: tea front from 1\\.82 to 1\\.61 m\")"},
- {"claim": "No construction makes a doorway narrower than 0.8 m: it is refused, with the way out, and nothing changes", "test": "tests/world_styles.py", "line": "self.assertRegex(str(e.exception), r\"buildings\\[hut\\].*doorway.*0\\.58 m.*construction \\\"own\\\"\")"}
+ {
+  "claim": "A sun you had set by hand and that later changes took away comes back as you had set it",
+  "test": "tests/world_styles.py",
+  "line": "self.assertEqual(look(), before)"
+ },
+ {
+  "claim": "A doorway that thicker walls make narrower is named with both widths",
+  "test": "tests/world_styles.py",
+  "line": "self.assertRegex(says, r\"doorways? get narrower: tea front from 1\\.82 to 1\\.61 m\")"
+ },
+ {
+  "claim": "No construction makes a doorway narrower than 0.8 m: it is refused, with the way out, and nothing changes",
+  "test": "tests/world_styles.py",
+  "line": "self.assertRegex(str(e.exception), r\"buildings\\[hut\\].*doorway.*0\\.58 m.*construction \\\"own\\\"\")"
+ },
+ {
+  "claim": "The sign of a shop with a porch hangs under the porch roof and does not cut through it, in every way of building",
+  "test": "tests/world_styles.py",
+  "line": "self.assertEqual({k: v for k, v in b.through_the_roof(0.04).items() if k == \"sign\"}, {})"
+ }
 ]

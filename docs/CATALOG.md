@@ -3046,7 +3046,7 @@ Make a natural world you can keep editing (ground, the real ground of an elevati
 - **Example that ran:** `{"change": {}, "plan": "af2d650599000406fde9eb8d", "world": "Glen"}`
 - **Replies with:** because, changed, conflicts, cost, create, notes, plan, plants, remove, revision, update, world
 - **Check with:** `world_state`, `layout_check`, `render`
-- **Limits:** undo takes back only its own last change and keeps work done by hand. A style changes looks only: no path, size or object of the artist moves. Bridges are straight. Roads have no ditches, rails or pipes.
+- **Limits:** undo takes back only its own last change and keeps work done by hand. A style moves no path and none of your own objects, but furniture makes room for thicker walls, and what you hung on it goes along and is named. Bridges are straight. Roads have no ditches, rails or pipes.
 
 ### world_options
 

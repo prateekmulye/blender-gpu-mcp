@@ -629,6 +629,24 @@ class Bodies(unittest.TestCase):
                     back = {k: v for k, v in b.inside_out().items() if not k[0].endswith((".tiles", ".frame", ".ridge")) or v > 90}
                     self.assertLess(sum(back.values()), 12, back)
 
+    def test_a_sign_hangs_under_the_roof_of_a_porch(self):
+        for way in (None, *B.CONSTRUCTIONS):
+            for more in ({}, {"storeys": 2}, {"height": 2.3}, {"plinth": 0}):
+                with self.subTest(way=way, more=more):
+                    b = Body(style="shop", construction=way, porch="front", **more)
+                    self.assertIn("sign", b.names)
+                    self.assertEqual({k: v for k, v in b.through_the_roof(0.04).items() if k == "sign"}, {})
+                    at = b.co[sorted({i for f, face in enumerate(b.faces) if b.part(f) == "sign" for i in face})]
+                    self.assertGreater(at[:, 2].min() - b.plan.floor, 1.0 if "height" in more else 1.3)  # a low house has a low porch
+
+    def test_a_small_hull_keeps_its_end_walls_under_its_roof(self):
+        for s in ("workshop", "house", "shop"):
+            for bay in (1.4, 1.6, 1.71, 1.85, 2.0, 2.6):
+                for bays in ([3, 1], [1, 1], [2, 2]):
+                    with self.subTest(style=s, bay=bay, bays=bays):
+                        b = Body(style=s, construction="hull", bay=bay, bays=bays)
+                        self.assertEqual({k: round(v, 3) for k, v in b.through_the_roof(0.05).items() if v > 0.03 and not k.endswith(".frame")}, {})
+
     def test_an_end_that_comes_off_its_beam_is_seen(self):
         """The check itself: one face alone hangs in the air as well, unless it is a leaf in a box of flowers."""
         b = Body(style="cottage", construction="timber_frame")

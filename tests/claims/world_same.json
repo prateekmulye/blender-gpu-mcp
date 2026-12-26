@@ -5,7 +5,7 @@
   "line": "self.same(fresh, \"changed is not built\", names=False)"
  },
  {
-  "claim": "41 kinds of work by hand on parts that a style changes or removes, from paint, seams and drivers to copies and deletions: undo, redo and going back each give the whole scene as it stood, and what would go away is asked about",
+  "claim": "47 kinds of work by hand on parts that a style changes or removes, from paint, seams and drivers to copies and deletions: undo, redo and going back each give the whole scene as it stood, and what would go away is asked about",
   "test": "tests/world_same.py",
   "line": "self.assertTrue(asked, \"it went away and nobody was asked\")"
  },
@@ -33,5 +33,35 @@
   "claim": "After going back, another target, weight, input, angle or curve point on your own constraints and modifiers is noticed, and undo asks before it would be lost",
   "test": "tests/world_same.py",
   "line": "self.assertEqual(bool(asked), kind != \"nothing\")"
+ },
+ {
+  "claim": "Your own sky is never copied, deleted or forgotten: once a style or light of the world has taken its place, undo, redo, going back or taking the light away puts the very same sky back",
+  "test": "tests/world_same.py",
+  "line": "self.assertEqual([w.name for w in bpy.data.worlds if w.get(\"note\") == \"My HDRI sky\"], [\"My HDRI sky\"], way)"
+ },
+ {
+  "claim": "After random rows of changes, undo, redo and going back, with skies put in, edited and taken out by hand between them, no sky of yours is gone",
+  "test": "tests/world_same.py",
+  "line": "self.assertLessEqual(all_mine, {w.name for w in bpy.data.worlds if w.users}, \"a sky of yours is gone\")"
+ },
+ {
+  "claim": "A material you put on the object itself, and not on its mesh, stays or is asked about when a style gives the part fewer places for materials, and undo brings it back",
+  "test": "tests/world_same.py",
+  "line": "self.assertEqual(slots(), mine if said == \"keep\" or not asked else [])"
+ },
+ {
+  "claim": "When a style would remove a part that your camera, modifier or constraint points at, the question names what points at it, and undo joins them again",
+  "test": "tests/world_same.py",
+  "line": "self.assertIn(name, c[0][\"say\"])"
+ },
+ {
+  "claim": "A wall you kept comes back in the color it had when you go back several steps",
+  "test": "tests/world_same.py",
+  "line": "self.same(s[i], \"back\")"
+ },
+ {
+  "claim": "Data of yours under the name the world uses for its colors stays when colors change",
+  "test": "tests/world_same.py",
+  "line": "self.assertEqual(H.whole(part(ident)).get(\"attribute \" + k), had)"
  }
 ]

@@ -64,7 +64,7 @@ def look(m, deep=True):
     out = [settings(m, ("node_tree",))] if t is not m else []
     if t is None:
         return short(out)
-    val = lambda i: None if not hasattr(i, "default_value") else [round(v, 5) for v in i.default_value] if hasattr(i.default_value, "__len__") and not isinstance(i.default_value, str) else round(i.default_value, 5) if isinstance(i.default_value, float) else str(i.default_value)
+    val = lambda i: None if not hasattr(i, "default_value") else i.default_value.name if isinstance(i.default_value, bpy.types.ID) else [round(v, 5) for v in i.default_value] if hasattr(i.default_value, "__len__") and not isinstance(i.default_value, str) else round(i.default_value, 5) if isinstance(i.default_value, float) else str(i.default_value)
     for n in sorted(t.nodes, key=lambda n: n.name):
         inside = getattr(n, "node_tree", None)
         ramp = getattr(n, "color_ramp", None)
@@ -126,6 +126,9 @@ def whole(o, names=True):
         out["name"], out["filed"], out["hangs on it"] = o.name, sorted(c.name for c in o.users_collection), sorted(c.name for c in o.children if c.users_scene)
     if o.type == "MESH":
         out.update(mesh(o))
+        out["slots"] = [(q.link, q.material.name if q.material else None) for q in o.material_slots] if names else None
+    elif o.type == "CAMERA":
+        out["camera"], out["focus"], out["camera own"], out["camera motion"] = settings(o.data), settings(o.data.dof), own(o.data), motion(o.data)
     elif o.type == "LIGHT":
         out["lamp"], out["lamp own"] = settings(o.data), own(o.data)
     return out
@@ -146,6 +149,13 @@ def scene(**k):
             out[part if part and [o] == first else "!" + o.name] = whole(o, **k)
     w = bpy.context.scene.world
     out["the sky"] = {"name": bare(w.name), "look": look(w), "own": own(w), "motion": motion(w), "settings": settings(w)} if w else {}
+    if k.get("names", True):  # what else somebody made: other scenes, and groups of nodes with what they point at
+        for s in bpy.data.scenes:
+            if s != bpy.context.scene:
+                out[f"scene {s.name}"] = {o.name: whole(o, **k) for o in s.collection.all_objects}
+        for t in bpy.data.node_groups:
+            if not any(x.startswith(OURS) for x in t.keys()):
+                out[f"nodes {t.name}"] = {"look": look(t, False)}
     return out
 
 
