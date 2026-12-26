@@ -1,9 +1,9 @@
 {
  "suite": "tests/live_render_safe.py",
  "command": "python3 tests/live_render_safe.py target/release/blender-gpu-mcp",
- "date": "2026-12-26 03:33 UTC",
- "seconds": 112,
- "commit": "fe0243c78352",
+ "date": "2026-12-26 05:35 UTC",
+ "seconds": 224,
+ "commit": "e7bb0b78d6ee",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "940ce12f26f6264c",
- "product": "95396859debd0fe0",
+ "tests": "c1e07c62c0a161e6",
+ "product": "d895c24477df5379",
  "calls": 38,
- "refused": 14,
+ "refused": 22,
  "claims": [
   {
    "claim": "In the open window a render always takes the assistant's own scene, also when another window shows a different one",
@@ -43,6 +43,12 @@
   {
    "claim": "An Esc in a sequence over earlier pictures leaves them all as they were",
    "line": "check(\"an Esc over earlier pictures leaves them all, and the reply says so\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "An Esc pressed just as one picture of a sequence ends and the next begins stops it",
+   "line": "check(\"an Esc just as one picture ends and the next begins stops the sequence\"",
    "times": 1,
    "checks": []
   },

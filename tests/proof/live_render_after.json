@@ -22,7 +22,7 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "render": {
@@ -38,12 +38,16 @@
    "refused": 0
   },
   "scene_use": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "set_camera": {
    "ok": 1,
    "refused": 0
+  },
+  "transform": {
+   "ok": 1,
+   "refused": 2
   }
  }
 }

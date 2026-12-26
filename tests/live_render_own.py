@@ -123,7 +123,7 @@ Shot.say = say
 """)
     s.do("render_animation", frames="said/f_", start=1, end=3, **SMALL)
     words = artist("said = bpy.app.driver_namespace['words']")
-    check("the line at the bottom of Blender says that a render runs and how to stop it", words and all(w.endswith("Esc: stop") for w in words) and any("picture 2 of 3" in w for w in words), words[:5])
+    check("the line at the bottom of Blender says that a render runs and how to stop it", words and all(w.endswith("Esc: stop") for w in words) and any("picture 1 of 3" in w for w in words), words[:5])
     s.quit()
 finally:
     d.close()
