@@ -1,9 +1,9 @@
 {
  "suite": "tests/world_styles.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/world_styles.py",
- "date": "2026-12-26 02:49 UTC",
- "seconds": 494,
- "commit": "458d488cea67",
+ "date": "2026-12-26 04:38 UTC",
+ "seconds": 583,
+ "commit": "0171050efada",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,15 +11,15 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "4c5af27b7b48be9a",
- "product": "4cacfac26584b36d",
+ "tests": "e923d2ae63cc0d48",
+ "product": "d44cf5768e87326c",
  "calls": 0,
  "refused": 0,
  "claims": [
   {
-   "claim": "A world built in six other ways keeps its ground to the byte, its path, the place, outline and storeys of every house, the place, width and height of every outer door of the test town, and the artist's own prop",
+   "claim": "A world built in six other ways keeps its ground to the byte, its path, the place and storeys of every house and its outline but for upper floors that hang over, which stand flush in stone and adobe, the place, width and height of every outer door of the test town, and the artist's own prop",
    "line": "self.assertEqual(self.lots(), lots, name)",
-   "times": 6,
+   "times": 4,
    "checks": []
   },
   {

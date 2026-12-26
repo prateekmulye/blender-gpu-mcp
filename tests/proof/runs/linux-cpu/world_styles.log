@@ -7,8 +7,12 @@ test_large_ones (__main__.Bodies.test_large_ones) ... /opt/bl/app/5.3/python/lib
 /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
 ok
+test_no_piece_hangs_in_the_air (__main__.Bodies.test_no_piece_hangs_in_the_air) ... ok
 test_temples_and_houses (__main__.Bodies.test_temples_and_houses) ... ok
+test_the_corners_of_a_hull_are_closed (__main__.Bodies.test_the_corners_of_a_hull_are_closed) ... ok
 test_towers_and_shops (__main__.Bodies.test_towers_and_shops) ... ok
+test_walls_that_carry_themselves_do_not_hang_over (__main__.Bodies.test_walls_that_carry_themselves_do_not_hang_over) ... ok
+test_where_a_storey_steps_in_no_two_faces_lie_in_one_plane (__main__.Bodies.test_where_a_storey_steps_in_no_two_faces_lie_in_one_plane) ... ok
 test_a_centimetre_too_narrow_is_refused_too (__main__.Construction.test_a_centimetre_too_narrow_is_refused_too)
 The reply leaves out what is under 2 cm. The refusal does not. ... ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
@@ -26,36 +30,36 @@ Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 INFO Draco is available, use library at /opt/bl/app/lib/libbf_intern_draco_bridge.so
 INFO MeshOptimizer is available, use library at /opt/bl/app/lib/libbf_intern_meshopt_bridge.so
-02:44:26 | INFO: Starting glTF 2.0 export
-02:44:26 | INFO: Extracting primitive: World a front 1 0 door
-02:44:26 | INFO: Primitives created: 4
-02:44:26 | INFO: Extracting primitive: World a front 1 0 leaf1
-02:44:26 | INFO: Primitives created: 2
-02:44:26 | INFO: Extracting primitive: World a front 1 1 window
-02:44:26 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
-02:44:26 | INFO: Primitives created: 3
-02:44:26 | INFO: Extracting primitive: World a front 1 -1 window
-02:44:26 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
-02:44:26 | INFO: Primitives created: 3
-02:44:26 | INFO: Extracting primitive: World a front 1 wall
-02:44:26 | INFO: Primitives created: 1
-02:44:26 | INFO: Extracting primitive: World a front 2 0 window
-02:44:26 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
-02:44:26 | INFO: Primitives created: 3
-02:44:26 | INFO: Extracting primitive: World a front 2 1 window
-02:44:26 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
-02:44:26 | INFO: Primitives created: 3
-02:44:26 | INFO: Extracting primitive: World a front 2 -1 window
-02:44:26 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
-02:44:26 | INFO: Primitives created: 3
-02:44:26 | INFO: Extracting primitive: World a front 2 wall
-02:44:26 | INFO: Primitives created: 1
-02:44:26 | INFO: Finished glTF 2.0 export in 0.07743263244628906 s
+04:34:41 | INFO: Starting glTF 2.0 export
+04:34:41 | INFO: Extracting primitive: World a front 1 0 door
+04:34:41 | INFO: Primitives created: 4
+04:34:41 | INFO: Extracting primitive: World a front 1 0 leaf1
+04:34:41 | INFO: Primitives created: 2
+04:34:41 | INFO: Extracting primitive: World a front 1 1 window
+04:34:41 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+04:34:41 | INFO: Primitives created: 3
+04:34:41 | INFO: Extracting primitive: World a front 1 -1 window
+04:34:41 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+04:34:41 | INFO: Primitives created: 3
+04:34:41 | INFO: Extracting primitive: World a front 1 wall
+04:34:41 | INFO: Primitives created: 1
+04:34:41 | INFO: Extracting primitive: World a front 2 0 window
+04:34:41 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+04:34:41 | INFO: Primitives created: 3
+04:34:41 | INFO: Extracting primitive: World a front 2 1 window
+04:34:41 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+04:34:41 | INFO: Primitives created: 3
+04:34:41 | INFO: Extracting primitive: World a front 2 -1 window
+04:34:41 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+04:34:41 | INFO: Primitives created: 3
+04:34:41 | INFO: Extracting primitive: World a front 2 wall
+04:34:41 | INFO: Primitives created: 1
+04:34:41 | INFO: Finished glTF 2.0 export in 0.04500770568847656 s
 
-02:44:26 | INFO: Starting glTF 2.0 export
-02:44:26 | INFO: Extracting primitive: World ground
-02:44:26 | INFO: Primitives created: 1
-02:44:26 | INFO: Finished glTF 2.0 export in 0.05261349678039551 s
+04:34:41 | INFO: Starting glTF 2.0 export
+04:34:41 | INFO: Extracting primitive: World ground
+04:34:41 | INFO: Primitives created: 1
+04:34:41 | INFO: Finished glTF 2.0 export in 0.04425048828125 s
 ok
 test_a_hand_changed_part_is_kept_or_asked_about (__main__.Construction.test_a_hand_changed_part_is_kept_or_asked_about) ... ok
 test_a_hull_is_no_cottage_inside (__main__.Construction.test_a_hull_is_no_cottage_inside)
@@ -93,7 +97,10 @@ One candidate of this land has a rank so low that the smallest density still tak
 test_none_and_more (__main__.Density.test_none_and_more) ... ok
 test_none_is_another_wish_than_almost_none (__main__.Density.test_none_is_another_wish_than_almost_none)
 Both are too few to tell apart by the number, so the layer has to be looked at again. ... ok
-test_a_mood_gives_the_sun_and_sky_back_as_you_had_set_them (__main__.Hands.test_a_mood_gives_the_sun_and_sky_back_as_you_had_set_them) ... ./addon/gpu_mcp_bridge/ops_editable.py:1767: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
+test_thicker_than_plants_can_stand_is_said (__main__.Density.test_thicker_than_plants_can_stand_is_said) ... ok
+test_a_mood_gives_the_sun_and_sky_back_as_you_had_set_them (__main__.Hands.test_a_mood_gives_the_sun_and_sky_back_as_you_had_set_them) ... ./addon/gpu_mcp_bridge/ops_editable.py:1860: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(x, q.identifier)
+./addon/gpu_mcp_bridge/ops_editable.py:1860: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
   v = getattr(x, q.identifier)
 ok
 test_a_sun_that_was_taken_away_comes_back_as_you_had_set_it (__main__.Hands.test_a_sun_that_was_taken_away_comes_back_as_you_had_set_it)
@@ -115,7 +122,7 @@ test_an_add_on_from_before_styles_stops_at_a_styled_world (__main__.Mood.test_an
 It only knows a newer world by a list it has never heard of; otherwise it would colour the ground its own way. ... ok
 test_morning_and_evening_are_two_different_lights (__main__.Mood.test_morning_and_evening_are_two_different_lights)
 The morning is higher, whiter and stronger, so nobody takes one for the other. ... ok
-test_orbit_is_a_black_sky_with_stars (__main__.Mood.test_orbit_is_a_black_sky_with_stars) ... 06:38.500  render           | Saved: 'TMP/tmpde4qodqo/sky.png'
+test_orbit_is_a_black_sky_with_stars (__main__.Mood.test_orbit_is_a_black_sky_with_stars) ... 08:10.128  render           | Saved: 'TMP/tmpb4kpvpbj/sky.png'
 ok
 test_what_is_said_beside_it_wins (__main__.Mood.test_what_is_said_beside_it_wins) ... ok
 test_a_colour_brighter_than_paint_can_be_is_still_ours (__main__.Paint.test_a_colour_brighter_than_paint_can_be_is_still_ours)
@@ -144,11 +151,12 @@ test_four_places_from_new_words_and_seeds (__main__.Whole.test_four_places_from_
 No name of a place is known to the tool: four descriptions, each with two seeds, and each swapped to the style of the next. ... ok
 
 ----------------------------------------------------------------------
-Ran 72 tests in 492.209s
+Ran 77 tests in 582.035s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
 
+Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge

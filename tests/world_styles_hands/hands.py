@@ -44,7 +44,9 @@ else:
     for o in bpy.data.objects:
         if o.type == "MESH" and (tag(o) or o.name == "Hero"):
             low, high = np.array([o.matrix_world @ v.co for v in o.data.vertices] or [(0, 0, 0)]).min(0), np.array([o.matrix_world @ v.co for v in o.data.vertices] or [(0, 0, 0)]).max(0)
-            out["parts"][tag(o) or o.name] = {"at": list(o.location), "low": low.round(4).tolist(), "high": high.round(4).tolist(), "points": hashlib.sha256(points(o).tobytes()).hexdigest(),
+            at = np.array([o.matrix_world @ v.co for v in o.data.vertices] or [(0, 0, 0)])
+            foot = at[at[:, 2] < low[2] + 2]  # below any upper floor
+            out["parts"][tag(o) or o.name] = {"foot": [*foot.min(0).round(4).tolist()[:2], *foot.max(0).round(4).tolist()[:2]], "at": list(o.location), "low": low.round(4).tolist(), "high": high.round(4).tolist(), "points": hashlib.sha256(points(o).tobytes()).hexdigest(),
                                               "materials": sorted(m.name for m in o.data.materials if m), "moved": bool(o.get("moved_here")), "keys": keys(o)}
     with open(dst, "w") as f:
         json.dump(out, f)

@@ -65,7 +65,7 @@
   "line": "self.assertGreater(now[2], 3 * now[0])"
  },
  {
-  "claim": "A street with an artist's own keyed prop and a lamp pushed aside goes from brick to clay, in the saved file read in plain Blender: the prop is the same, houses reach as far as before to within 10 cm, the depth of their beams and mouldings, and doors move by under 3 cm",
+  "claim": "A street with an artist's own keyed prop and a lamp pushed aside goes from brick to clay, in the saved file read in plain Blender: the prop is the same, houses stand on the same ground to within 10 cm, the depth of their beams and mouldings, and reach no further above, and doors move by under 3 cm",
   "test": "tests/world_styles_e2e.py",
   "line": "assert off < 0.1, off"
  },

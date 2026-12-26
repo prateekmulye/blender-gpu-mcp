@@ -96,7 +96,9 @@ assert desert[moved]["at"] == city[moved]["at"] and desert[moved]["moved"], dese
 assert desert["ground"]["points"] == city["ground"]["points"]
 houses = [k for k in city if k.startswith("row.") and k.endswith(".body")]
 assert len(houses) == 4 and set(city) == set(desert), sorted(set(city) ^ set(desert))
-off = max(abs(a - b) for k in houses for end in ("low", "high") for a, b in zip(city[k][end], desert[k][end]))
+wider = max(s * (b - a) for k in houses for end, s in (("low", -1), ("high", 1)) for a, b in zip(city[k][end], desert[k][end]))
+assert wider < 0.1, wider  # upper floors that hung over stand flush in clay, so the whole can only get narrower
+off = max(abs(a - b) for k in houses for a, b in zip(city[k]["foot"], desert[k]["foot"]))
 assert off < 0.1, off  # beams and mouldings of one construction stand further out of the same walls than those of another
 door = max(abs(a - b) for k in city if ".leaf" in k for a, b in zip(city[k]["at"], desert[k]["at"]))
 assert door < 0.03, door

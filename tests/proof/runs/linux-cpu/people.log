@@ -1,5 +1,7 @@
 test_a_change_of_light_later_asks_nothing_about_them (__main__.Artist.test_a_change_of_light_later_asks_nothing_about_them) ... ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
+./addon/gpu_mcp_bridge/ops_editable.py:1860: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(x, q.identifier)
 ok
 test_a_figure_reshaped_by_hand_is_worn_by_all_and_kept (__main__.Artist.test_a_figure_reshaped_by_hand_is_worn_by_all_and_kept) ... ok
 test_a_list_kept_as_the_artist_moved_it_still_gives_the_round (__main__.Artist.test_a_list_kept_as_the_artist_moved_it_still_gives_the_round)
@@ -28,7 +30,7 @@ Another number of cars was asked for, the artist kept their own, and people cros
 test_nobody_is_run_over (__main__.Road.test_nobody_is_run_over) ... ok
 test_the_foot_that_carries_stays_also_on_the_road (__main__.Road.test_the_foot_that_carries_stays_also_on_the_road) ... ok
 test_the_same_cars_are_not_planned_round_twice (__main__.Road.test_the_same_cars_are_not_planned_round_twice)
-Cars read back from the scene are the cars that were made, so the walks round them are known already. ... ./addon/gpu_mcp_bridge/ops_editable.py:1767: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
+Cars read back from the scene are the cars that were made, so the walks round them are known already. ... ./addon/gpu_mcp_bridge/ops_editable.py:1860: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
   v = getattr(x, q.identifier)
 ok
 test_their_round_must_fit_that_of_the_cars (__main__.Road.test_their_round_must_fit_that_of_the_cars) ... ok
@@ -66,7 +68,7 @@ test_the_numbers_are_told (__main__.World.test_the_numbers_are_told) ... ok
 test_they_do_not_all_look_alike (__main__.World.test_they_do_not_all_look_alike) ... ok
 
 ----------------------------------------------------------------------
-Ran 55 tests in 323.555s
+Ran 55 tests in 317.030s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

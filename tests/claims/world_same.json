@@ -27,6 +27,6 @@
  {
   "claim": "Random rows of hand work, styles, colors, undo, redo and going back give every earlier scene again, compared whole",
   "test": "tests/world_same.py",
-  "line": "self.same(want, (did, way))"
+  "line": "self.same(want, (did, said, way))"
  }
 ]

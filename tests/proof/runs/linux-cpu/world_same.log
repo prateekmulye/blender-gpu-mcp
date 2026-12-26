@@ -20,11 +20,41 @@ test_a_linked_copy_follows_again_when_both_steps_are_done_again (__main__.Byhand
 test_a_material_added_behind_the_others_takes_the_place_of_none (__main__.Byhand.test_a_material_added_behind_the_others_takes_the_place_of_none)
 Another way of building has fewer materials on the door. Going back, each face wears its own again. ... ok
 test_a_part_you_kept_stays_as_it_is_through_two_styles_and_back (__main__.Byhand.test_a_part_you_kept_stays_as_it_is_through_two_styles_and_back) ... ok
+test_a_question_names_what_was_done (__main__.Byhand.test_a_question_names_what_was_done) ... ok
+test_after_a_yes_undo_asks_about_nothing_you_did_not_do (__main__.Byhand.test_after_a_yes_undo_asks_about_nothing_you_did_not_do) ... ok
+test_an_instance_of_a_building_shows_it_again_when_it_comes_back (__main__.Byhand.test_an_instance_of_a_building_shows_it_again_when_it_comes_back) ... ok
+test_data_with_the_world_s_name_and_another_kind_stops_nothing (__main__.Byhand.test_data_with_the_world_s_name_and_another_kind_stops_nothing) ... ok
+test_going_back_done_again_asks_no_more_than_the_first_time (__main__.Byhand.test_going_back_done_again_asks_no_more_than_the_first_time) ... ok
+test_going_back_several_steps_is_the_same_as_undoing_each (__main__.Byhand.test_going_back_several_steps_is_the_same_as_undoing_each) ... ok
 test_the_first_half (__main__.Byhand.test_the_first_half) ... ok
+test_the_materials_of_the_world_may_be_changed_and_renamed (__main__.Byhand.test_the_materials_of_the_world_may_be_changed_and_renamed)
+Work on the material itself, and not on a copy, is for all that wear it, and the world goes on using it. ... ok
 test_the_second_half (__main__.Byhand.test_the_second_half) ... ok
 test_two_roofs_in_one_place_are_asked_about (__main__.Byhand.test_two_roofs_in_one_place_are_asked_about) ... ok
 test_what_is_added_after_going_back_is_asked_about_or_stays (__main__.Byhand.test_what_is_added_after_going_back_is_asked_about_or_stays)
 Going back brought a part of yours. What you add to it then is new, also where only a full look can tell. ... ok
+test_what_you_kept_when_a_step_was_undone_is_taken_in_again (__main__.Byhand.test_what_you_kept_when_a_step_was_undone_is_taken_in_again) ... ok
+test_your_copy_of_a_material_stays_on_your_part_and_goes_nowhere_else (__main__.Byhand.test_your_copy_of_a_material_stays_on_your_part_and_goes_nowhere_else)
+Also when nothing else wears the first one, and the file was saved and opened in between. ... 10:28.075  blend            | Read blend: "TMP/tmp_tqrawbm/world.blend"
+10:28.387  blend            | Read blend: "TMP/tmpqqdt_lqw/world.blend"
+10:28.678  blend            | Read blend: "TMP/tmpc_3nlx9w/world.blend"
+10:31.007  blend            | Read blend: "TMP/tmp9tx1pdlt/world.blend"
+10:31.328  blend            | Read blend: "TMP/tmp3ox6w4bz/world.blend"
+10:31.628  blend            | Read blend: "TMP/tmpdawl46iq/world.blend"
+10:34.527  blend            | Read blend: "TMP/tmprqd_9u7s/world.blend"
+10:34.905  blend            | Read blend: "TMP/tmpx60ij7bp/world.blend"
+10:35.246  blend            | Read blend: "TMP/tmp478x5p5n/world.blend"
+10:37.948  blend            | Read blend: "TMP/tmpcpk5gwmp/world.blend"
+10:38.274  blend            | Read blend: "TMP/tmp0hb7chbq/world.blend"
+10:38.582  blend            | Read blend: "TMP/tmpk7jku6tp/world.blend"
+10:40.978  blend            | Read blend: "TMP/tmpyqvjxs9j/world.blend"
+10:41.281  blend            | Read blend: "TMP/tmppaxatxrp/world.blend"
+10:41.570  blend            | Read blend: "TMP/tmpc_29rbl7/world.blend"
+10:44.484  blend            | Read blend: "TMP/tmpy32hcvtn/world.blend"
+10:44.877  blend            | Read blend: "TMP/tmpfykhu0wv/world.blend"
+10:45.208  blend            | Read blend: "TMP/tmpadueu3zi/world.blend"
+ok
+test_a_linked_copy_comes_back_with_its_colours_and_its_tie (__main__.Earlier.test_a_linked_copy_comes_back_with_its_colours_and_its_tie) ... ok
 test_a_part_with_other_faces_is_made_again_and_named (__main__.Earlier.test_a_part_with_other_faces_is_made_again_and_named)
 Its new colours can't be put on its old faces one by one. No other part moves. ... ok
 test_another_way_of_building_says_so_and_undo_gives_the_old_file_back (__main__.Earlier.test_another_way_of_building_says_so_and_undo_gives_the_old_file_back) ... ok
@@ -34,9 +64,62 @@ test_no_rafter_hangs_in_a_room (__main__.Inside.test_no_rafter_hangs_in_a_room) 
 test_porches_and_other_roofs_are_whole (__main__.Inside.test_porches_and_other_roofs_are_whole) ... ok
 test_the_ends_of_a_porch_never_lie_in_one_plane_with_those_of_the_roof (__main__.Inside.test_the_ends_of_a_porch_never_lie_in_one_plane_with_those_of_the_roof)
 Two boards in one plane flicker, or render black where they cross. ... ok
+test_a_sky_changed_after_a_step_is_never_deleted (__main__.Sky.test_a_sky_changed_after_a_step_is_never_deleted)
+Undo asks about it. With a yes it makes way, stays in the file, and is named. ... ./addon/gpu_mcp_bridge/ops_editable.py:1860: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(x, q.identifier)
+./addon/gpu_mcp_bridge/ops_editable.py:1860: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(x, q.identifier)
+12:13.552  blend            | Read blend: "TMP/tmpuwv7e8gf/world.blend"
+ok
+test_a_sky_you_kept_outlives_everything (__main__.Sky.test_a_sky_you_kept_outlives_everything) ... 12:13.734  blend            | Read blend: "TMP/tmpxeqm_a4s/world.blend"
+12:13.838  blend            | Read blend: "TMP/tmppzespdmq/world.blend"
+12:13.885  blend            | Read blend: "TMP/tmp3nv2ecf1/world.blend"
+12:13.986  blend            | Read blend: "TMP/tmpe5wysf1t/world.blend"
+12:14.032  blend            | Read blend: "TMP/tmpqbxhms6r/world.blend"
+ok
+test_every_change_to_it_is_asked_about_and_comes_back (__main__.Sky.test_every_change_to_it_is_asked_about_and_comes_back) ... ./tests/whole.py:29: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(x, k)
+./tests/whole.py:29: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(x, k)
+ok
+test_nobody_is_asked_about_a_sky_nobody_touched (__main__.Sky.test_nobody_is_asked_about_a_sky_nobody_touched) ... 12:51.927  blend            | Read blend: "TMP/tmpfey49294/world.blend"
+12:51.976  blend            | Read blend: "TMP/tmpt7ff63zl/world.blend"
+12:52.017  blend            | Read blend: "TMP/tmpy8pzh2eb/world.blend"
+12:52.065  blend            | Read blend: "TMP/tmpb7wzkqe7/world.blend"
+12:52.107  blend            | Read blend: "TMP/tmpfl0e5813/world.blend"
+ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 571.786s
+Ran 32 tests in 771.570s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"
+Info: Saved as "world.blend"

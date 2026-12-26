@@ -8,21 +8,23 @@
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-00:01.437  blend            | Read blend: "TMP/tmpohatf78x/before.blend"
-.....00:04.449  blend            | Read blend: "TMP/tmpohatf78x/between.blend"
-.................../addon/gpu_mcp_bridge/ops_editable.py:1767: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
+00:01.214  blend            | Read blend: "TMP/tmphznku3cm/before.blend"
+.....00:03.687  blend            | Read blend: "TMP/tmphznku3cm/between.blend"
+............/addon/gpu_mcp_bridge/ops_editable.py:1860: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   v = getattr(x, q.identifier)
-.......00:47.977  render           | Saved: 'TMP/tmpohatf78x/options/last/now.png'
-00:48.365  render           | Saved: 'TMP/tmpohatf78x/options/last/narrow.png'
-00:48.755  render           | Saved: 'TMP/tmpohatf78x/options/last/wide.png'
-.......................00:58.207  blend            | Read blend: "TMP/tmpohatf78x/rests.blend"
-00:58.289  blend            | Read blend: "TMP/tmpohatf78x/rests.blend"
-.00:58.939  blend            | Read blend: "TMP/tmpohatf78x/deleted.blend"
-.00:59.207  blend            | Read blend: "TMP/tmpohatf78x/left-open.blend"
-.00:59.479  blend            | Read blend: "TMP/tmpohatf78x/moved/world.blend"
+......../addon/gpu_mcp_bridge/ops_editable.py:1860: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(x, q.identifier)
+.......00:41.328  render           | Saved: 'TMP/tmphznku3cm/options/last/now.png'
+00:41.699  render           | Saved: 'TMP/tmphznku3cm/options/last/narrow.png'
+00:42.063  render           | Saved: 'TMP/tmphznku3cm/options/last/wide.png'
+.......................00:48.561  blend            | Read blend: "TMP/tmphznku3cm/rests.blend"
+00:48.595  blend            | Read blend: "TMP/tmphznku3cm/rests.blend"
+.00:49.163  blend            | Read blend: "TMP/tmphznku3cm/deleted.blend"
+.00:49.357  blend            | Read blend: "TMP/tmphznku3cm/left-open.blend"
+.00:49.610  blend            | Read blend: "TMP/tmphznku3cm/moved/world.blend"
 .......................
 ----------------------------------------------------------------------
-Ran 79 tests in 68.254s
+Ran 79 tests in 57.427s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

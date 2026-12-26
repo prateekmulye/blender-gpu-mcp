@@ -1,9 +1,9 @@
 {
  "suite": "tests/world_same.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/world_same.py",
- "date": "2026-12-26 03:01 UTC",
- "seconds": 573,
- "commit": "458d488cea67",
+ "date": "2026-12-26 05:12 UTC",
+ "seconds": 772,
+ "commit": "0171050efada",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "c49e329935a50d88",
- "product": "4cacfac26584b36d",
+ "tests": "e1358076850cc805",
+ "product": "d44cf5768e87326c",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -25,13 +25,13 @@
   {
    "claim": "41 kinds of work by hand on parts that a style changes or removes, from paint, seams and drivers to copies and deletions: undo, redo and going back each give the whole scene as it stood, and what would go away is asked about",
    "line": "self.assertTrue(asked, \"it went away and nobody was asked\")",
-   "times": 38,
+   "times": 41,
    "checks": []
   },
   {
    "claim": "A copy of a part that a style takes away is never taken for the part itself, through three styles and back",
    "line": "self.same(want)",
-   "times": 9,
+   "times": 21,
    "checks": []
   },
   {
@@ -48,8 +48,8 @@
   },
   {
    "claim": "Random rows of hand work, styles, colors, undo, redo and going back give every earlier scene again, compared whole",
-   "line": "self.same(want, (did, way))",
-   "times": 116,
+   "line": "self.same(want, (did, said, way))",
+   "times": 120,
    "checks": []
   }
  ]
