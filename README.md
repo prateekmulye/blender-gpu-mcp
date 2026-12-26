@@ -112,7 +112,7 @@ Every picture came from tool calls to this server, with no hand edits in Blender
 | Finish | `render`, `style`, `tracking` (camera, moving objects, cut-outs), `video`, `editorial` (edits for Premiere, Resolve and Avid), `interchange`, `handoff` (AI video), `studio` (versioned publishes) |
 | The rest of Blender | `advanced`: any typed setting, modifier, constraint, node or allowed operator |
 
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 310 tools (553 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 310 tools (554 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
 
 **How much of Blender that covers:** [docs/COVERAGE.md](docs/COVERAGE.md) lists what professionals do in every Blender workspace and marks each task as proven or missing.
 

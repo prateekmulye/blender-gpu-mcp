@@ -6,7 +6,7 @@
    "refused": 0
   },
   "add_primitive": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "anim_info": {
@@ -14,27 +14,35 @@
    "refused": 0
   },
   "camera_shots": {
-   "ok": 4,
+   "ok": 5,
    "refused": 5
+  },
+  "checkpoint": {
+   "ok": 1,
+   "refused": 0
   },
   "describe": {
    "ok": 2,
    "refused": 0
   },
   "dragon_act": {
-   "ok": 8,
+   "ok": 9,
    "refused": 11
   },
   "dragon_fire": {
-   "ok": 1,
+   "ok": 4,
    "refused": 1
   },
   "dragon_new": {
-   "ok": 3,
+   "ok": 4,
    "refused": 2
   },
   "keyframe": {
    "ok": 2,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 3,
    "refused": 0
   },
   "markers": {
@@ -57,6 +65,10 @@
    "ok": 1,
    "refused": 0
   },
+  "open_blend": {
+   "ok": 53,
+   "refused": 0
+  },
   "plants_clear": {
    "ok": 9,
    "refused": 2
@@ -70,7 +82,11 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 1,
+   "ok": 20,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 54,
    "refused": 0
   },
   "set_camera": {
@@ -90,8 +106,8 @@
    "refused": 1
   },
   "water_spray": {
-   "ok": 1,
-   "refused": 2
+   "ok": 140,
+   "refused": 4
   }
  }
 }
