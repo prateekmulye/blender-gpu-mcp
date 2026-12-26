@@ -6,8 +6,8 @@
    "refused": 0
   },
   "add_primitive": {
-   "ok": 2,
-   "refused": 0
+   "ok": 3,
+   "refused": 1
   },
   "batch": {
    "ok": 1,
@@ -26,15 +26,19 @@
    "refused": 0
   },
   "render": {
-   "ok": 7,
-   "refused": 1
+   "ok": 8,
+   "refused": 2
   },
   "render_animation": {
-   "ok": 2,
+   "ok": 3,
    "refused": 1
   },
   "save_blend": {
    "ok": 1,
+   "refused": 0
+  },
+  "scene_use": {
+   "ok": 2,
    "refused": 0
   },
   "set_camera": {

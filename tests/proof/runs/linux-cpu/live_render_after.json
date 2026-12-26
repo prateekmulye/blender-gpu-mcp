@@ -1,9 +1,9 @@
 {
  "suite": "tests/live_render_after.py",
  "command": "python3 tests/live_render_after.py target/release/blender-gpu-mcp",
- "date": "2026-12-26 02:03 UTC",
- "seconds": 92,
- "commit": "ff038184989c",
+ "date": "2026-12-26 03:33 UTC",
+ "seconds": 128,
+ "commit": "fe0243c78352",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "d4e76a0bdb6f6738",
- "product": "1e3c671403bdb7d8",
- "calls": 21,
- "refused": 2,
+ "tests": "9c475572d2f109d4",
+ "product": "95396859debd0fe0",
+ "calls": 26,
+ "refused": 4,
  "claims": [
   {
    "claim": "A sequence or a pack for a video model shows the right moments also when the timeline plays as it begins",
@@ -61,6 +61,18 @@
   {
    "claim": "A pack for a video model leaves the scene its own samples",
    "line": "check(\"a pack for a video model leaves the scene its own samples\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "While a sequence is rendered, the time left is never more than the pictures still to come can take",
+   "line": "check(\"the time left is never more than the pictures still to come can take\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "After the window was turned to another scene the assistant's next change is refused once and names both scenes",
+   "line": "check(\"after the window was turned to another scene a render is refused once, by name\"",
    "times": 1,
    "checks": []
   }
