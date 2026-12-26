@@ -129,6 +129,8 @@ def _built(like, b, row):
         s["door"] = row["door"][like["door"] == "barn"]
     if b.get("roof") is None and "roof" in row and (like["roof"] not in ("flat", "shed") or row["roof"] == "flat"):
         s["roof"] = row["roof"]
+    if s["frame"] in ("masonry", "plain") and b.get("inset") is None:  # only a frame can carry a storey that hangs over the one below
+        s["inset"] = max(s["inset"], 0.0)
     if s["roof"] == "shed":  # one slope over the whole depth: steep or bent it would tower
         for k in ("pitch", "curve", "lift"):
             s[k] = like[k] if b.get(k) is None else s[k]
@@ -181,7 +183,7 @@ class Plan:
         self.stack = 1.05 if s["brackets"] else 0.0  # brackets lift the roof off the wall
         self.plate = self.floor + self.storeys * self.high + self.stack
         self.door_bay = self._door_bay()
-        self.ledges = bool(row) and self.inset > 0 and not s["skirts"]  # what an upper storey that steps in leaves open
+        self.ledges = self.inset > 0 and not s["skirts"]  # what an upper storey that steps in leaves open
         self.inside = None
         if b.get("inside") in ("rooms", "furnished"):
             from .room_math import Inside

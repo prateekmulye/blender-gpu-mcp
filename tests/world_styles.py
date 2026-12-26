@@ -297,7 +297,12 @@ class Construction(Case):
             self.assertTrue(r["changed"], (name, r))
             self.assertEqual(co(part("ground")).tobytes(), ground, name)
             np.testing.assert_array_equal(field(part("ground"), "path", 1, "value"), way)
-            self.assertEqual(self.lots(), lots, name)
+            if name in ("stone", "adobe"):  # only a frame can carry an upper floor that hangs over: it stands flush there
+                for k, (at, turn, level, _, built, _, doors) in self.lots().items():
+                    self.assertEqual((at, turn, level, built[:5], built[6], doors), (*lots[k][:3], lots[k][4][:5], lots[k][4][6], lots[k][6]), (name, k))
+                    self.assertEqual(built[5], max(lots[k][4][5], 0), (name, k))
+            else:
+                self.assertEqual(self.lots(), lots, name)
             now = self.holes()
             self.assertEqual({k for k in now if not k.startswith("town")}, {k for k in holes if not k.startswith("town")}, name)
             for k in now:
@@ -622,6 +627,40 @@ class Bodies(unittest.TestCase):
     def test_large_ones(self):
         self.look(("house", "workshop", "shop", "apartment"))
 
+    def test_no_piece_hangs_in_the_air(self):
+        for s in B.STYLES:
+            for way in (None, *B.CONSTRUCTIONS):
+                for more in ({}, {"storeys": 2, "inset": 0.5}):
+                    with self.subTest(style=s, construction=way, **more):
+                        self.assertEqual(Body(style=s, construction=way, **more).loose(), [])
+
+    def test_where_a_storey_steps_in_no_two_faces_lie_in_one_plane(self):
+        for s in ("house", "cottage", "workshop", "townhouse"):
+            for way in (None, *B.CONSTRUCTIONS):
+                for inset in (0.3, 0.6):
+                    with self.subTest(style=s, construction=way, inset=inset):
+                        b = Body(style=s, construction=way, storeys=2, inset=inset)
+                        self.assertEqual({k: v for k, v in b.doubled(same=True).items() if v > 0.07}, {})
+                        back = {k: v for k, v in b.inside_out().items() if not k[0].endswith((".tiles", ".frame", ".ridge")) and k[1] != "wall" or v > 90}  # the flowers on a sill are single leaves
+                        self.assertLess(sum(back.values()), 12, back)
+
+    def test_walls_that_carry_themselves_do_not_hang_over(self):
+        for way in ("stone", "adobe"):
+            self.assertEqual(Body(style="house", construction=way).plan.inset, 0, way)
+            self.assertEqual(Body(style="house", construction=way, inset=-0.2).plan.inset, -0.2, way)  # asked for by name
+        self.assertEqual(Body(style="house", construction="timber_frame").plan.inset, -0.28)
+
+    def test_the_corners_of_a_hull_are_closed(self):
+        for s in ("house", "temple"):
+            b = Body(style=s, construction="hull")
+            for st in range(b.plan.storeys):
+                a, c = b.plan.half(st)
+                for x, y in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+                    d = mathutils.Vector((-x, -y, 0)).normalized()
+                    at = mathutils.Vector((x * a, y * c, b.plan.floor + (st + 0.5) * b.plan.high))
+                    hit = b.tree.ray_cast(at - d * 0.6, d)
+                    self.assertGreater((hit[0] - at).dot(-d), 0.1, (s, st, x, y))
+
 
 class Palette(Case):
     PLACE = {**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 8]}], "layers": [{"id": "oaks", "kind": "oak", "count": 4}, {"id": "cherry", "kind": "blossom", "count": 2}, {"id": "turf", "kind": "grass", "density": 0.3}, {"id": "stones", "kind": "rock", "count": 9}]}
@@ -674,6 +713,16 @@ class Density(Case):
         ids = np.empty(len(o.data.vertices), np.int32)  # too large for a float to tell apart
         o.data.attributes["id"].data.foreach_get("value", ids)
         return dict(zip(ids.tolist(), co(o).round(4).tolist())) if len(o.data.vertices) else {}
+
+    def test_thicker_than_plants_can_stand_is_said(self):
+        make(**self.PLACE)
+        self.assertNotIn("as thick as", " ".join(change(style={"density": 1.2})["notes"]))
+        make(**{**LAND, "layers": [{"id": "ferns", "kind": "fern", "density": 0.2, "spacing": 1.5}]})
+        says = " ".join(change(style={"density": 3})["notes"])
+        self.assertRegex(says, r"ferns .*as thick as .*1\.5 m")
+        self.assertRegex(says, r"0\.\d+ .*instead of 0\.6")
+        self.assertIn("as thick as", " ".join(change(style={"density": 4})["notes"]))
+        self.assertNotIn("as thick as", " ".join(change(style={"palette": "sand"})["notes"]))
 
     def test_fewer_are_some_of_the_same(self):
         make(**self.PLACE)
@@ -798,13 +847,19 @@ class Mood(Case):
     def test_morning_and_evening_are_two_different_lights(self):
         """The morning is higher, whiter and stronger, so nobody takes one for the other."""
         make(**self.PLACE)
-        sun = lambda: (part("light.sun").data.energy, part("light.sun").data.color[2] / part("light.sun").data.color[0], (part("light.sun").matrix_world.to_3x3() @ mathutils.Vector((0, 0, 1))).z)
+        sun = lambda: (part("light.sun").data.energy, part("light.sun").data.color[2] / part("light.sun").data.color[0], (part("light.sun").matrix_world.to_3x3() @ mathutils.Vector((0, 0, 1))).z, *(part("light.sun").matrix_world.to_3x3() @ mathutils.Vector((0, 0, 1))).to_2d().normalized())
         change(style={"mood": "clear_morning"})
         morning = sun()
         change(style={"mood": "golden_evening"})
         evening = sun()
         self.assertGreater(morning[1], 1.3 * evening[1])
         self.assertGreater(morning[2], 1.3 * evening[2])
+        self.assertGreater(morning[3], 0.8)
+        self.assertLess(evening[3], -0.8)  # it rises in the east and sets in the west, with north along Y
+        change(style={"mood": "desert_noon"})
+        self.assertLess(sun()[4], -0.3)  # and stands in the south at noon
+        change(style={"mood": "golden_evening"}, light={"direction": 100})
+        self.assertGreater(sun()[3], 0.8)
 
     def test_orbit_is_a_black_sky_with_stars(self):
         make(buildings=[{"id": "lab", "style": "workshop", "at": [0, 0], "inside": "furnished"}], style={"construction": "hull", "palette": "station", "mood": "orbit"})

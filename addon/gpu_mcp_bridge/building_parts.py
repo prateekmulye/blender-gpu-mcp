@@ -211,6 +211,16 @@ def wall(p, side, st):
     return k
 
 
+def _rib(k, lo, hi, outline, tint):
+    """An upright rib: outline(d) is its plan where it stands d out of the wall."""
+    up = min(0.24, (hi - lo) / 3)
+    rings = [[(*xy, z) for xy in outline(d)] for z, d in ((lo, 0.03), (lo + up, 0.17), (hi - up, 0.17), (hi, 0.03))]
+    n, m = len(rings[0]), len(rings)
+    co, slot = [v for r in rings for v in r], k.m("timber")
+    k.add(co, [range(n - 1, -1, -1), range((m - 1) * n, m * n)], slot=slot, tint=tint)
+    k.add(co, [(i * n + j, i * n + (j + 1) % n, i * n + n + (j + 1) % n, i * n + n + j) for i in range(m - 1) for j in range(n)], slot=slot, tint=tint)
+
+
 def timbers(p, side, st):
     """What carries a wall of one storey and shows on it: sill, head, posts and braces, or a tie beam between columns."""
     s, k = p.s, Kit()
@@ -242,10 +252,11 @@ def timbers(p, side, st):
             if s["frame"] == "steel":  # two flanges with a web between them
                 k.block(px - w / 2, px + w / 2, y - 0.045, y - 0.03, lo, hi, "timber", c)
                 k.block(px - 0.012, px + 0.012, y - 0.03, 0.0, lo, hi, "timber", c * 0.8)
-            else:  # a rib that tapers outwards
-                z0, z1 = lo, hi
-                pts = [(px + q * (w / 2 if yy == 0 else w * 0.28), yy, z) for z in (z0, z1) for q, yy in ((-1, 0.0), (-1, -0.17), (1, -0.17), (1, 0.0))]
-                k.add(pts, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 4, 5, 1)[::-1], (1, 5, 6, 2)[::-1], (2, 6, 7, 3)[::-1]], slot=k.m("timber"), tint=c)
+            elif 0 < i < len(x) - 1:  # a rib that tapers outwards, and runs into the band above and below it
+                _rib(k, lo - 0.03, hi + 0.03, lambda d, px=px: [(px - w / 2, 0.0), (px - w * 0.28, -d), (px + w * 0.28, -d), (px + w / 2, 0.0)], c)
+            elif side in ("front", "back"):  # one bent rib round the corner, for both walls
+                q = 1 if i else -1
+                _rib(k, lo - 0.03, hi + 0.03, lambda d, q=q: [(q * u, v) for u, v in ((half - w, 0.0), (half - w * 0.78, -d), (half + d * 0.4, -d), (half + d, -d * 0.4), (half + d, w * 0.78), (half, w))][::q], c)
         for i in range(len(ks)):
             h = p.opening(side, st, i)
             if h and h["hi"] + 0.1 < hi and s["frame"] == "steel":
@@ -459,9 +470,13 @@ def window(p, side, st, h):
     k.block(-w - 0.08, w + 0.08, -0.09, y, -0.05, 3 * PROUD, "board", frame)
     if kit == "shutter" or s["shutters"]:
         c = p.colors["door"] if s["shutters"] else p.colors["wall"] * 1.15
-        for sgn in (-1, 1):
+        _half, _out, x, ks = p.side(side, st)
+        i = ks.index(h["k"])
+        for sgn, room in ((-1, h["at"] - x[i]), (1, x[i + 1] - h["at"])):
             x0 = sgn * (w + 0.02)
-            q = w * 0.98 / 3
+            q = min(w * 0.98, room - w - 0.03) / 3  # in a narrow bay they are narrower, so that they do not hang into the next one
+            if q < 0.04:
+                continue
             for i in range(3):
                 a, b = sorted((x0 + sgn * i * q, x0 + sgn * ((i + 1) * q - 0.012)))
                 k.block(a, b, -0.085, -0.055, 0.0, t, "board", _shade(c, *tag, sgn, i, spread=0.2))
@@ -722,6 +737,7 @@ def deck(p, form, small):
     k, c = Kit(), p.colors["wood"]
     under = c * 0.8 if not small else c
     sweep, coat = form.curve > 0, COAT.get(p.s["cover"], "tile")  # a roof that bends the other way is a vault, without the gilt and close rafters
+    edge = c if sweep or p.way == "stone" else p.colors["trim"]  # the trim of a stone house is stone, which no board is
     cloth = p.s["cover"] == "cloth"
     t = 0.02 if cloth else THICK
     for f in form.faces:
@@ -751,7 +767,7 @@ def deck(p, form, small):
             k.sheet(np.stack([top + back, top + back - UP * drop[:, None]]), "cloth", tone, flip=True)
             continue
         board = 0.2 if not sweep else 0.17
-        k.sheet(np.stack([top + UP * z, top - UP * board]), "timber", p.colors["trim"] if not sweep else c)
+        k.sheet(np.stack([top + UP * z, top - UP * board]), "timber", edge)
         inn = form.point(f, q * (1 - 0.05 / f.half), np.full(len(q), 0.05))
         k.sheet(np.stack([top - UP * board, inn - UP * board]), "timber", c)
         k.sheet(np.stack([inn - UP * board, inn]), "timber", c)
@@ -760,7 +776,7 @@ def deck(p, form, small):
         if form.kind == "shed":  # its high edge is open to the back, so a board closes it
             q = np.array([-1.0, 1.0]) * f.bands[-1][3]
             end = form.point(f, q, np.full(2, f.deep))
-            k.sheet(np.stack([end + UP * 0.02, end - UP * board]), "timber", p.colors["trim"], flip=True)
+            k.sheet(np.stack([end + UP * 0.02, end - UP * board]), "timber", edge, flip=True)
             inn = form.point(f, q, np.full(2, f.deep - 0.05))
             k.sheet(np.stack([end - UP * board, inn - UP * board]), "timber", c, flip=True)
             k.sheet(np.stack([inn - UP * board, inn]), "timber", c, flip=True)
@@ -791,7 +807,7 @@ def deck(p, form, small):
                 if form.across:
                     along = np.array([0, along[0], 0])
                 tall = 0.26 if not cloth else 0.05
-                tone = p.colors["trim"] if not sweep else c
+                tone = edge
                 e[0] -= (e[1] - e[0]) / np.linalg.norm((e[1] - e[0])[:2]) * PROUD  # its foot in front of the board along the eave
                 run = np.gradient(e, axis=0)
                 high = np.abs(tall / 2 * np.linalg.norm(run, axis=1) / np.maximum(np.linalg.norm(run[:, :2], axis=1), 1e-6))[:, None] * UP
@@ -1207,11 +1223,17 @@ def ledge(p, st):
     k = Kit()
     (a, c), (x, y) = p.half(st), p.half(st + 1)
     z, mat = p.floor + (st + 1) * p.high, SKIN[p.s["walls"]]
+    mat, tone = ("timber", p.colors["wood"]) if mat in ("wall", "board") else (mat, p.colors["roof"])
     a, c = a - 0.05, c - 0.05  # clear of the faces of the wall it lies on
     for r in ((-a, -c, a, -y), (-a, y, a, c), (-a, -y, -x, y), (x, -y, a, y)):
-        k.block(r[0], r[2], r[1], r[3], z - 0.12, z + 0.02, mat, p.colors["roof"])
+        k.block(r[0], r[2], r[1], r[3], z - 0.12, z + 0.02, mat, tone)
+    if p.s["frame"] != "plain":  # a course that closes the top of the wall and of the beam or moulding before it
+        out, inn = 0.05 + {"masonry": 0.14, "columns": 0.16}.get(p.s["frame"], 0.075), min(0.12, p.inset)
+        u, v, i, j = a + out, c + out, a - inn, c - inn
+        for r in ((-u, -v, u, -j), (-u, j, u, v), (-u, -j, -i, j), (i, -j, u, j)):
+            k.block(r[0], r[2], r[1], r[3], z - 0.03, z + 0.035, mat, tone * 0.9)
     if p.inset > 0.45:
-        _low_wall(k, (-a - 0.05, -c - 0.05, a + 0.05, c + 0.05), 0.2, z, 0.36, mat, p.colors["wall"])
+        _low_wall(k, (-a - 0.05, -c - 0.05, a + 0.05, c + 0.05), 0.2, z, 0.36, SKIN[p.s["walls"]], p.colors["wall"])
     return k
 
 
@@ -1239,10 +1261,10 @@ def chimney(p, form, at=None):
 
 
 def sign(p):
-    """A board that hangs from an iron arm beside the door."""
+    """A board that hangs from an iron arm beside the door. The arm is let into the wall, 5 cm behind the origin."""
     k, iron = Kit(), (0.015, 0.015, 0.017)
-    k.beam((0, 0, 0), (0, -0.95, 0), 0.03, 0.035, "gilt", iron)
-    k.beam((0, 0, -0.42), (0, -0.6, -0.02), 0.022, 0.025, "gilt", iron)
+    k.beam((0, 0.09, 0), (0, -0.95, 0), 0.03, 0.035, "gilt", iron)
+    k.beam((0, 0.09, -0.483), (0, -0.6, -0.02), 0.022, 0.025, "gilt", iron)
     for y in (-0.38, -0.84):
         k.beam((0, y, -0.02), (0, y, -0.14), 0.012, 0.012, "gilt", iron)
     _c = p.colors["trim"]
@@ -1261,7 +1283,7 @@ def counter(p):
     k, c = Kit(), p.colors["wood"]
     w, y = p.w / 2 - 0.15, -p.d / 2 + 0.35
     k.block(-w, w, y - 0.38, y + 0.38, 0.82, 0.88, "board", c * 1.1)
-    k.sheet(np.array([[(-w, y - 0.4, 0.86), (w, y - 0.4, 0.86)], [(-w, y - 0.41, 0.3), (w, y - 0.41, 0.3)]]), "cloth", p.colors["trim"])
+    k.sheet(np.array([[(-w, y - 0.38, 0.86), (w, y - 0.38, 0.86)], [(-w, y - 0.41, 0.3), (w, y - 0.41, 0.3)]]), "cloth", p.colors["trim"])
     for sx in (-1, 1):
         for sy in (-1, 1):
             k.beam((sx * (w - 0.1), y + sy * 0.3, 0), (sx * (w - 0.1), y + sy * 0.3, 0.82), 0.07, 0.07, "timber", c)

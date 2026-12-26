@@ -127,9 +127,9 @@ class Body:
             out.setdefault(top(f[0]), []).append(n)
         return list(out.values())
 
-    def loose(self, gap=0.004):
+    def loose(self, gap=0.04):
         """What touches nothing that leads to the ground: the part, where the piece is, and how far it is from the next one."""
-        some = self.pieces()
+        some = [fs for fs in self.pieces() if len(fs) > 1]  # a single leaf in a flower box has no stem
         trees, lo, hi = [], [], []
         for fs in some:
             used = sorted({i for f in fs for i in self.faces[f]})

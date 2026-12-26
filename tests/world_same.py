@@ -162,6 +162,7 @@ HANDS = {
     "parent": lambda o: setattr(o, "parent", _link(bpy.data.objects.new("Rig", None))), "uv": lambda o: setattr(o.data.uv_layers.new(name="Mine").uv[2], "vector", (0.3, 0.4)),
     "crease": lambda o: setattr(o.data.attributes.new("crease_edge", "FLOAT", "EDGE").data[3], "value", 0.8), "seam": lambda o: setattr(o.data.edges[4], "use_seam", True),
     "sharp": lambda o: setattr(o.data.edges[4], "use_edge_sharp", not o.data.edges[4].use_edge_sharp), "keyframes": _keyed, "constraint": _limit, "slot material": _slot,
+    "data named as the world names its own": lambda o: [setattr(o.data.attributes.new(k, "FLOAT", "POINT").data[2], "value", 0.7) for k in ("wear", "flow", "depth", "legs")],
     "own copy of a material": _own_material, "own copy with its name": lambda o: _own_material(o, None),
     "scale": lambda o: setattr(o, "scale", (1.1, 1, 1)), "turn": lambda o: setattr(o.rotation_euler, "z", 0.1), "delta": lambda o: setattr(o, "delta_location", (0, 0, 0.2)),
     "copy": _copy, "linked copy": lambda o: _copy(o, True), "delete": lambda o: bpy.data.objects.remove(o)}
@@ -286,6 +287,31 @@ class Byhand(Case):
                     if not [k for k in answer("keep", undo=True)["asked"] if k.startswith(ident + ":")]:
                         now = H.whole(part(ident)) if ident in ours() else {}
                         self.assertEqual({k: now.get(k) for k in added}, added, "lost without a question")
+
+    def test_what_you_kept_when_a_step_was_undone_is_taken_in_again(self):
+        adobe = built("adobe")
+        for again in ({"redo": True}, {"change": adobe}):
+            with self.subTest(again=again):
+                new(buildings=[{"id": "a", "at": [0, 0], "style": "cottage"}], style={"construction": "timber_frame"})
+                answer("take", change=adobe)
+                HANDS["material"](part("a.roof.flat"))
+                bpy.context.view_layer.update()
+                before = H.scene()
+                self.assertEqual(answer("keep", undo=True)["asked"], {"a.roof.flat:remove": "keep"})
+                self.assertIn("World a roof flat", bpy.data.objects)
+                self.assertEqual(answer("keep", **again)["asked"], {"a.roof.flat:stands": "keep"})
+                self.same(before, again)
+
+    def test_an_instance_of_a_building_shows_it_again_when_it_comes_back(self):
+        new(**TWO)
+        house = part("a.front.1.wall").users_collection[0]
+        mine = _link(bpy.data.objects.new("My second house", None))
+        mine.instance_type, mine.instance_collection = "COLLECTION", house
+        said = answer("keep", change={"buildings": [{"id": "a", "remove": True}]})
+        self.assertTrue(said["changed"])
+        answer("keep", undo=True)
+        self.assertIsNotNone(mine.instance_collection)
+        self.assertIn(part("a.front.1.wall").name, mine.instance_collection.all_objects)
 
     def test_two_roofs_in_one_place_are_asked_about(self):
         new(buildings=[{"id": "a", "at": [0, 0], "style": "cottage"}])
@@ -607,8 +633,6 @@ class Histories(Case):
                 got, back, forth = answer(said, back_to=r.choice(past)["revision"]), {"undo": True}, {"redo": True}
             elif past:
                 got, back, forth = answer(said, undo=True), {"redo": True}, {"undo": True}
-                if lost(got):
-                    continue  # it was asked about work by hand and answered, so the way forward is another
             else:
                 continue
             if not got["changed"]:
@@ -617,7 +641,8 @@ class Histories(Case):
             after = H.scene()
             for way, want in ((back, before), (forth, after)):
                 answer(said, **way)
-                self.same(want, (did, way))
+                if want is after or not (said == "take" and lost(got)):  # work that was given up does not come back with a step that never knew it
+                    self.same(want, (did, said, way))
 
     def test_every_step_can_be_walked_back_and_forth(self):
         for seed in range(12):
