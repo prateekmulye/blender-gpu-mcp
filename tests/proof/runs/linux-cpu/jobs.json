@@ -1,9 +1,9 @@
 {
  "suite": "tests/jobs.py",
  "command": "python3 tests/jobs.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-25 09:11 UTC",
- "seconds": 178,
- "commit": "475e616ce19e",
+ "date": "2026-12-26 05:21 UTC",
+ "seconds": 184,
+ "commit": "18074c8cbebe",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,8 +12,8 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "39c298bd0d0be078",
- "product": "1a06223189fc6630",
- "calls": 138,
+ "product": "6872613028c13cbc",
+ "calls": 118,
  "refused": 9,
  "claims": [
   {

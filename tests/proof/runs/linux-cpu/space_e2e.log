@@ -62,30 +62,30 @@ ok  save_blend: {"output":"look12.blend"}
 ok  space_fly: {"camera":"Shot cam","ease":"approach","ends_off_by":"0 nm","frames":[1,60],"marker":"Descent","place":"Descent"}
 ok  save_blend: {"output":"look13.blend"}
 ok  set_timeline: {"fps":24,"frame":1,"frame_end":60,"frame_start":1}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"home1.png","samples":16,"seconds":1.643,"size":[480,270]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"home1.png","samples":16,"seconds":1.734,"size":[480,270]}
 ok  set_timeline: {"fps":24,"frame":30,"frame_end":60,"frame_start":1}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"home30.png","samples":16,"seconds":1.818,"size":[480,270]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"home30.png","samples":16,"seconds":2.293,"size":[480,270]}
 ok  set_timeline: {"fps":24,"frame":40,"frame_end":60,"frame_start":1}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"home40.png","samples":16,"seconds":1.645,"size":[480,270]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"home40.png","samples":16,"seconds":2.638,"size":[480,270]}
 ok  set_timeline: {"fps":24,"frame":58,"frame_end":60,"frame_start":1}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"home58.png","samples":16,"seconds":1.992,"size":[480,270]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"home58.png","samples":16,"seconds":2.185,"size":[480,270]}
 ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"6371.04 km","place":"Planet","smallest_step_in_blender":"500 mm"}],"origins":[{"at_m":["700","-300","40"],"place":"Port"}]}
 ok  save_blend: {"output":"look14.blend"}
 ok  set_timeline: {"fps":24,"frame":1,"frame_end":60,"frame_start":1}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"away1.png","samples":16,"seconds":1.447,"size":[480,270]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"away1.png","samples":16,"seconds":1.641,"size":[480,270]}
    origin moved 760 m, frame 1 {'share': 0.0, 'most': 0.0}
 ok  set_timeline: {"fps":24,"frame":30,"frame_end":60,"frame_start":1}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"away30.png","samples":16,"seconds":1.793,"size":[480,270]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"away30.png","samples":16,"seconds":2.735,"size":[480,270]}
    origin moved 760 m, frame 30 {'share': 7.71604938271605e-06, 'most': 6.999999523162842}
 ok  set_timeline: {"fps":24,"frame":40,"frame_end":60,"frame_start":1}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"away40.png","samples":16,"seconds":2.234,"size":[480,270]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"away40.png","samples":16,"seconds":2.399,"size":[480,270]}
    origin moved 760 m, frame 40 {'share': 1.54320987654321e-05, 'most': 10.999999046325684}
 ok  set_timeline: {"fps":24,"frame":58,"frame_end":60,"frame_start":1}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"away58.png","samples":16,"seconds":2.238,"size":[480,270]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"away58.png","samples":16,"seconds":2.535,"size":[480,270]}
    origin moved 760 m, frame 58 {'share': 5.401234567901235e-05, 'most': 10.999999046325684}
 ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"1044.038 km","place":"Descent","smallest_step_in_blender":"62.5 mm"},{"from_origin":"6455.977 km","place":"Planet","smallest_step_in_blender":"500
 ok  set_timeline: {"fps":24,"frame":58,"frame_end":60,"frame_start":1}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"lost58.png","samples":16,"seconds":2.378,"size":[480,270]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"lost58.png","samples":16,"seconds":2.426,"size":[480,270]}
    1,000 km from the origin {'share': 0.028950617283950618, 'most': 160.0}
 ok  space_info: {"axes":"Port","cameras":[{"camera":"Shot cam","mend":"space_origin {\"cuts\":[{\"frame\":25,\"place\":\"Port\"}]}","place":"Descent","rounding_in_pixels":19.263,"worst":{"frame":60,"place":"Port"}}],
 ok  space_place: {"at_m":["30000000","5000000","0"],"from_origin":"24749.836 km","in":"Planet","made":true,"marker":"Moon","place":"Moon","radius":"1737 km","smallest_step_in_blender":"2 m"}
@@ -97,20 +97,20 @@ ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23547.50
 ok  render_settings: {"fps":24,"frames":[1,60],"look":"None","set":["motion_blur"],"view":"AgX"}
 ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23547.501 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"23547.498 km","place":"Moon watch","smallest_step_in_blender":"2 m"
 ok  set_timeline: {"fps":24,"frame":49,"frame_end":60,"frame_start":1}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"one49.png","samples":16,"seconds":3.562,"size":[480,270]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"one49.png","samples":16,"seconds":2.746,"size":[480,270]}
 ok  set_timeline: {"fps":24,"frame":50,"frame_end":60,"frame_start":1}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"one50.png","samples":16,"seconds":2.786,"size":[480,270]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"one50.png","samples":16,"seconds":2.101,"size":[480,270]}
 ok  set_timeline: {"fps":24,"frame":51,"frame_end":60,"frame_start":1}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"one51.png","samples":16,"seconds":2.916,"size":[480,270]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"one51.png","samples":16,"seconds":2.825,"size":[480,270]}
 ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23547.804 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"23547.801 km","place":"Moon watch","smallest_step_in_blender":"2 m"
 ok  set_timeline: {"fps":24,"frame":49,"frame_end":60,"frame_start":1}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"cut49.png","samples":16,"seconds":3.359,"size":[480,270]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"cut49.png","samples":16,"seconds":2.39,"size":[480,270]}
    origin changes at frame 50, with motion blur, frame 49 {'share': 0.00022376543209876544, 'most': 13.00000286102295}
 ok  set_timeline: {"fps":24,"frame":50,"frame_end":60,"frame_start":1}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"cut50.png","samples":16,"seconds":2.76,"size":[480,270]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"cut50.png","samples":16,"seconds":2.558,"size":[480,270]}
    origin changes at frame 50, with motion blur, frame 50 {'share': 0.0002160493827160494, 'most': 12.999999046325684}
 ok  set_timeline: {"fps":24,"frame":51,"frame_end":60,"frame_start":1}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"cut51.png","samples":16,"seconds":2.54,"size":[480,270]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"cut51.png","samples":16,"seconds":2.862,"size":[480,270]}
    origin changes at frame 50, with motion blur, frame 51 {'share': 2.3148148148148147e-05, 'most': 7.999999523162842}
 ok  space_info: {"axes":"Port","cameras":[{"camera":"Shot cam","place":"Descent","rounding_in_pixels":0.009},{"camera":"Moon cam","mend":"space_origin {\"place\":\"Base\"}","place":"Moon watch","rounding_in_pixels":4
 ok  space_origin: {"axes":"Base","only_good_from_afar":[{"from_origin":"23547.5 km","place":"Descent","smallest_step_in_blender":"2 m"},{"from_origin":"28701.867 km","place":"Planet","smallest_step_in_blender":"2 m"},{
@@ -174,7 +174,7 @@ ok  save_blend: {"output":"shot2.blend"}
 ok  open_blend: {"camera":"Shot cam","missing_images":[],"missing_linked_files":[],"objects":19,"scene":"Scene","worlds_you_can_edit":[]}
 err space_origin: the keys on "Descent" (place Descent) were changed by hand, and this would write over them. To keep that motion, key the objects inside the place instead; to give it up, call space_origin with anyway 
 ok  space_origin: {"axes":"Port","moved_by_hand":["Descent"],"note":"Places somebody moved in Blender kept that: their true positions follow it.","only_good_from_afar":[{"from_origin":"23547.501 km","place":"Base","sma
-ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798190600,"engines":{"bevy":"asset_server.loa
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798263116,"engines":{"bevy":"asset_server.loa
 ok  usd_export: {"animated":false,"bytes":6288,"default_prim":"root","fps":24,"meters_per_unit":1,"object_count":3,"objects":["Antenna","Hull","Quay"],"objects_missing":[],"output":"port.usdc","prims":{"Material":2,"
    antenna to quay 6.084461998546559 {'glb': 6.084462031049109, 'sdc': 6.084462031049109}
 ok  rigid_body: {"objects":["Dome"],"shape":"convex_hull","type":"active","world_frames":[1,250]}

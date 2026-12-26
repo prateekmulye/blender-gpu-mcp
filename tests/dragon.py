@@ -16,7 +16,7 @@ os.makedirs(ws)
 
 class Server:
     def __init__(self):
-        self.p = subprocess.Popen([exe, "serve", "--workspace", ws, "--no-resume", "--toolsets", "core,dragon,render,animation,advanced,modeling,video"],
+        self.p = subprocess.Popen([exe, "serve", "--workspace", ws, "--no-resume", "--toolsets", "core,dragon,render,animation,advanced,modeling,video,editable"],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env={**os.environ, "BGMCP_HEADLESS": "1"})
         self.n = 0
         self.rpc("initialize", {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "dragon-check", "version": "0"}})
@@ -87,6 +87,8 @@ keys = s("anim_info", object="Leaper")["object"]["shape_keys"]        # new keys
 assert all(keys[k] == 0 for k in ("Bite 1", "Bite 2", "Bite 3")), keys
 assert again == act, "the same score must give the same flight"
 s("dragon_fire", dragon="Long", from_t=9.5, to_t=10.4)
+plain, thins = (s("dragon_fire", dragon="Long", from_t=1, to_t=2, name=k, **a)["frames"] for k, a in (("Torn", {}), ("Thinning", {"fade": 1})))
+assert plain[0] == thins[0] and thins[1] - plain[1] == 24, (plain, thins)          # a second longer
 s("dragon_fire", ok=False, dragon="Long", from_t=3, to_t=2, name="Backward")
 
 # ---- what an artist made is never taken for a fish, and an action of theirs is never thrown away
@@ -133,6 +135,18 @@ wet = s("water_spray", name="Splash", water_level=W, splashes=[{"t": 11.4, "at":
 assert wet["splashes"][0]["drops"] == 500 and 0 < wet["splashes"][1]["drops"] <= 800, wet
 s("water_spray", ok=False, name="Splash", splashes=[{"t": 1, "at": [0, 0, W]}])
 s("water_spray", ok=False, name="Air", splashes=[{"t": 1, "object": "Long", "bone": "wing"}])
+hit = {"t": 11.4, "at": [4, -7.5, W], "drops": 4000, "hard": 12, "width": 2}
+plain = s("water_spray", name="Fall", water_level=W, splashes=[hit])["splashes"][0]
+assert plain["drop_mm"][0] < plain["drop_mm"][1] < 26, plain           # a hard splash throws no balls unless asked to
+big = s("water_spray", name="Fall", water_level=W, replace=True, splashes=[{**hit, "largest": 5}])["splashes"][0]
+fine = s("water_spray", name="Fall", water_level=W, replace=True, splashes=[{**hit, "largest": .01, "haze": 1, "haze_seconds": 2}])
+low = fine["splashes"][0]
+assert big["drop_mm"][1] > 40 and low["drop_mm"][1] <= 10 and low["haze"] == "Fall Haze 1", (big, low)
+assert low["frames"][1] - low["frames"][0] == 48, low            # two seconds at 24 a second
+again = s("water_spray", name="Fall", water_level=W, replace=True, splashes=[hit])
+assert "Fall Haze 1" not in json.dumps(s("list_objects")), "the vapour of a replaced spray stayed"
+assert again["frames"] == fine["frames"], (again, fine)            # a smaller drop keeps its flight
+s("water_spray", ok=False, name="Trail", splashes=[{"t": 1, "object": "Long", "haze": 1}])
 s("mesh_from_data", name="Tufts", vertices=[[x, y, 0] for x in range(-30, 31, 10) for y in range(-30, 31, 10)])
 under = s("plants_clear", plants="Tufts", under="Lake", only_count=True)
 assert 9 <= under["would_clear"] <= 25 and under["would_clear"] + under["left"] == 49, under     # 9 well inside the lake, 16 more on its rim
@@ -191,4 +205,256 @@ names = sorted(os.listdir(os.path.join(ws, "reel")))
 assert len(names) == 4, names
 sizes = [os.path.getsize(os.path.join(ws, "reel", n)) for n in names]
 assert min(sizes) > 10_000 and len(set(sizes)) == 4, sizes
+
+
+# ---- what a person does to the file by hand, in plain Blender, between two calls
+def hand(code):
+    """Save, run lines in Blender itself, open again. Returns what the lines put into `out`."""
+    s("save_blend", output="hand.blend")
+    lines = f"import bpy, json\nD, out = bpy.data, {{}}\n{code}\nbpy.ops.wm.save_mainfile()\nprint('OUT' + json.dumps(out))\n"
+    with open(os.path.join(ws, "hand.py"), "w") as f:
+        f.write(lines)
+    r = subprocess.run([os.environ["BLENDER_PATH"], "-b", os.path.join(ws, "hand.blend"), "--python-exit-code", "1", "--python", os.path.join(ws, "hand.py")], capture_output=True, text=True)
+    got = [x for x in r.stdout.splitlines() if x.startswith("OUT")]
+    assert r.returncode == 0 and got, r.stdout[-1500:] + r.stderr[-1500:]
+    s("open_blend", path="hand.blend")
+    return json.loads(got[-1][3:])
+
+
+LOOK = """
+for o in D.objects:
+    a = o.animation_data and o.animation_data.action
+    out[o.name] = [[m.name for m in getattr(o.data, 'materials', []) if m], a.name if a else None, [c.name for c in o.users_scene]]
+out['materials'], out['actions'] = sorted(m.name for m in D.materials), sorted(a.name for a in D.actions)
+"""
+cloud = {"t": 1, "at": [0, 0, 0], "hard": 4, "width": 1, "drops": 200, "haze": 1}
+dry = {k: v for k, v in cloud.items() if k != "haze"}
+again = lambda name, hit: s("water_spray", name=name, replace=True, splashes=[hit])
+
+# a spray of another name knows its vapour, a repaint stays on it, and a motion changed by hand is made anew but not lost
+s("reset_scene")
+first = s("water_spray", name="Old", splashes=[cloud])
+assert "in Scene" in first["render"] and "EEVEE" in first["eevee"], first
+hand("""
+D.objects['Old Haze 1'].data.materials[0] = D.materials.new('Repainted')
+D.objects['Old'].name = 'Big Fall'
+""")
+new = s("water_spray", name="Old", splashes=[dry])          # another spray that now has the old name
+assert "kept" not in new and "not_touched" not in new, new
+moved = again("Big Fall", {**cloud, "t": 2})
+assert moved["splashes"][0]["haze"] == "Old Haze 1" and moved["splashes"][0]["frames"][0] == 49 and "not_touched" not in moved, moved
+seen = hand(LOOK + "D.objects['Old Haze 1'].animation_data.action.layers[0].strips[0].channelbags[0].fcurves[0].keyframe_points[5].co.y += 3\n")
+assert seen["Old Haze 1"][0] == ["Repainted"] and [k for k in seen if "Haze" in k] == ["Old Haze 1"], seen
+redone = again("Big Fall", cloud)
+assert redone["kept"] == ["Old Haze 1 Move"] and "note" in redone, redone
+assert again("Big Fall", dry)["not_touched"] == ["Old Haze 1"], "vapour with an artist's paint is not taken away"
+seen = hand(LOOK)
+assert seen["Old Haze 1"][0] == ["Repainted"] and "Old Haze 1 Move" in seen["actions"], seen
+assert again("Big Fall", cloud)["splashes"][0]["haze"] == "Old Haze 1"      # and it is found again
+
+# vapour nobody touched goes, with all it was made of. After any change by hand, however small, it stays and is named
+s("reset_scene")
+CHANGES = {
+    "nothing": "", "looked at": "o.select_set(True); D.scenes[0].frame_set(40); a.fcurves[0].select = True",
+    "shape": "o.data.vertices[5].co.z += .2", "modifier": "o.modifiers.new('Mine', 'DISPLACE')", "turned": "o.rotation_euler.z = 1", "note": "o['mine'] = 3",
+    "own shape": "me = D.meshes.new('Mine'); me.from_pydata([(0, 0, 0), (1, 0, 0), (0, 1, 0)], [], [(0, 1, 2)]); o.data = me",
+    "shading": "o.data.polygons[7].use_smooth = not o.data.polygons[7].use_smooth", "renamed": "o.name = 'Mist ' + str(i)",
+    "ease": "a.fcurves[0].keyframe_points[3].interpolation = 'CONSTANT'", "curve modifier": "a.fcurves[0].modifiers.new('NOISE')", "muted": "a.fcurves[1].mute = True",
+    "node": "next(n for n in m.node_tree.nodes if n.type == 'ATTRIBUTE').attribute_name = 'mine'", "node value": "next(n for n in m.node_tree.nodes if n.type == 'TEX_NOISE').inputs['Scale'].default_value = 3",
+    "volume": "m.volume_intersection_method = 'ACCURATE'", "displacement": "m.displacement_method = 'BOTH'", "color in the view": "m.diffuse_color = (1, 0, 0, 1)", "note on paint": "m['mine'] = 5", "asset": "m.asset_mark()",
+    "take": "t = o.animation_data.nla_tracks.new(); t.strips.new('x', 1, o.animation_data.action); o.animation_data.action = None",
+    "constraint": "o.constraints.new('COPY_LOCATION')", "driver": "o.driver_add('[\"thick\"]').driver.expression = '7'",
+    "child": "e = D.objects.new('Lamp', D.lights.new('L', 'POINT')); D.scenes[0].collection.objects.link(e); e.parent = o",
+    "aimed at": "e = D.objects.new('Eye', D.cameras.new('E')); D.scenes[0].collection.objects.link(e); e.constraints.new('TRACK_TO').target = o",
+    "cut out": "o.is_holdout = True", "only its shadow": "o.is_shadow_catcher = True", "light": "o['light'] = 2.0", "let go": "o.parent = None",
+    "a place of its own": """c = D.collections.new('My FX'); D.scenes[0].collection.children.link(c); c.objects.link(o); D.scenes[0].collection.objects.unlink(o)
+e = D.objects.new('Stamp', None); D.scenes[0].collection.objects.link(e); e.instance_type = 'COLLECTION'; e.instance_collection = c""",
+    "a second scene": "D.scenes.new('Second').collection.objects.link(o)", "named by a scene": "D.scenes[0]['hero'] = o",
+    "half its motion": "o.animation_data.action_influence = .5", "motion goes on": "o.animation_data.action_extrapolation = 'NOTHING'",
+    "a second motion": "o.animation_data.action.slots.new('OBJECT', 'Mine')", "group muted": "a.groups[0].mute = True",
+    "a hair's breadth": "next(n for n in m.node_tree.nodes if n.type == 'VOLUME_SCATTER').inputs['Anisotropy'].default_value += .0001"}
+for i in range(len(CHANGES)):
+    s("water_spray", name=f"S{i}", splashes=[cloud])
+hand("".join(f"""
+i = {i}; o = D.objects['S{i} Haze 1']; m = o.data.materials[0]; a = o.animation_data.action.layers[0].strips[0].channelbags[0]
+{code}
+""" for i, code in enumerate(CHANGES.values())))
+told = [again(f"S{i}", dry).get("not_touched") for i in range(len(CHANGES))]
+seen = hand(LOOK)
+for i, what in enumerate(CHANGES):
+    name = f"Mist {i}" if what == "renamed" else f"S{i} Haze 1"
+    if i < 2:
+        assert told[i] is None and name not in seen and name not in seen["materials"] and name + " Move" not in seen["actions"], (what, told[i], seen)
+    else:
+        assert told[i] == [name] and name in seen, (what, told[i], seen.get(name))
+
+assert seen["Stamp"] and hand("out['fx'] = len(D.collections['My FX'].objects); out['two'] = len(D.scenes['Second'].objects)") == {"fx": 1, "two": 1}
+
+# every setting Blender has on a vapour and its parts, changed one by one: the list above can forget one, this finds it
+r = subprocess.run([os.environ["BLENDER_PATH"], "-b", "--factory-startup", "--python-exit-code", "1", "-P", os.path.join(os.path.dirname(os.path.abspath(__file__)), "spray_hands.py"),
+                    "--", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "addon")], capture_output=True, text=True)
+got = [json.loads(x[5:]) for x in r.stdout.splitlines() if x.startswith("HANDS")]
+assert got and got[0]["tried"] > 300 and not got[0]["missed"] and not got[0]["stuck"], got or r.stdout[-1500:] + r.stderr[-1500:]
+print("ok  changed one by one:", got[0]["tried"], "settings")
+
+# made again, vapour gets its new motion; what was set by hand and no action holds is told
+s("reset_scene")
+s("water_spray", name="Sp", splashes=[cloud])
+hand("o = D.objects['Sp Haze 1']; o.animation_data_clear(); o.location = (1, 2, 3); o['thick'] = 7.0; o['light'] = 2.0; o.hide_render = True")
+got = again("Sp", cloud)
+told = got["replaced"][0]
+assert told["location"] == [1, 2, 3] and told["thick"] == 7 and told["hide_render"] and told["light"] == 2, got
+assert "replaced" not in again("Sp", cloud)
+for code, want in (("[b.fcurves.remove(c) for c in list(b.fcurves) if c.data_path == 'location']; o.location = (7, 8, 9)", {"location": [7, 8, 9]}),
+                   ("next(c for c in b.fcurves if 'thick' in c.data_path).mute = True; o['thick'] = 3.0", {"thick": 3}),
+                   ("[b.fcurves.remove(c) for c in list(b.fcurves) if c.data_path == 'hide_render']; o.hide_render = True", {"hide_render": True})):
+    hand("o = D.objects['Sp Haze 1']; b = o.animation_data.action.layers[0].strips[0].channelbags[0]\n" + code)
+    got = again("Sp", cloud)
+    assert got["replaced"] == [{"vapour": "Sp Haze 1", **want}] and got["kept"], (code, got)
+
+# a scene or a collection with another name is still the same place, also beside a copy of the scene
+s("reset_scene")
+s("water_spray", name="Sp", splashes=[dry])
+hand("c = D.collections.new('Lake'); D.scenes[0].collection.children.link(c); c.objects.link(D.objects['Sp'])")
+again("Sp", cloud)
+hand("D.scenes[0].name = 'Shot 10'; D.collections['Lake'].name = 'Pond'")
+assert "not_touched" not in again("Sp", dry) and "Sp Haze 1" not in hand(LOOK)
+
+# a spray that was moved and turned has its vapour with it, also after it is made again; undo brings vapour back
+s("reset_scene")
+bright = {**cloud, "at": [2, 0, 0], "haze_light": .5}
+assert "render" not in s("water_spray", name="Sp", splashes=[bright]), "with light of its own the scene stays as it is"
+WHERE = "o = D.objects['Sp Haze 1']; D.scenes[0].frame_set(25); bpy.context.view_layer.update(); out['at'] = list(o.matrix_world.translation); out['light'] = o['light']; out['bounces'] = D.scenes[0].cycles.volume_bounces"
+got = hand("D.objects['Sp'].location = (20, 0, 3); D.objects['Sp'].rotation_euler.z = 1.5707963\nbpy.context.view_layer.update()\n" + WHERE)
+assert abs(got["at"][0] - 20) < .1 and abs(got["at"][1] - 2) < .1 and 3 < got["at"][2] < 3.1 and got["light"] == .5 and got["bounces"] == 0, got
+again("Sp", bright)
+assert hand(WHERE) == got
+assert "not_touched" not in again("Sp", dry) and "Sp Haze 1" not in json.dumps(s("list_objects"))
+s("checkpoint", action="undo")
+assert "Sp Haze 1" in json.dumps(s("list_objects")), "undo did not bring the vapour back"
+
+# drops of any size that is allowed need no word on the largest
+for i, e in enumerate(({"drop_size": 3}, {"drop_size": 1.3, "hard": 50}, {"drop_size": .0005, "hard": .02})):
+    s("water_spray", name=f"Size {i}", splashes=[{"t": 1, "at": [0, 0, 0], "drops": 50, **e}])
+
+# two sprays whose clouds changed shapes with each other, and a collection that another scene shows too
+s("reset_scene")
+for name in "AB":
+    s("water_spray", name=name, splashes=[cloud])
+hand("a, b = D.objects['A Haze 1'], D.objects['B Haze 1']; a.data, b.data = b.data, a.data")
+assert [again(name, dry).get("not_touched") for name in "AB"] == [["A Haze 1"], ["B Haze 1"]]
+hand("D.objects['A Haze 1'].parent = D.objects['B']")
+again("A", cloud)
+assert hand("out['on'] = D.objects['A Haze 1'].parent.name")["on"] == "B", "a parent given by hand was taken away"
+for code in ("D.scenes.new('Second').collection.children.link(c)", "e = D.objects.new('Stamp', None); D.scenes[0].collection.objects.link(e); e.instance_type = 'COLLECTION'; e.instance_collection = c"):
+    s("reset_scene")
+    s("water_spray", name="Sp", splashes=[dry])
+    hand("c = D.collections.new('Lake'); D.scenes[0].collection.children.link(c); o = D.objects['Sp']; c.objects.link(o); D.scenes[0].collection.objects.unlink(o)")
+    again("Sp", cloud)
+    assert "not_touched" not in again("Sp", dry)
+    again("Sp", cloud)
+    hand("c = D.collections['Lake']\n" + code)
+    assert again("Sp", dry)["not_touched"] == ["Sp Haze 1"], code
+
+# copies carry the same mark, and names can be swapped: with a copy beside it nothing is taken away, and all of it is named
+COPY = """
+def twin(n, new):
+    o = D.objects[n]; d = o.copy(); d.data = o.data.copy(); D.scenes[0].collection.objects.link(d)
+    if o.animation_data: d.animation_data.action = o.animation_data.action.copy()
+    if new: d.name = new
+    return o, d
+"""
+for code, name, left in (("twin('Sp Haze 1', 'My cloud')", "Sp", ["My cloud", "Sp Haze 1"]),
+                         ("o, d = twin('Sp Haze 1', None); o.name = 'Kept cloud'; d.name = 'Sp Haze 1'", "Sp", ["Kept cloud", "Sp Haze 1"]),
+                         ("o, d = twin('Sp', None); o.name = 'First fall'; d.name = 'Sp'", "Sp", ["Sp Haze 1"]),
+                         ("twin('Sp', 'Second'); twin('Sp Haze 1', 'Second mist')", "Second", ["Second mist", "Sp Haze 1"]),
+                         ("o, d = twin('Sp Haze 1', 'Mine'); D.objects.remove(o)", "Sp", ["Mine"])):
+    s("reset_scene")
+    s("water_spray", name="Sp", splashes=[cloud])
+    hand(COPY + code)
+    got = again(name, cloud)
+    assert got["not_touched"] == left and got["splashes"][0]["haze"] not in left, (code, got)
+    assert "not_touched" not in again(name, dry), "its new vapour is its own"
+    assert [k for k in hand(LOOK) if k in left] and all(k in hand(LOOK) for k in left), code
+
+# a whole scene copied: each spray has the vapour of its own scene, and works in that scene though another is open
+s("reset_scene")
+s("water_spray", name="Sp", splashes=[cloud])
+hand("bpy.ops.scene.new(type='FULL_COPY')\nbpy.context.window.scene = D.scenes[0]\nfor x in D.scenes: x.cycles.volume_bounces = 0")
+there = again("Sp.001", cloud)
+assert there["scene"] == "Scene.001" and "in Scene.001:" in there["render"] and there["splashes"][0]["haze"] == "Sp Haze 1.001" and "not_touched" not in there, there
+assert hand("out['b'] = [x.cycles.volume_bounces for x in D.scenes]")["b"] == [0, 4]
+again("Sp", dry)
+seen = hand(LOOK)
+assert "Sp Haze 1" not in seen and "Sp Haze 1.001" in seen, seen
+again("Sp.001", dry)
+assert not [k for k in hand(LOOK) if "Haze" in k], "vapour nobody touched stayed"
+
+# what is linked from another file is not ours to change
+s("reset_scene")
+s("water_spray", name="Sp", splashes=[cloud])
+s("save_blend", output="v1.blend")
+LINK = "with D.libraries.load(bpy.path.abspath('//v1.blend'), link=True) as (a, b): b.objects = [%s]\nfor o in b.objects: D.scenes[0].collection.objects.link(o)\n"
+FILES = "out['all'] = sorted([o.name, bool(o.library)] for o in D.objects)"
+hand("D.objects.remove(D.objects['Sp Haze 1'])\n" + LINK % "'Sp Haze 1'")
+assert again("Sp", cloud)["not_touched"] == ["Sp Haze 1"]
+assert "not_touched" not in again("Sp", dry) and hand(FILES)["all"] == [["Sp", False], ["Sp", True], ["Sp Haze 1", True]]
+hand(LINK % "'Sp'")
+again("Sp", dry)                                            # one of this file and one linked have the same name: ours is meant
+s("reset_scene")
+hand(LINK % "'Sp', 'Sp Haze 1'")
+assert "linked from v1.blend" in s("water_spray", ok=False, name="Sp", replace=True, splashes=[cloud])
+assert hand(FILES)["all"] == [["Sp", True], ["Sp Haze 1", True]]
+
+# the foot of vapour is as near the water under a high cloud as under a low one, and half of it is left after 60 % of its time
+s("reset_scene")
+s("water_spray", name="Low", splashes=[{**cloud, "hard": 1}])
+s("water_spray", name="High", splashes=[{**cloud, "hard": 24}])
+got = hand("""
+for n in ('Low', 'High'):
+    o = D.objects[n + ' Haze 1']; q = []
+    for f in (37, 97):
+        D.scenes[0].frame_set(f); q.append([o['foot'] * o.scale.z, o['thick']])
+    out[n] = q
+""")
+assert all(abs(q[0] - .2) < .02 for x in got.values() for q in x) and all(.45 < x[1][1] / x[0][1] < .56 for x in got.values()), got
+
+# a name that is taken: the reply says what the vapour is really called, and the next call leaves the other alone
+s("reset_scene")
+s("add_primitive", kind="cube", name="Sp Haze 1")
+assert s("water_spray", name="Sp", splashes=[cloud])["splashes"][0]["haze"] == "Sp Haze 1.001"
+again("Sp", dry)
+seen = hand(LOOK)
+assert "Sp Haze 1" in seen and "Sp Haze 1.001" not in seen, seen
+
+# a shake moves what is near and what is far alike in the picture, at every distance
+AWAY = [2, 5, 10, 20, 40, 100]
+s("camera_shots", shots=[{"name": f"Shaken {d}", "from_t": 3 * i, "to_t": 3 * i + 3, "path": [{"t": 0, "at": [0, -d, 5]}], "look": [{"at": [{"point": [0, 0, 5]}]}],
+                          "shake": [{"from_t": 3 * i, "to_t": 3 * i + 1}]} for i, d in enumerate(AWAY)])
+wide = hand(f"""
+from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view as seen
+S = bpy.context.scene
+for i, d in enumerate({AWAY}):
+    c = D.objects[f'Shaken {{d}}']; x = []
+    for f in range(72 * i + 27, 72 * i + 70):
+        S.frame_set(f)
+        x.append([1920 * seen(S, c.evaluated_get(bpy.context.evaluated_depsgraph_get()), Vector((0, y, 5))).x for y in (0, 1e5)])
+    out[str(d)] = [max(q) - min(q) for q in zip(*x)]
+""")
+size = [near for near, far in wide.values()]                # each shot shakes at its own time, so not to the pixel
+assert 25 < min(size) and max(size) < 1.15 * min(size) and all(abs(near / far - 1) < .01 for near, far in wide.values()), wide
+
+# with fade, the light of a fire goes out with its flames
+s("reset_scene")
+s("dragon_new", name="Ember", detail=.4)
+s("dragon_act", dragon="Ember", seconds=4, path=[{"t": 0, "at": [0, 0, 5]}, {"t": 4, "at": [0, -20, 5]}])
+s("dragon_fire", dragon="Ember", from_t=.5, to_t=1.5, fade=1, name="Blaze")
+lit = hand("""
+S = bpy.context.scene
+for f in (30, 48, 54, 58, 62):
+    S.frame_set(f); out[str(f)] = [D.objects['Blaze']['thin'], D.objects['Blaze Light'].data.energy]
+""")
+full = lit["30"][1]
+assert full > 100 and all(abs(e / full - thin) < .35 * thin + .001 for thin, e in lit.values()), lit
 print("DRAGON CHECK PASSED")

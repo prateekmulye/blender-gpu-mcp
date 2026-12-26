@@ -57,7 +57,7 @@ test_the_rock_follows_a_rim_pulled_sideways (__main__.Yours.test_the_rock_follow
 test_undo_and_redo (__main__.Yours.test_undo_and_redo) ... ok
 
 ----------------------------------------------------------------------
-Ran 47 tests in 110.795s
+Ran 47 tests in 99.615s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
