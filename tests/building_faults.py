@@ -12,6 +12,9 @@ from gpu_mcp_bridge import building_parts as P
 ROOF = (".tiles", ".ridge", "chimney", "roof.flat")
 
 
+LEAVES = ((0.05, 0.12, 0.025), (0.62, 0.06, 0.05), (0.8, 0.5, 0.45))  # the green of a box of flowers, and its petals
+
+
 class Body:
     """All parts of a building as one body, in the frame of the building."""
 
@@ -127,9 +130,14 @@ class Body:
             out.setdefault(top(f[0]), []).append(n)
         return list(out.values())
 
+    def leaf(self, f):
+        """A single leaf or petal in the box of flowers on a sill. It has no stem."""
+        co = self.co[self.faces[f]]
+        return self.part(f).endswith(".window") and len(co) == 4 and max(np.linalg.norm(co[0] - co[2]), np.linalg.norm(co[1] - co[3])) < 0.12 and self.look[f][1][:3] in LEAVES
+
     def loose(self, gap=0.04):
         """What touches nothing that leads to the ground: the part, where the piece is, and how far it is from the next one."""
-        some = [fs for fs in self.pieces() if len(fs) > 1]  # a single leaf in a flower box has no stem
+        some = [fs for fs in self.pieces() if len(fs) > 1 or not self.leaf(fs[0])]
         trees, lo, hi = [], [], []
         for fs in some:
             used = sorted({i for f in fs for i in self.faces[f]})

@@ -371,6 +371,24 @@ class Byhand(Case):
                     answer("keep", undo=True)
                 self.same(before, "undone")
 
+    def test_your_data_in_the_place_of_a_colour_of_the_world_stays(self):
+        """Its colour deleted, and data of another kind put there under the same name: that is yours, and no colour that was only deleted."""
+        def mine(me, k):
+            me.attributes.remove(me.attributes[k])
+            me.attributes.new(k, "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.arange(len(me.vertices) * 3, dtype=np.float32))
+
+        steps = [("a.front.1.wall", "tint", ask) for ask in ({"buildings": [{"id": "a", "colors": {"wall": "#2050c0"}}]}, {"buildings": [{"id": "a", "height": 3.1}]}, built("stone"), built("industrial"))]
+        steps += [("stones.0", k, ask) for k in ("tint", "cover") for ask in ({"season": "winter"}, {"style": {"palette": "asphalt"}}, {"layers": [{"id": "stones", "size": 1.7}]})]
+        for ident, k, ask in steps:
+            with self.subTest(ident=ident, data=k, ask=ask):
+                new(**TWO, season="summer", layers=[{"id": "stones", "kind": "rock", "count": 12}])
+                mine(part(ident).data, k)
+                before, had = H.scene(), H.whole(part(ident))["attribute " + k]
+                self.assertTrue(answer("keep", change=ask)["changed"])
+                self.assertEqual(H.whole(part(ident)).get("attribute " + k), had)
+                answer("keep", undo=True)
+                self.same(before, "undone")
+
     def test_going_back_done_again_asks_no_more_than_the_first_time(self):
         new(buildings=[{"id": "a", "at": [0, 0], "style": "cottage"}], style={"construction": "timber_frame"})
         first = E._book(E._root("World"))["revision"]
@@ -541,6 +559,32 @@ class Sky(Case):
         for way in (*({"change": {"style": {"mood": m}}} for m in ("golden_evening", "orbit")), {"undo": True}, {"undo": True}, {"redo": True}):
             reopen()
             self.assertEqual(answer("keep", **way)["asked"], {}, way)
+
+
+class Unpinned(Case):
+    """A file from before a world pointed at its materials: they are told by their marks and names."""
+
+    def old_file(self, *names):
+        new(**TWO)
+        m = part("a.front.1.wall").data.materials[0]
+        role = m[E.TAG].partition("/mat.")[2]
+        for k in [k for k in E._root("World").keys() if k.startswith("mat ")]:
+            del E._root("World")[k]
+        m.name = names[0]
+        for n in names[1:]:
+            m.copy().name = n
+        answer("keep", change={"buildings": [{"id": "c", "at": [12, -8], "style": "house"}]})
+        worn = {x for i, o in ours().items() if i.startswith("c.") and o.type == "MESH" for x in o.data.materials if x is not None and str(x.get(E.TAG, "")).endswith("/mat." + role)}
+        self.assertEqual(len(worn), 1)
+        return m, worn.pop()
+
+    def test_a_renamed_material_goes_on_being_the_one_of_the_world(self):
+        m, worn = self.old_file("Old stucco")
+        self.assertEqual(worn, m)
+
+    def test_of_two_that_may_both_be_a_copy_none_is_taken(self):
+        m, worn = self.old_file("Old stucco", "New stucco")
+        self.assertNotIn(worn.name, ("Old stucco", "New stucco"))
 
 
 class Earlier(Case):

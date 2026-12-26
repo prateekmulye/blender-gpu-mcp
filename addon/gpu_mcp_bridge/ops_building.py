@@ -176,6 +176,10 @@ class _Kit:
         if self is next(k for k in (BUILDINGS, TOWNS) if p.spec[k.name] or old and old[k.name]):
             _look(p, old, held, clash)
 
+    def gone(self, p):
+        if self is BUILDINGS:  # for towns as well
+            _gone(p)
+
 
 CROWN = {k: 1.1 * v["wide"] for k, v in SPECIES.items()}  # half width of a plant for each metre of its height, with the leaves that stick out
 
@@ -442,9 +446,9 @@ def _some(tris, n=160):
     return p[np.linspace(0, len(p) - 1, min(n, len(p))).astype(int)].tolist()
 
 
-def _rebuilt(before, fresh, single, out_of=()):
-    """What another way of building changes besides the look, in words: smaller rooms, windows and furniture there is no space for, and where it does nothing."""
-    smaller, lost, same, open_, tight = [], [], [], [], []
+def _rebuilt(before, fresh, single, smaller):
+    """What another way of building changes besides the look, in words: smaller rooms, windows there is no space for, and where it does nothing. The buildings whose rooms get smaller go into `smaller`."""
+    lost, same, open_, tight = [], [], [], []
     for q in fresh:
         new, name = q["plan"], q["plan"].b.get("construction")
         old = before.get(q["id"], new.twin)
@@ -459,22 +463,30 @@ def _rebuilt(before, fresh, single, out_of=()):
             smaller.append((q["id"], a, b))
         lost += [f"{q['id']} {k}" for k in gone]
         tight += [f"{q['id']} {side} from {a:.2f} to {b:.2f} m" for side, a, b in new.tighter(old)]
-    more = lambda rows: ", ".join(rows[:6]) + (f" and {len(rows) - 6} more" if len(rows) > 6 else "")
-    out = []
+    more, out = _few, []
     if smaller:
         out.append("the walls are thicker, so the rooms get smaller: " + more([f"{i} from {a:.0f} to {b:.0f} m2 of floor" for i, a, b in smaller]))
     if lost:
         out.append("thicker walls leave no space for a window in these bays, which are plain wall now: " + more(lost))
     if tight:
         out.append("thicker walls at a corner leave less space for a door, so these doorways get narrower: " + more(tight))
-    left = [i for i in out_of if ".inside." in i and i.rpartition(".")[2].rstrip("0123456789") in R.THINGS and any(i.startswith(x[0] + ".") for x in smaller)]
-    if left:
-        out.append("the smaller rooms leave no space for this furniture, which is taken out: " + more(left))
     if open_:
         out.append(f"{more(open_)}: has open walls, so this construction changes nothing on it")
     if same:
         out.append(f"{more(same)}: its style is built this way already, so its construction stays as it is")
     return out
+
+
+def _few(rows):
+    return ", ".join(rows[:6]) + (f" and {len(rows) - 6} more" if len(rows) > 6 else "")
+
+
+def _gone(p):
+    """Names the furniture that smaller rooms have no space for, once it is known what goes and what you keep."""
+    houses = [x[0] + "." for x in getattr(p, "smaller", ())]
+    left = sorted(i for i, _o, choice in p.remove if choice != "keep" and ".inside." in i and i.rpartition(".")[2].rstrip("0123456789") in R.THINGS and i.startswith(tuple(houses)))
+    if left:
+        p.notes.append("the smaller rooms leave no space for this furniture, which is taken out: " + _few(left))
 
 
 def _look(p, old, held, clash):
@@ -484,7 +496,8 @@ def _look(p, old, held, clash):
     before = {q["id"]: (q["plan"].b, q["at"], q["turn"], q["level"]) for q in was.lots} if was else {}
     fresh = [q for q in site.lots if before.get(q["id"]) != (q["plan"].b, q["at"], q["turn"], q["level"])]
     if p.way not in ("undo", "back_to"):
-        p.notes += _rebuilt({q["id"]: q["plan"] for q in was.lots} if was else {}, fresh, {x["id"] for x in spec["buildings"]}, sorted(set(p.book["parts"]) - {x.id for x in p.parts} - {i for i in p.book["parts"] if p.resolve.get(f"{i}:remove") == "keep"}) if p.book and fresh else ())
+        p.smaller = []
+        p.notes += _rebuilt({q["id"]: q["plan"] for q in was.lots} if was else {}, fresh, {x["id"] for x in spec["buildings"]}, p.smaller)
     rects = {q["id"]: T.corners(q["plan"].plot(), q["at"], q["turn"]) for q in site.lots}
     # --- does it stand on dry land that is there
     names = {q["id"] for q in fresh}

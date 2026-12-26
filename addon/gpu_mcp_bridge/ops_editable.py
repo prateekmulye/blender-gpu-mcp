@@ -1455,6 +1455,9 @@ def _work(args, force=()):
             if ident == "light.sky" and w is not None and w.get(TAG) == f"{p.wid}/light.sky" and _sky_touched(w, rec["base"], book["spec"]):
                 choice = clash("light.sky:remove", "removing_your_work", f"{w.name} would be removed, but you changed it by hand", ["keep", "take"], [ident])
             p.remove.append((ident, None, choice))
+    for kit in M.KITS.values():
+        if hasattr(kit, "gone"):
+            kit.gone(p)
     if "ground" in leave and any(x.id == "ground" and x.write for x, _o in p.actions):
         raise OpError("this change needs to move the ground, which you asked to leave alone")
     unused = asked - p.used - {k for k, v in resolve.items() if v == "hold"}
@@ -1512,13 +1515,13 @@ def _plan_paint(p, part, o, rec, new, clash, passed):
         p.notes.append(f"{o.name} keeps the colours you painted on its leaves")
         return
     cut = "fresh" in made  # its wood is no longer what was made, so only its leaves can be told
-    ours, wears = cut or _tint_is_ours(p, part, {"tint": now} if now is not None else {}), _slots(p, part, o.data, made) is not None or _misplaced(p, part, o.data)
+    ours, wears = cut or _tint_is_ours(p, part, {"tint": now} if now is not None else {}, o.data), _slots(p, part, o.data, made) is not None or _misplaced(p, part, o.data)
     coats = {k: _values(o.data, k, "color", 4) for k in COATS if k in made and _carries(o.data, k, "color", 4)} if not cut else {}
     if any(not _coat_is_ours(p, part, k, v) for k, v in coats.items()):
         p.notes.append(f"{o.name} keeps what you painted over its colours")
     fresh = cut or ("paint" in rec if now is None else not _same_tint(o.data, made, 0 if "paint" in rec else 0.004))  # colours it has already are not written: undo would take them away
     if not ours and fresh:
-        p.notes.append(f"{o.name} keeps the colours you painted on it")
+        p.notes.append(f"{o.name} keeps {'your data called tint, where its own colours were' if _in_its_place(o.data, 'tint') else 'the colours you painted on it'}")
     if not (ours and fresh or wears or any(_coat_is_ours(p, part, k, v) and not _same_coat(k, v, made[k]) for k, v in coats.items())):
         return
     held = "protected" if {"shape", "paint"} & set(rec.get("protect", [])) else "locked" if o.hide_select else None
@@ -2049,7 +2052,7 @@ def _everyday(me):
 def _artist_data(me, rec=None):
     ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", *(("bgmcp_cave_open", "no_height") if "made_z" in me.attributes else ()), "material_index", "sharp_face", "tint", "cover", *EXTRA, *Y.MARKS, *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ("UVMap",) if "made_z" in me.attributes and _own_uv(me) else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
     ours -= _everyday(me) - set((rec or {}).get("named", _everyday(me)))  # yours, though the world has data of that name elsewhere
-    return [a.name for a in me.attributes if a.name not in ours and not a.name.startswith(".")] + (["shape keys"] if me.shape_keys else [])
+    return [a.name for a in me.attributes if (a.name not in ours or a.name in ("tint", *COATS) and _in_its_place(me, a.name)) and not a.name.startswith(".")] + (["shape keys"] if me.shape_keys else [])
 
 
 def _travels(o):
@@ -2182,10 +2185,13 @@ def _roles(p):
             if str(m.get(TAG, "")).startswith(mine):
                 marked.setdefault(m[TAG][len(mine):], []).append(m)
         # A file from before that: the world's own are those named as it names them, and a copy of one has a number behind that.
+        pinned = bool(p.roles)
         first = [m.name.removesuffix(" " + role) for role, ms in marked.items() for m in ms if m.name.endswith(" " + role)]
         world = p.world if p.world in first else max(sorted(set(first)), key=first.count, default=p.world)
         for role, ms in marked.items():
             named = sorted((m for m in ms if re.fullmatch(re.escape(f"{world} {role}") + r"(\.\d+)?", m.name)), key=lambda m: m.name)
+            if role not in p.roles and not named and not pinned and len(ms) == 1:  # renamed, and there is no other it could be
+                named = ms
             if role not in p.roles and named:
                 p.roles[role] = named[0]
     return p.roles
@@ -3177,7 +3183,7 @@ def _repaint(p, part, me):
     """New colours on the mesh as it is, where nobody painted over the old ones, and new materials."""
     was = {k: _values(me, k, "color", 4) for k in ("tint", "shade", "cover") if k in part.made and _carries(me, k, "color", 4)}
     p.back.append(lambda: ([me.attributes[k].data.foreach_set("color", v) for k, v in was.items()], "tint" in was or "tint" in me.attributes and me.attributes.remove(me.attributes["tint"]), me.update()))
-    if _tint_is_ours(p, part, was):
+    if _tint_is_ours(p, part, was, me):
         _paint_mesh(me, {k: v for k, v in part.made.items() if k not in EXTRA})
         part.coated.add("tint")
     for k in COATS:
@@ -3347,7 +3353,7 @@ def _put(p, part, o):
             if "depth" in part.made:
                 _paint_mesh(me, part.made)
             else:  # your colours stay; what else belongs to its shape changes with it
-                own = {k for k in COATS if k in tints and not _coat_is_ours(p, part, k, tints[k])} | (set() if _tint_is_ours(p, part, tints) else {"tint", "by"})
+                own = {k for k in COATS if (not _coat_is_ours(p, part, k, tints[k]) if k in tints else _in_its_place(me, k))} | (set() if _tint_is_ours(p, part, tints, me) else {"tint", "by"})
                 _paint_mesh(me, {k: v for k, v in part.made.items() if k not in own})
                 part.coated |= {k for k in ("tint", *COATS) if k in tints} - own
                 if "leaf" in part.made:
@@ -3562,10 +3568,15 @@ def _pin(p, key, what):
     p.back.append(lambda: p.root.pop(key, None))
 
 
-def _tint_is_ours(p, part, now):
+def _tint_is_ours(p, part, now, me):
     """Repaint a part's own colour only where nobody painted over it."""
     rec = _known(p, part)
-    return rec.get("tint") == M.digest(now["tint"]) if "tint" in now else bool(rec.get("tint"))  # nobody's, where they were deleted
+    return rec.get("tint") == M.digest(now["tint"]) if "tint" in now else bool(rec.get("tint")) and "tint" not in me.attributes  # nobody's, where they were deleted
+
+
+def _in_its_place(me, k):
+    """Whether somebody put data of another kind where a colour of the world was."""
+    return k in me.attributes and not _carries(me, k, "color", 4)
 
 
 def _known(p, part):

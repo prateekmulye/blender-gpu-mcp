@@ -569,6 +569,17 @@ class Construction(Case):
         self.assertIn(o.name, bpy.context.scene.objects)
         self.assertNotIn(gone[0], " ".join(n for n in got["notes"] if "taken out: " in n))
 
+    def test_furniture_that_goes_is_named_though_an_answer_nobody_asked_for_says_keep(self):
+        make(**{**LAND, "buildings": [{"id": "a", "style": "cottage", "at": [0, 5], "inside": "furnished"}]})
+        style = {"style": {"construction": "stone"}}
+        said = lambda got: [k for k in got["notes"] if "taken out: " in k][0]
+        want = said(call("world_plan", world="World", change=style))
+        first = want.partition("taken out: ")[2].split(", ")[0]
+        got = call("world_plan", world="World", change=style, resolve={f"{first}:remove": "keep"})
+        self.assertIn("is not a conflict here", " ".join(got["notes"]))
+        self.assertIn(first, got["remove"])
+        self.assertEqual(said(got), want)
+
     def test_a_porthole_sits_in_a_plain_plate(self):
         """The seams of the wall's metal would not meet those of a plate of its own."""
         make(**{**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 5]}], "style": {"construction": "hull"}})
@@ -617,6 +628,17 @@ class Bodies(unittest.TestCase):
                     self.assertEqual({k: v for k, v in b.doubled(same=True).items() if v > 0.07 and "bracket" not in k}, {}, "in one plane")
                     back = {k: v for k, v in b.inside_out().items() if not k[0].endswith((".tiles", ".frame", ".ridge")) or v > 90}
                     self.assertLess(sum(back.values()), 12, back)
+
+    def test_an_end_that_comes_off_its_beam_is_seen(self):
+        """The check itself: one face alone hangs in the air as well, unless it is a leaf in a box of flowers."""
+        b = Body(style="cottage", construction="timber_frame")
+        self.assertEqual(b.loose(), [])
+        alone = [fs[0] for fs in b.pieces() if len(fs) == 1]
+        leaves = [f for f in alone if b.leaf(f)]
+        ends = [f for f in alone if not b.leaf(f) and b.part(f).endswith(".timbers")]
+        self.assertTrue(leaves and ends)
+        b.co[b.faces[ends[0]]] += (0, 0, 9)
+        self.assertEqual(len(b.loose()), 1)
 
     def test_temples_and_houses(self):
         self.look(("temple", "cottage", "barn", "shed"))
