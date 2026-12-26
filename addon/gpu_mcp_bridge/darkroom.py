@@ -31,6 +31,7 @@ QUICK = 0.3   # a picture of a sequence that takes less is gone before anyone ha
 LATE = 0.2    # seconds after the last picture in which keys pressed during it may still come in,
 ROUNDS = 3    # and rounds of Blender's own loop
 HARMLESS = ("MOUSEMOVE", "INBETWEEN_MOUSEMOVE", "WINDOW_DEACTIVATE", "NONE")  # the mouse may move
+SOON = 0.5    # seconds a picture waits for its turn between the keys before it begins without
 BURST = 0.4   # so the next ones are made without being shown, for as many seconds
 HANDLERS = ("render_stats", "render_post", "render_complete", "render_cancel")
 STOPPED = "The render was stopped in Blender by the artist, with Esc"
@@ -41,12 +42,14 @@ SHOWN = os.environ.get("BGMCP_SHOW_RENDERS") != "0"  # also a checkbox in the As
 
 
 class Shot:
-    """One call of Blender's own render, beside its other work."""
+    """One call of Blender's own render, beside its other work. Made ready here, and begun by `start`."""
 
     def __init__(self, ask, note):
-        self.note, self.began, self.cancelled = note, time.monotonic(), False
+        self.ask, self.note, self.began, self.cancelled = ask, note, time.monotonic(), False
+        self.started, self.fault = False, None
         self.stats, self.made, self.over, self.more = "", 0, None, 0
         self.whole = "animation" in ask and "made" not in note  # one call makes all pictures; otherwise there is one for each
+        self.said, self.lines = "", []  # in the line at the bottom of Blender, and of which workspaces
         self.seen = None  # (when, how much of the picture) when its first samples were there
         self.scene = bpy.data.scenes[ask["scene"]]
         self.window = _window().as_pointer()
@@ -57,12 +60,20 @@ class Shot:
             lot.append(f)
         try:
             self.scene.render.use_lock_interface = True
-            if watch.is_open():
-                self.view.render_display_type = "NONE"  # the live view shows it; elsewhere it opens as the artist has set it
-            _start(ask)
+            # The live view shows it. Without one, what the artist has set for their own renders would take an area, or the
+            # whole screen, or open a window for every picture, and nobody could put all that back.
+            self.view.render_display_type = "NONE"
+            self.say()
         except Exception:
             self.end()
             raise
+
+    def start(self):
+        self.started, self.began = True, time.monotonic()
+        try:
+            _start(self.ask)
+        except Exception as e:  # noqa: BLE001 - the operation is told
+            self.fault = e
 
     # Blender calls these from the thread that renders, so they only write something down.
     def _render_stats(self, words, *_):
@@ -83,7 +94,19 @@ class Shot:
 
     def running(self):
         """Blender only clears a render away while the window it began in is there: do not wait for that for ever."""
-        return bpy.app.is_job_running("RENDER") and not (self.over and time.monotonic() - self.over > CLEARED)
+        return self.fault is None and bpy.app.is_job_running("RENDER") and not (self.over and time.monotonic() - self.over > CLEARED)
+
+    def say(self):
+        """Without the live view: in the line at the bottom of Blender, that it renders and how to stop it."""
+        if watch.is_open():
+            return
+        at, part = self.at(), self.part()
+        words = "The assistant is rendering " + (f"picture {at[0]} of {at[1]}" if at else "a picture") + (f", {100 * part:.0f}%" if part else "") + ".  Esc: stop"
+        if words != self.said:
+            self.said = words
+            self.lines = [w.workspace for w in bpy.context.window_manager.windows]
+            for x in self.lines:
+                x.status_text_set(words)
 
     def closed(self):
         """The window it began in is gone, and Blender ends a render with it."""
@@ -96,6 +119,11 @@ class Shot:
 
     def end(self):
         self.deaf()
+        for x in self.lines:
+            try:
+                x.status_text_set(None)
+            except ReferenceError:
+                pass
         for thing, name, value in self.was:
             try:
                 setattr(thing, name, value)
@@ -174,6 +202,15 @@ class Ear:
     def __init__(self):
         self.heard = None   # when Esc was pressed
         self.rounds = ROUNDS - 1 if can() else 0  # until all that was pressed before has come in
+        self.keys = {}      # the key before the last event, by window
+
+    def listen(self, window, event):
+        """A render keeps Esc to itself, also in the moment when its picture is done and Blender has not cleared it away
+        yet. Then nobody hears it, but the next event still says that it was the last key."""
+        was, last = self.keys.get(window.as_pointer()), (event.type_prev, event.value_prev)
+        self.keys[window.as_pointer()] = last
+        if not self.heard and (event.type == "ESC" and event.value == "PRESS" or was and last != was and last[0] == "ESC"):
+            self.heard = time.monotonic()
 
 
 class BGMCP_OT_listen(bpy.types.Operator):
@@ -186,18 +223,28 @@ class BGMCP_OT_listen(bpy.types.Operator):
     free = True   # nothing pressed during the last work is still on its way
     work = 0      # goes up with each one who listens
     turn = 0      # the newest listener goes first, so each picture gets one and the earlier ones end
+    ready = None  # begins the picture that waits for its turn
 
     def invoke(self, context, _event):
-        self.mine = type(self).turn
+        self.mine, self.timer = type(self).turn, None
         context.window_manager.modal_handler_add(self)
+        if self.mine > 1:  # the one before it ends at the next event, which may be long in coming while the mouse is still
+            self.timer = context.window_manager.event_timer_add(0.05, window=context.window)
         return {"RUNNING_MODAL"}
 
     def modal(self, context, event):
         cls = BGMCP_OT_listen
-        if cls.ear is not None and event.type == "ESC" and event.value == "PRESS" and not cls.ear.heard:
-            cls.ear.heard = time.monotonic()
+        if self.timer and event.type == "TIMER":
+            context.window_manager.event_timer_remove(self.timer)
+            self.timer = None
+        if cls.ear is not None:
+            cls.ear.listen(context.window, event)
         if self.mine != cls.turn:
             return {"FINISHED", "PASS_THROUGH"}  # to the newest one
+        if cls.ready and event.type.startswith("TIMER") and context.window == context.window_manager.windows[-1]:
+            begin, cls.ready = cls.ready, None
+            begin()
+            return {"PASS_THROUGH"}
         if cls.ear is None and cls.free:
             film = watch._v and watch._v.film
             return film.touched(context.window, event) if film and film.ended else {"FINISHED", "PASS_THROUGH"}
@@ -211,6 +258,35 @@ def _listen(ear):
     for w in bpy.context.window_manager.windows:
         with bpy.context.temp_override(window=w):
             bpy.ops.bgmcp.listen("INVOKE_DEFAULT")
+
+
+class Turn:
+    """Begins a picture where Blender hands out keys, once all that came in before have been heard.
+
+    In each round of its loop Blender first collects the keys, then runs timers, then hands the keys out. A render that
+    begins in a timer locks the window and forgets an Esc that was collected just before, so nobody would hear it. The
+    windows get their keys one after the other, and each its timer events after its keys."""
+
+    def __init__(self, shot, ear):
+        self.shot, self.ear, self.since = shot, ear, time.monotonic()
+        wm = bpy.context.window_manager
+        self.timers = {w.as_pointer(): wm.event_timer_add(0.001, window=w) for w in wm.windows}
+        BGMCP_OT_listen.ready = self.begin
+
+    def begin(self):
+        if not self.ear.heard:
+            self.shot.start()
+
+    def late(self):
+        """No listener is there, or a menu is open that gets everything."""
+        return time.monotonic() - self.since > SOON
+
+    def end(self):
+        BGMCP_OT_listen.ready = None
+        wm = bpy.context.window_manager
+        for w in wm.windows:  # a window that was closed took its timer with it
+            if w.as_pointer() in self.timers:
+                wm.event_timer_remove(self.timers[w.as_pointer()])
 
 
 def expect(req):
@@ -268,6 +344,7 @@ class Work:
 
     def __init__(self, steps):
         self.steps, self.shot, self.film, self.shown = steps, None, None, False
+        self.wait = None    # the picture's turn to begin
         self.ear = BGMCP_OT_listen.ear or Ear()
         self.why = self.halt = None  # the render is to end before it is done
         self.told = self.asked = time.monotonic()
@@ -278,10 +355,13 @@ class Work:
     def turn(self):
         """The answer, or None while a render is running."""
         go, given = self.steps.send, None
+        if self.wait and not self._begun():
+            return None
         if self.shot:
             if self.shot.running():
                 self._end_early()
                 self._tell()
+                self._screen(self.shot.say)
                 return None
             shot, self.shot = self.shot, None
             shot.end()
@@ -294,6 +374,8 @@ class Work:
                 self.why = self.why or ops.Stopped(CLOSED, ask=True)
             elif shot.cancelled:
                 self._ended()
+            elif shot.fault:
+                self.why = shot.fault
             if self.why:
                 go, given = self.steps.throw, self.why
             else:
@@ -313,12 +395,31 @@ class Work:
                 ask = {"scene": self.scene.name, **ask}
                 if can() and not ("made" in note and time.monotonic() < self.fast):
                     self.shot = Shot(ask, note)
+                    self._pause()
                     self._screen(self._show)
-                    self._screen(_listen, self.ear)
+                    self.wait = Turn(self.shot, self.ear)
                     return None
                 self._at_once(ask, note)
             except Exception as e:  # noqa: BLE001 - the operation cleans up and says what happened
                 go, given = self.steps.throw, e
+
+    def _begun(self):
+        """Is the picture under way, or can it no longer begin?"""
+        if self._lost():
+            self.wait = None  # its timer went with the other file
+            BGMCP_OT_listen.ready = None
+            return True
+        if not self.shot.started and not self.ear.heard:
+            if not self.wait.late():
+                return False
+            self.shot.start()
+        self.wait.end()
+        self.wait = None
+        if not self.shot.started:
+            self.why = ops.Stopped(STOPPED, ask=True)
+        elif self.shot.running():
+            self._screen(_listen, self.ear)
+        return True
 
     def _go(self, go, given):
         """One step of the operation, in the scene it began in: a window may show another one after a render."""
@@ -400,8 +501,15 @@ class Work:
         self._screen(self._play)
         return reply
 
+    def _pause(self):
+        """Blender stops a timeline that plays when a render begins. Until then it would move the scene on."""
+        for w in bpy.context.window_manager.windows:
+            if w.screen.is_animation_playing:
+                with bpy.context.temp_override(window=w):
+                    bpy.ops.screen.animation_cancel(restore_frame=False)
+
     def _play(self):
-        """Blender stops the timeline when a render begins."""
+        """The timeline goes on."""
         for w in bpy.context.window_manager.windows:
             if w.as_pointer() in self.played and not any(x.screen.is_animation_playing for x in bpy.context.window_manager.windows):
                 area = max(w.screen.areas, key=lambda a: (a.type == "VIEW_3D", a.width * a.height))

@@ -15,7 +15,7 @@ import time
 
 from desk import Desk, press, screen
 
-ESC, DELETE = 0xFF1B, 0xFFFF
+ESC, DELETE, SHIFT = 0xFF1B, 0xFFFF, 0xFFE1
 SCENE = [{"tool": "add_primitive", "args": {"name": "Floor", "kind": "plane", "size": 20}},
          {"tool": "add_primitive", "args": {"name": "Head", "kind": "monkey", "location": [0, 0, 1.2]}},
          {"tool": "add_light", "args": {"name": "Lamp", "kind": "area", "location": [4, -4, 6], "energy": 800}},
@@ -141,6 +141,17 @@ said = [(w.x, w.y, w.width, w.height, a.x + a.width // 2, a.y + a.height // 2) f
     press(ESC)
     ok, t = answer()
     check("an Esc over earlier pictures leaves them all, and the reply says so", not ok and "the earlier ones are unchanged" in t and files("new") == now, t)
+
+    # Blender needs a moment to clear a finished picture away, and keeps an Esc pressed then to itself.
+    went = []
+    for i in range(8):
+        press(SHIFT)
+        begin("render_animation", frames="new/f_", **{**slow, "samples": 30})
+        until(lambda: len(hidden()) >= 1 + i % 3)
+        time.sleep(0.02 * (i % 4))
+        press(ESC)
+        went.append(answer())
+    check("an Esc just as one picture ends and the next begins stops the sequence", all(not ok and "with Esc" in t for ok, t in went) and files("new") == now, went)
     begin("render_animation", video="film.mp4", **slow)
     until(rendering)
     time.sleep(2)

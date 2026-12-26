@@ -6,7 +6,10 @@ the lamp was moved. The artist's work wins:
 
 - while the artist is in the middle of something, a request waits, and after a while is refused;
 - a request that names something the artist changed since is refused once, with what changed;
-- so is the first request after the window was turned to another scene.
+- so is the first request that would change something after the window was turned to another scene.
+
+All scenes of the file are compared, not only the one in the window: what was done in one just before the window was
+turned to another is told as well.
 """
 
 import json
@@ -14,8 +17,6 @@ import time
 
 import bpy
 from bpy.app.handlers import persistent
-
-from . import ops
 
 QUIET = {"ping", "session_save", "render_ticket", "session_load", "hands", "which_one"}  # the server's own, not the assistant's
 WHOLE = {"reset_scene", "open_blend"}  # these replace everything
@@ -43,16 +44,21 @@ class _Hands:
         self.waits = None       # since when a request waits for the artist
         self.news = []
         self.things = {}
-        self.scene = None
+        self.sets = {}          # the settings of each scene that the window has shown
         self.picked = []
-        self.at = self.left = None  # the scene the assistant works in, and the one the artist turned away from
+        self.at = None          # the scene the window showed at the last request,
+        self.work = None        # the one the assistant works in,
+        self.asked = None       # and the one it was refused for, until it says that it means it
+        self.shown = None       # the one the window showed a moment ago,
+        self.strayed = False    # and whether it was turned since everything was compared, maybe only for a while
         self.look()
 
     def look(self):
-        self.things = {o.session_uid: _row(o) for o in bpy.context.scene.objects}
+        self.things = {u: _row(o, s) for u, (o, s) in _objects().items()}
         self.things.update({m.session_uid: _row(m) for m in bpy.data.materials})
-        self.scene, self.picked = _settings(), _picked()
-        self.at = _here()
+        self.at = self.work = self.shown = _here()
+        self.asked, self.strayed = None, False
+        self.sets, self.picked = {self.at[0]: _settings(bpy.context.scene)}, _picked()
         self.maybe.clear()
         self.shaped.clear()
 
@@ -60,6 +66,27 @@ class _Hands:
 def _here():
     s = bpy.context.scene
     return s.session_uid, s.name
+
+
+def glance():
+    """Called all the time between requests. Blender doesn't report what was changed last in a scene that the window
+    was then turned away from, not even when it is turned back, so after that everything is compared."""
+    h = _h
+    if h is not None and bpy.context.scene is not None and bpy.context.scene.session_uid != h.shown[0]:
+        h.shown, h.strayed = _here(), True
+
+
+def _objects():
+    """The objects of all scenes with their scene, which is the one in the window for those that are in several."""
+    here = bpy.context.scene
+    out = {o.session_uid: (o, s) for s in bpy.data.scenes if s != here for o in s.objects}
+    out.update({o.session_uid: (o, here) for o in here.objects})
+    return out
+
+
+def _hidden(o, scene):
+    layer = bpy.context.view_layer if scene == bpy.context.scene else scene.view_layers[0]
+    return o.hide_get(view_layer=layer) if o.name in layer.objects else True
 
 
 def _only_reads(op):
@@ -71,8 +98,8 @@ def _nums(v):
     return [round(float(x), 3) + 0.0 for x in v]
 
 
-def _row(i):
-    """What is worth telling about a thing, by the word used for it."""
+def _row(i, scene=None):
+    """What is worth telling about a thing, by the word used for it. scene: of an object."""
     if isinstance(i, bpy.types.Material):
         out = {"kind": "material", "name": i.name}
         node = next((n for n in i.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if i.node_tree else None
@@ -82,7 +109,7 @@ def _row(i):
         return out
     d = i.data
     out = {"kind": "object", "name": i.name, "location": _nums(i.location), "rotation": _nums(x * 57.29578 for x in i.matrix_basis.to_euler()),
-           "scale": _nums(i.scale), "parent": i.parent.name if i.parent else None, "hidden": i.hide_get() if i.name in bpy.context.view_layer.objects else True,
+           "scale": _nums(i.scale), "parent": i.parent.name if i.parent else None, "hidden": _hidden(i, scene),
            "modifiers": [m.name for m in i.modifiers], "materials": [s.material.name if s.material else None for s in i.material_slots]}
     if i.type == "MESH":
         out["points"] = len(d.vertices)
@@ -93,9 +120,9 @@ def _row(i):
     return out
 
 
-def _settings():
+def _settings(s):
     """Scene settings an artist changes in the Properties editor."""
-    s, out = bpy.context.scene, {}
+    out = {}
     for where, thing in (("render", s.render), ("color", s.view_settings), ("scene", s), ("eevee", s.eevee), ("cycles", getattr(s, "cycles", None))):
         if thing is None:
             continue
@@ -163,18 +190,29 @@ def _short(v):
 def _news():
     """What changed by hand since the assistant last looked: [(words, names it is about)]."""
     h, out = _h, []
-    objects = {o.session_uid: o for o in bpy.context.scene.objects}
-    here = {**objects, **{m.session_uid: m for m in bpy.data.materials}}
+    found, shown = _objects(), bpy.context.scene
+    here = {**{u: o for u, (o, _) in found.items()}, **{m.session_uid: m for m in bpy.data.materials}}
+
+    def look(uid):
+        """What it is like now, and where it is if that is not in the window."""
+        scene = found[uid][1] if uid in found else None
+        return _row(here[uid], scene), f" in the scene {scene.name!r}" if scene not in (None, shown) else ""
+
     for uid in [u for u in h.things if u not in here]:
         was = h.things.pop(uid)
         if was["kind"] == "object":
             out.append((f"removed {was['name']}", {was["name"]}))
     for uid in here.keys() - h.things.keys():
-        now = h.things[uid] = _row(here[uid])
+        now, where = look(uid)
+        h.things[uid] = now
         if now["kind"] == "object":
-            out.append((f"added {now['name']} at {_short(now['location'])}", {now["name"]}))
+            out.append((f"added {now['name']}{where} at {_short(now['location'])}", {now["name"]}))
+    glance()
+    if h.strayed:
+        h.maybe |= here.keys()
+        h.strayed = False
     for uid in h.maybe & here.keys():
-        was, now = h.things[uid], _row(here[uid])
+        was, (now, where) = h.things[uid], look(uid)
         h.things[uid] = now
         changed = [k for k in now if was.get(k) != now[k]]
         parts = [f"{k} {_short(was.get(k))} to {_short(now[k])}" for k in changed]
@@ -182,14 +220,16 @@ def _news():
         if not changed and data is not None and data.session_uid in h.shaped:
             parts = ["its shape was edited"]
         if parts:
-            out.append((f"{was['name']}: {', '.join(parts)}", {was["name"], now["name"]}))
+            out.append((f"{was['name']}{where}: {', '.join(parts)}", {was["name"], now["name"]}))
     h.maybe.clear()
     h.shaped.clear()
-    now = _settings()
-    if now != h.scene:
-        parts = [f"{k} {_short(h.scene.get(k))} to {_short(v)}" for k, v in now.items() if h.scene.get(k) != v]
-        out.append((", ".join(parts[:4]), set()))
-        h.scene = now
+    for s in bpy.data.scenes:
+        was, now = h.sets.get(s.session_uid), _settings(s) if s == shown or s.session_uid in h.sets else None
+        if was is not None and now != was:
+            parts = [f"{k} {_short(was.get(k))} to {_short(v)}" for k, v in now.items() if was.get(k) != v]
+            out.append((("" if s == shown else f"in the scene {s.name!r} ") + ", ".join(parts[:4]), set()))
+        if now is not None:
+            h.sets[s.session_uid] = now
     if out:
         h.unsaved = h.slipped = h.ever = True
         h.last = time.monotonic()
@@ -197,26 +237,36 @@ def _news():
 
 
 def _turned():
-    """The window shows another scene than before: its things are other things, and nothing was removed."""
+    """The window shows another scene than at the last request."""
+    h, was = _h, _h.at
+    h.at = _here()
+    return h.at[0] != was[0]
+
+
+def _elsewhere():
+    """In words, that the window does not show the scene the assistant works in. None if it does or that one is gone."""
     h, now = _h, _here()
-    if now[0] == h.at[0]:
-        return
-    if all(s.session_uid != h.at[0] for s in bpy.data.scenes):
-        h.at, h.left = now, None  # it is gone, and its things are told as removed
-    else:
-        h.left = h.left or h.at
-        h.look()
-        h.unsaved = h.slipped = h.ever = True
-        h.last = time.monotonic()
-        if h.left[0] == h.at[0]:
-            h.left = None  # and back again
+    if now[0] != h.work[0] and any(s.session_uid == h.work[0] for s in bpy.data.scenes):
+        return f"Blender now shows the scene {now[1]!r}, not {h.work[1]!r} where you were working"
+    h.work, h.asked = now, None
+    return None
+
+
+def works_here():
+    """The assistant chose the scene that the window shows."""
+    if _h is not None:
+        _h.at = _h.work = _h.shown = _here()
+        _h.sets.setdefault(_h.at[0], _settings(bpy.context.scene))
+        _h.asked = None
 
 
 def _collect():
-    _turned()
     h, new = _h, _news()
     more = len(new) - SAID
     h.news += [w for w, _ in new[:SAID]] + ([f"and {more} more changes"] if more > 0 else [])
+    if _here()[0] != h.at[0]:  # the window was turned to another scene, which is a change like any other
+        h.unsaved = h.slipped = h.ever = True
+        h.last = time.monotonic()
     for _, names in new:
         h.names |= names
         h.unseen |= names
@@ -265,13 +315,14 @@ def begin(req):
         if picked != h.picked and picked:
             h.news.append("selected " + ", ".join(picked[:5]) + (f" and {len(picked) - 5} more" if len(picked) > 5 else ""))
         h.picked = picked
-        left, h.left = h.left, None
-        now = f"Blender now shows the scene {_here()[1]!r}, not {left[1]!r} where you were working" if left else ""
-        if left and _only_reads(op):
-            h.news.append(f"turned the window: {now}")
-        if left and not _only_reads(op) and op not in WHOLE and op != "scene_use":
-            why = f"Not done: {now}. Nothing was changed. Ask the artist which one they mean. To work in {_here()[1]!r}, send this again. To go back, use scene_use"
+        turned, elsewhere, here = _turned(), _elsewhere(), _here()
+        if elsewhere and _only_reads(op):
+            h.news += [f"turned the window: {elsewhere}"] if turned else []
+        elif elsewhere and op not in WHOLE and op != "scene_use" and h.asked != here[0]:
+            h.asked = here[0]
+            why = f"Not done: {elsewhere}. Nothing was changed. Ask the artist which one they mean. To work in {here[1]!r}, send this again. To go back, use scene_use"
         elif not _only_reads(op):
+            h.work, h.asked = here, None
             doing, o = busy(), _editing()
             if doing:
                 why = f"Not done: the artist is in the middle of {doing}. Nothing was changed. Reading still works. Try again in a moment"
@@ -286,24 +337,32 @@ def begin(req):
                 if h.unseen and (op in WHOLE or _named(args, h.unseen)):
                     why = "Not done: the artist changed something here by hand and you had not seen it. Nothing was changed. Keep their work unless they ask otherwise. If this step still fits, send it again"
         h.waits = None
-    h.call = {"objects": set(), "materials": set(), "before": {o.name for o in bpy.context.scene.objects}}
+    h.call = _call()
     return why
+
+
+def _call():
+    """What a request touches, and what there was before it: the names in the scene, and everything in all scenes."""
+    return {"objects": set(), "materials": set(), "before": {o.name for o in bpy.context.scene.objects}, "all": set(_objects())}
 
 
 def _learn(call):
     """Take what an operation touched as known. Returns the names of it."""
-    h, now = _h, bpy.context.scene.objects
-    touched = call["objects"] | {o.name for o in now} - call["before"]
-    for name in touched:
-        if name in now:
-            h.things[now[name].session_uid] = _row(now[name])
-    gone = call["before"] - {o.name for o in now}
-    if gone:
-        h.things = {u: r for u, r in h.things.items() if r["kind"] != "object" or r["name"] not in gone}
+    h, now = _h, _objects()
+    gone = {h.things[u]["name"] for u in call["all"] - now.keys() if u in h.things}
+    for u in call["all"] - now.keys():
+        h.things.pop(u, None)
+    touched = set(call["objects"])
+    for u, (o, scene) in now.items():
+        if u not in call["all"] or u not in h.things or h.things[u]["name"] != o.name:
+            touched.add(o.name)
+        if o.name in touched:
+            h.things[u] = _row(o, scene)
     for m in bpy.data.materials:
         if m.name in call["materials"] or m.session_uid not in h.things:
             h.things[m.session_uid] = _row(m)
-    h.scene, h.picked, h.at = _settings(), _picked(), _here()
+    h.picked = _picked()
+    h.sets.update({s.session_uid: _settings(s) for s in bpy.data.scenes if s.session_uid in h.sets})
     h.maybe.clear()
     h.shaped.clear()
     return touched | gone | call["materials"]
@@ -318,7 +377,7 @@ def say(words):
 def theirs(run, words, seen):
     """An operation the artist started with a button in Blender. It is told in one line instead of as many changes by
     hand, and is saved as the artist's own step. seen: the assistant asked for it, so it may go on from there."""
-    h, call = _h, {"objects": set(), "materials": set(), "before": {o.name for o in bpy.context.scene.objects}}
+    h, call = _h, _call()
     if h is None:
         return run(), call
     bpy.context.view_layer.update()
@@ -351,8 +410,6 @@ def end(req, reply):
         else:
             h.ever, h.mark = False, None
         h.unseen, h.news = set(), []
-    elif _here()[0] != h.at[0] and hasattr(ops.OPS.get(op), "steps"):
-        pass  # the artist turned the window while it rendered: the next request finds that out
     elif op not in QUIET:  # the server's own requests change nothing, and must not make this forget what was done by hand
         _learn(call)
     if op == "session_save":

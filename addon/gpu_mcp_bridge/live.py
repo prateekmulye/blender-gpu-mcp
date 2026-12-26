@@ -56,6 +56,7 @@ def _pump(*session):
 def _round(jobs, stop, held, doing):
     """Timer on the main thread: run queued requests (bpy is not thread-safe). `doing` is one that waits for a render."""
     more = False
+    hands.glance()
     if doing:
         if not _turn(doing):
             return 0.02

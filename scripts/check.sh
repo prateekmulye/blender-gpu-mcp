@@ -49,6 +49,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/live_hands.py target/debug/blender-gpu-mcp   # an artist and the assistant in one open window
   python3 tests/live_render.py target/debug/blender-gpu-mcp   # a render seen while it is made; needs ImageMagick
   python3 tests/live_render_safe.py target/debug/blender-gpu-mcp   # and what it must never do to the scene and the pictures
+  python3 tests/live_render_own.py target/debug/blender-gpu-mcp  # in a Blender that the artist opened, whose screen stays as it is
   python3 tests/live_render_after.py target/debug/blender-gpu-mcp  # a timeline that plays, and what the artist does right after a render
   python3 tests/answers_e2e.py target/debug/blender-gpu-mcp   # yes, no and take it back, pressed in one of two open Blenders
   ws=$(mktemp -d)

@@ -16,6 +16,9 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 - Fixed: a picture or video that a full disk cut off counted as finished and replaced the earlier file. Now it is refused, with the reason.
 - Fixed: the live view did not open again when that was asked for within two seconds after its window was closed.
 - Fixed: when the window was turned to another scene, the assistant was told that everything had been removed by hand, and worked on in the other scene. Now its next change is refused once and names both scenes.
+- Fixed: in a Blender that the artist opened, a render could take over an editor or the whole screen, or open a window for each picture, and not put it back. Now their screen stays as it is and the line at the bottom says how far the render is.
+- Fixed: an Esc pressed just as one picture of a sequence ended and the next began could be lost.
+- Fixed: what was changed by hand just before the window was turned to another scene was never told, and could be overwritten.
 - Fixed: `handoff_pack` left its own sample count, noise removal and look on the scene.
 - Fixed: a window that looked through the camera, as after `set_camera`, drew itself without a pause and kept a processor core busy.
 - An *Assistant* tab in Blender's 3D view: a proposed change waits there with what it would touch and cost, and the artist says yes or no, leaves a part out, answers a question about their own work, sees where it is, takes the last change back or keeps a part for themselves. It keeps windows, selection and unsaved work, refuses a proposal the scene has moved away from, and tells the assistant.

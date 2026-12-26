@@ -188,6 +188,22 @@ film.left = left
     check("or go on there when it asks again", artist("said = [o.name for o in bpy.data.scenes['Other'].objects]") == ["There"])
     s.do("scene_use", name="Scene")
 
+    # What they did just before they turned the window is told, and so is what they did in the scene that is not shown.
+    turn = "bpy.context.window_manager.windows[0].scene = bpy.data.scenes['{}']"
+    artist("bpy.data.objects['Lamp'].location.z = 7.5\n" + turn.format("Other"))
+    said, t = s.try_("transform", name="Lamp", location=[4, -4, 2])
+    check("work done by hand just before the window was turned is told", not said and "Lamp in the scene 'Scene'" in t and "7.5" in t and s.try_("scene_use", name="Scene")[0], t)
+    artist("bpy.data.objects['Lamp'].location.z = 8.5\n" + turn.format("Other"))
+    time.sleep(0.5)
+    artist(turn.format("Scene"))
+    said, t = s.try_("transform", name="Lamp", location=[4, -4, 2])
+    check("also when they turned it back before the assistant looked", not said and "8.5" in t and "Blender now shows" not in t, t)
+    artist("bpy.data.objects['Lamp'].location.z = 9.5\n" + turn.format("Other"))
+    t = s.do("list_objects")
+    artist(turn.format("Scene"))
+    said, more = s.try_("transform", name="Lamp", location=[4, -4, 3])
+    check("and when it only read in the other scene, which is not called the one it works in", "9.5" in t and said, (t, more))
+
     # Another file is opened in the middle of a sequence.
     s.send("tools/call", name="render_animation", arguments={"frames": "file/f_", "start": 1, "end": 30, "engine": "cycles", "width": 320, "height": 180, "samples": 20})
     until(lambda: len(list((ws / "file").glob("*.png"))) >= 2)
