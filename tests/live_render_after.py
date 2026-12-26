@@ -17,6 +17,7 @@ SCENE = [{"tool": "add_primitive", "args": {"name": "Floor", "kind": "plane", "s
          {"tool": "add_light", "args": {"name": "Lamp", "kind": "area", "location": [4, -4, 6], "energy": 800}},
          {"tool": "set_camera", "args": {"location": [5, -6, 3.5], "look_at": [0, 0, 1]}}]
 FAST = {"engine": "workbench", "width": 240, "height": 140}
+LONG = {"engine": "cycles", "width": 640, "height": 360, "samples": 3000}
 KINDS = "said = sorted((a.type, a.spaces.active.show_region_header) for w in bpy.context.window_manager.windows for a in w.screen.areas)"
 USUAL = [["DOPESHEET_EDITOR", True], ["OUTLINER", True], ["PROPERTIES", True], ["VIEW_3D", True]]
 PLAYS = "said = any(w.screen.is_animation_playing for w in bpy.context.window_manager.windows)"
@@ -168,12 +169,47 @@ film.left = left
     # The render belongs to the artist's second window, and they close it.
     artist("with bpy.context.temp_override(window=bpy.context.window_manager.windows[0]):\n    bpy.ops.screen.animation_cancel()\n    bpy.ops.wm.window_new()")
     time.sleep(1)
-    s.send("tools/call", name="render", arguments={"output": "c.png", "engine": "cycles", "width": 640, "height": 360, "samples": 3000})
+    s.send("tools/call", name="render", arguments={"output": "c.png", **LONG})
     until(lambda: artist("said = bpy.app.is_job_running('RENDER')"))
     time.sleep(1)
     artist("with bpy.context.temp_override(window=bpy.context.window_manager.windows[-1]):\n    bpy.ops.wm.window_close()")
     r = s.answer()["result"]
     check("when its window is closed the reply says so", r["isError"] and "window that Blender rendered in was closed" in r["content"][0]["text"] and not (ws / "c.png").exists(), r)
+
+    # A job that the artist stops is stopped, not failed.
+    job = json.loads(s.do("job", action="start", tool="render", args={"output": "job.png", **LONG}))["job"]
+    until(lambda: artist("said = bpy.app.is_job_running('RENDER')"))
+    time.sleep(1)
+    press(0xFF1B)
+    t = s.do("job", action="wait", job=job)
+    check("a job whose render the artist stopped counts as stopped, and they are asked first", json.loads(t)["state"] == "stopped" and "ask the artist first" in json.loads(t)["next"], t)
+
+    # Blender missed the Esc, and the first two tries to end its render fail.
+    s.send("tools/call", name="render", arguments={"output": "stuck.png", **LONG})
+    until(lambda: artist("said = bpy.app.is_job_running('RENDER')"))
+    time.sleep(1)
+    artist("""
+import sys, time
+D = sys.modules['gpu_mcp_bridge.darkroom']
+real, left = D.Halt, [1, 2]
+def halt():
+    if left:
+        left.pop()
+        raise RuntimeError('not now')
+    D.Halt = real
+    return real()
+D.Halt = halt
+D.BGMCP_OT_listen.ear.heard = time.monotonic()
+""")
+    asked = time.time()
+    r = s.answer()["result"]
+    check("a render that could not be ended at once is ended a moment later", r["isError"] and "with Esc" in r["content"][0]["text"] and time.time() - asked < 15, (time.time() - asked, r))
+
+    # The picture is there, and the disk is full when its preview is written.
+    artist("import sys\nO = sys.modules['gpu_mcp_bridge.outputs']\nO.real = O.cut_off\nO.cut_off = lambda p: 'preview' in p or O.real(p)")
+    said, t = s.try_("render", output="big.png", return_image=True, **FAST)
+    artist("import sys\nO = sys.modules['gpu_mcp_bridge.outputs']\nO.cut_off = O.real")
+    check("when only the preview fails the reply says that the picture is finished", not said and "itself is finished" in t and "Nothing was written" not in t and (ws / "big.png").exists(), t)
 
     # The artist turns the window to another scene: nothing was removed, and the assistant does not go on in it unasked.
     artist("bpy.context.window_manager.windows[0].scene = bpy.data.scenes.new('Other')")
@@ -202,8 +238,36 @@ film.left = left
     t = s.do("list_objects")
     check("but a move by hand there is", "Head: location" in t and "5.0" in t.split("\n")[0], t[:300])
 
-    # What they did just before they turned the window is told, and so is what they did in the scene that is not shown.
+    artist("""
+o = bpy.data.objects['Floor']
+f = o.driver_add('location', 0)
+f.driver.expression = 'frame / 10'
+for n, y in ((1, 0), (40, 3)):
+    o.rotation_euler.y = y
+    o.keyframe_insert('rotation_euler', index=1, frame=n)
+bpy.context.scene.frame_set(10)
+""")
+    s.do("list_objects")
+    artist("bpy.context.scene.frame_set(38)")
+    t = s.do("list_objects")
+    check("nor what drives or turns only a part of a value", "By hand" not in t, t[:300])
+    artist("bpy.context.scene.frame_set(12)\nbpy.data.objects['Floor'].location.y = 4")
+    said, t = s.try_("transform", name="Floor", location=[0, 0, 0])
+    check("a move by hand beside a value that a driver sets is told", not said and "Floor: location" in t and "4.0" in t, t[:300])
+
+    # Settings in a scene that the window did not show until then, and a scene that is not there.
     turn = "bpy.context.window_manager.windows[0].scene = bpy.data.scenes['{}']"
+    artist("bpy.data.scenes.new('Third')")
+    s.do("list_objects")
+    artist(turn.format("Third") + "\nbpy.context.window_manager.windows[0].scene.render.resolution_x = 777")
+    t = s.do("list_objects")
+    check("a setting changed by hand in a scene that was never shown before is told", "resolution_x" in t and "777" in t, t[:300])
+    s.no("scene_use", name="Nowhere")
+    said, t = s.try_("add_primitive", name="Lost", kind="cube")
+    check("after a scene was not found the assistant is still asked which one it means", not said and "'Third'" in t and artist("said = 'Lost' not in bpy.data.objects"), t)
+    s.do("scene_use", name="Scene")
+
+    # What they did just before they turned the window is told, and so is what they did in the scene that is not shown.
     artist("bpy.data.objects['Lamp'].location.z = 7.5\n" + turn.format("Other"))
     said, t = s.try_("transform", name="Lamp", location=[4, -4, 2])
     check("work done by hand just before the window was turned is told", not said and "Lamp in the scene 'Scene'" in t and "7.5" in t and s.try_("scene_use", name="Scene")[0], t)

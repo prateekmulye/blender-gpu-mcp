@@ -47,5 +47,9 @@
  {"claim": "An Esc pressed before a render does not stop it, also when the mouse moves", "test": "tests/live_render_safe.py", "line": "check(\"an Esc from before a render does not stop it"},
  {"claim": "After an Esc the same render can be made again at once", "test": "tests/live_render_safe.py", "line": "check(\"after an Esc the same render can be made"},
  {"claim": "The same holds in a Blender that the artist opened, also with two windows", "test": "tests/live_render_own.py", "line": "check(\"nor with two windows\""},
- {"claim": "What an animation moves in another frame is not told as work done by hand", "test": "tests/live_render_after.py", "line": "check(\"what an animation moves in another frame"}
+ {"claim": "What an animation moves in another frame is not told as work done by hand", "test": "tests/live_render_after.py", "line": "check(\"what an animation moves in another frame"},
+ {"claim": "A background job whose render the artist stopped counts as stopped, and the assistant is told to ask them first", "test": "tests/live_render_after.py", "line": "check(\"a job whose render the artist stopped counts as stopped"},
+ {"claim": "A move by hand is told also when a driver sets another part of the same value", "test": "tests/live_render_after.py", "line": "check(\"a move by hand beside a value that a driver sets is told"},
+ {"claim": "A setting changed by hand in a scene that the window had not shown before is told", "test": "tests/live_render_after.py", "line": "check(\"a setting changed by hand in a scene that was never shown before is told"},
+ {"claim": "The bridge does not start again before the last render has ended", "test": "tests/live_render_own.py", "line": "check(\"the bridge does not start again while the last render is still ending"}
 ]

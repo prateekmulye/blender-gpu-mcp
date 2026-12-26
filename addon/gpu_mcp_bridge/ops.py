@@ -2283,6 +2283,9 @@ def _write_preview(src, dst, size):
         if (nw, nh) != (w, h):
             img.scale(nw, nh)
         save_image(img, dst)
+    except Stopped as e:
+        e.kept = f"The picture itself is finished: {src}. Only the small preview of it is missing"
+        raise
     finally:
         bpy.data.images.remove(img)
     return dst

@@ -48,7 +48,7 @@ class _Hands:
         self.waits = None       # since when a request waits for the artist
         self.news = []
         self.things = {}
-        self.sets = {}          # the settings of each scene that the window has shown
+        self.sets = {}          # the settings of each scene
         self.picked = []
         self.at = None          # the scene the window showed at the last request,
         self.work = None        # the one the assistant works in,
@@ -62,7 +62,7 @@ class _Hands:
         self.things.update({m.session_uid: _row(m) for m in bpy.data.materials})
         self.at = self.work = self.shown = _here()
         self.asked, self.strayed = None, False
-        self.sets, self.picked = {self.at[0]: _settings(bpy.context.scene)}, _picked()
+        self.sets, self.picked = {s.session_uid: _settings(s) for s in bpy.data.scenes}, _picked()
         self.settle()
 
     def settle(self):
@@ -118,7 +118,8 @@ def _row(i, scene=None):
             out.update({k: round(node.inputs[k.capitalize()].default_value, 3) for k in ("roughness", "metallic")})
         return out
     d = i.data
-    out = {"kind": "object", "name": i.name, "location": _nums(i.location), "rotation": _nums(x * 57.29578 for x in i.matrix_basis.to_euler()),
+    turn = i.matrix_basis.to_euler() if i.rotation_mode in ("QUATERNION", "AXIS_ANGLE") else i.rotation_euler
+    out = {"kind": "object", "name": i.name, "location": _nums(i.location), "rotation": _nums(x * 57.29578 for x in turn),
            "scale": _nums(i.scale), "parent": i.parent.name if i.parent else None, "hidden": _hidden(i, scene),
            "modifiers": [m.name for m in i.modifiers], "materials": [s.material.name if s.material else None for s in i.material_slots]}
     if i.type == "MESH":
@@ -139,26 +140,27 @@ def _animated(o, word, was, now, scene):
     h = _h
     if h.frames.get(scene.session_uid) == scene.frame_current_final:
         return False
-    found = False
+    parts = set()  # of the value, that an animation sets
     for thing in (o, o.data):
         ad = getattr(thing, "animation_data", None)
         if ad is None:
             continue
-        if any(d.data_path in PATHS.get(word, ()) for d in ad.drivers):
-            return True
+        driven = {(d.data_path, d.array_index) for d in ad.drivers if d.data_path in PATHS.get(word, ())}
+        parts |= driven
         if ad.action is None or ad.action.session_uid in h.keyed:
             continue
-        curves = {(f.data_path, f.array_index): f for f in _fcurves(ad) if f.data_path in PATHS.get(word, ())}
-        for (path, i), f in curves.items():
+        for f in _fcurves(ad):
+            path, i = f.data_path, f.array_index
+            if path not in PATHS.get(word, ()) or (path, i) in driven:
+                continue
             v = getattr(thing, path)
             if abs((v[i] if hasattr(v, "__len__") else v) - f.evaluate(scene.frame_current_final)) > 1e-3:
                 return False
-            found = True
-        # The parts without keys of their own have to be as they were.
-        if curves and isinstance(now, list) and not any(p in ("rotation_quaternion", "rotation_axis_angle") for p, _ in curves):
-            if any(a != b for i, (a, b) in enumerate(zip(was, now)) if all(k != i for _, k in curves)):
-                return False
-    return found
+            parts.add((path, i))
+    if not parts or not isinstance(now, list) or any(p in ("rotation_quaternion", "rotation_axis_angle") for p, _ in parts):
+        return bool(parts)
+    # The others have to be as they were.
+    return all(a == b for i, (a, b) in enumerate(zip(was, now)) if all(k != i for _, k in parts))
 
 
 def _settings(s):
@@ -266,12 +268,11 @@ def _news():
             out.append((f"{was['name']}{where}: {', '.join(parts)}", {was["name"], now["name"]}))
     h.settle()
     for s in bpy.data.scenes:
-        was, now = h.sets.get(s.session_uid), _settings(s) if s == shown or s.session_uid in h.sets else None
+        was, now = h.sets.get(s.session_uid), _settings(s)
         if was is not None and now != was:
             parts = [f"{k} {_short(was.get(k))} to {_short(v)}" for k, v in now.items() if was.get(k) != v]
             out.append((("" if s == shown else f"in the scene {s.name!r} ") + ", ".join(parts[:4]), set()))
-        if now is not None:
-            h.sets[s.session_uid] = now
+        h.sets[s.session_uid] = now
     if out:
         h.unsaved = h.slipped = h.ever = True
         h.last = time.monotonic()
@@ -298,7 +299,6 @@ def works_here():
     """The assistant chose the scene that the window shows."""
     if _h is not None:
         _h.at = _h.work = _h.shown = _here()
-        _h.sets.setdefault(_h.at[0], _settings(bpy.context.scene))
         _h.asked = None
 
 
@@ -364,7 +364,8 @@ def begin(req):
             h.asked = here[0]
             why = f"Not done: {elsewhere}. Nothing was changed. Ask the artist which one they mean. To work in {here[1]!r}, send this again. To go back, use scene_use"
         elif not _only_reads(op):
-            h.work, h.asked = here, None
+            if not elsewhere or op != "scene_use":  # that one says so itself, once it found the scene
+                h.work, h.asked = here, None
             doing, o = busy(), _editing()
             if doing:
                 why = f"Not done: the artist is in the middle of {doing}. Nothing was changed. Reading still works. Try again in a moment"
@@ -404,7 +405,7 @@ def _learn(call):
         if m.name in call["materials"] or m.session_uid not in h.things:
             h.things[m.session_uid] = _row(m)
     h.picked = _picked()
-    h.sets.update({s.session_uid: _settings(s) for s in bpy.data.scenes if s.session_uid in h.sets})
+    h.sets = {s.session_uid: _settings(s) for s in bpy.data.scenes}
     h.settle()
     return touched | gone | call["materials"]
 

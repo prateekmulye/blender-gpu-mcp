@@ -67,6 +67,16 @@ def until(test, most=60):
         time.sleep(0.02)
 
 
+def pressing(folder, many):
+    """Delete again and again until so many pictures are there. Returns how often."""
+    n = 0
+    while s.grows(lambda: len(files(folder)), many):
+        press(DELETE, at)
+        n += 1
+        time.sleep(0.02)
+    return n
+
+
 def hidden():
     return list(ws.glob("new/.bgmcp-render-*/f_*.png"))
 
@@ -99,11 +109,7 @@ said = [(w.x, w.y, w.width, w.height, a.x + a.width // 2, a.y + a.height // 2) f
     for name, how in (("quick", QUICK), ("slow", {**SEQ, "end": 6, "samples": 4})):
         begin("render_animation", frames=f"{name}/f_", **how)
         until(lambda: files(name))
-        pressed = 0
-        while len(files(name)) < how["end"] - 1:
-            press(DELETE, at)
-            pressed += 1
-            time.sleep(0.02)
+        pressed = pressing(name, how["end"] - 1)
         ok, t = answer()
         check(f"a key pressed again and again during a sequence deletes nothing ({name} pictures)", ok and pressed > 5 and s.place("Head"), (t, pressed))
     # The next step of a batch begins at once and holds Blender up, so the last keys come in after it.
@@ -111,9 +117,7 @@ said = [(w.x, w.y, w.width, w.height, a.x + a.width // 2, a.y + a.height // 2) f
         begin("batch", steps=[{"tool": "render_animation", "args": {"frames": f"batch{i}/f_", **QUICK, "end": n}},
                               {"tool": "prop_new", "args": {"kind": "rock", "name": f"Rock{i}", "location": [0, 0, -50 - 5 * i]}}])
         until(lambda: files(f"batch{i}"))
-        while len(files(f"batch{i}")) < n - 1:
-            press(DELETE, at)
-            time.sleep(0.02)
+        pressing(f"batch{i}", n - 1)
         ok, t = answer()
         time.sleep(1)
         check(f"nor when another step follows at once (batch {i + 1})", ok and s.place("Head") and s.place(f"Rock{i}"), t)
@@ -136,6 +140,7 @@ said = [(w.x, w.y, w.width, w.height, a.x + a.width // 2, a.y + a.height // 2) f
     now = files("new")
     check("a call from that start makes only the others", len(now) == 8 and all(now[k] == v for k, v in had.items()), now)
     s.do("transform", name="Lamp", location=[3, -4, 6])
+    press(SHIFT)  # the last key was an Esc, and between two pictures Blender can't tell a second one from it
     begin("render_animation", frames="new/f_", **slow)
     until(lambda: len(hidden()) >= 3)
     press(ESC)

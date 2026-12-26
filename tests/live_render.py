@@ -14,7 +14,7 @@ import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from desk import Desk, press, screen
+from desk import BLENDER, Desk, press, screen
 
 shown = screen()
 d = Desk(sys.argv[1])
@@ -160,7 +160,7 @@ try:
     kept = []
     for i in range(5):
         begin("render_animation", frames=f"quick{i}/f_", **quick)
-        while len(pictures(f"quick{i}")) < 2:
+        while s.grows(lambda: len(pictures(f"quick{i}")), 2):
             time.sleep(0.01)
         time.sleep(0.13 * i)
         press_escape()
@@ -179,7 +179,8 @@ try:
             artist("import sys\nF = sys.modules['gpu_mcp_bridge.darkroom'].Film\nF.next = F.was\n" + WATCH + "watch.close()\nwatch.open_view()  # in a window of its own, as from the add-on's button")
             time.sleep(1)
         begin("render_animation", frames=f"lost{n}/f_", **tiny)
-        until(lambda g: len(pictures(f"lost{n}")) >= 2 and g["runs"])
+        got = until(lambda g: len(pictures(f"lost{n}")) >= 2 and g["runs"])
+        assert got["runs"] and 2 <= len(pictures(f"lost{n}")) < 6, f"no render to disturb: {got}"
         artist(code)
         ok, t = answer()
         now = artist(SETTINGS)
@@ -193,7 +194,7 @@ try:
     s.do("render", output="shown.png", engine="cycles", width=64, height=64, samples=4)
     seen = look()["kind"]
     s.do("save_blend", output="shown.blend")
-    out = subprocess.run([os.environ["BLENDER_PATH"], "-b", str(ws / "shown.blend"), "--python-expr", "import bpy\nprint('AREAS', len(bpy.context.window_manager.windows[0].screen.areas), bpy.context.window_manager.windows[0].screen.name)"], capture_output=True, text=True).stdout
+    out = subprocess.run([BLENDER, "-b", str(ws / "shown.blend"), "--python-expr", "import bpy\nprint('AREAS', len(bpy.context.window_manager.windows[0].screen.areas), bpy.context.window_manager.windows[0].screen.name)"], capture_output=True, text=True).stdout
     check("a file saved while the finished picture is shown opens with Blender's usual layout", seen == "IMAGE_EDITOR" and "AREAS 4 Layout\n" in out, (seen, out[-300:]))
 
     s.do("render_animation", frames="row/f_", **{**seq, "end": 4})

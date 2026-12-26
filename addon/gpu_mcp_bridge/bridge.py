@@ -86,7 +86,7 @@ def _answer(rid, req):
             raise ops.OpError(linked.refusal(lost))
         return {"id": rid, "ok": True, "result": result}
     except ops.OpError as e:
-        return {"id": rid, "ok": False, "error": str(e)}
+        return {"id": rid, "ok": False, "error": str(e), **({"stopped": True} if getattr(e, "ask", False) else {})}
     except Exception as e:  # noqa: BLE001 - report, keep serving
         return {"id": rid, "ok": False, "error": f"{type(e).__name__}: {e}",
                 "trace": traceback.format_exc(limit=4)}

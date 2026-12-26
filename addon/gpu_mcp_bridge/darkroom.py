@@ -469,10 +469,12 @@ class Work:
 
     def _end_early(self):
         now = time.monotonic()
-        if self.why or now - self.asked < ASKS:
+        if self.halt or now - self.asked < ASKS:
             return
-        self.asked = now
-        if self.ear.heard:
+        self.asked, tried = now, self.why
+        if tried:
+            why = tried  # it could not be ended a moment ago
+        elif self.ear.heard:
             # Blender ends the render at an Esc by itself, but not if it came just before this picture began.
             why = ops.Stopped(STOPPED, ask=True) if now - self.ear.heard > ASKS else None
         elif "made" in self.shot.note:
@@ -485,8 +487,9 @@ class Work:
             self.shot.deaf()
             try:
                 self.halt = Halt()
-            except Exception as e:  # noqa: BLE001 - then it ends when it is done
-                print("the render could not be ended early:", e, flush=True)
+            except Exception as e:  # noqa: BLE001 - tried again in a moment
+                if not tried:
+                    print("the render could not be ended yet:", e, flush=True)
 
     def _screen(self, do, *args):
         """Showing a render must never stop it."""

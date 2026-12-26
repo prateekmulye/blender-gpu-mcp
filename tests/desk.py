@@ -10,6 +10,7 @@ import ctypes
 import json
 import os
 from pathlib import Path
+import select
 import shutil
 import signal
 import subprocess
@@ -133,7 +134,7 @@ class Server:
     def __init__(self, desk, exe, *more):
         self.p = subprocess.Popen([exe, "serve", "--blender", str(desk.start), "--workspace", str(desk.ws), "--toolsets", "all", *more],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=desk.env)
-        self.n = 0
+        self.n, self.early, self.since = 0, None, None
         self.rpc("initialize", protocolVersion="2025-11-25", capabilities={}, clientInfo={"name": "hands", "version": "0"})
 
     def send(self, method, **params):
@@ -141,7 +142,28 @@ class Server:
         self.p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": self.n, "method": method, "params": params}) + "\n")
         self.p.stdin.flush()
 
+    def over(self):
+        """The reply that is already there, or None. `answer` still returns it."""
+        if self.early is None and select.select([self.p.stdout], [], [], 0)[0]:
+            line = self.p.stdout.readline()
+            assert line, "the server closed"
+            m = json.loads(line)
+            self.early = m if m.get("id") == self.n else None
+        return self.early
+
+    def grows(self, count, many, most=120):
+        """True as long as fewer than `many` pictures are there. Fails with the reply if no more will come."""
+        reply, n, self.since = self.over(), count(), self.since or time.time()  # in this order: the last pictures come before the reply
+        if n >= many:
+            self.since = None
+            return False
+        assert reply is None and time.time() - self.since < most, f"only {n} of {many} pictures: {reply}"
+        return True
+
     def answer(self):
+        if self.early is not None:
+            m, self.early = self.early, None
+            return m
         while True:
             line = self.p.stdout.readline()
             assert line, "the server closed"

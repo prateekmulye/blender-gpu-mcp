@@ -130,6 +130,26 @@ Shot.say = say
     artist("bpy.ops.wm.window_new()")
     wrong = old_esc(s, {**SMALL, "samples": 60}, [("render_animation", {"frames": "two/f_", "start": 1, "end": 4})])
     check("nor with two windows", not wrong, wrong)
+
+    # The artist stops the bridge in the middle of a render, and starts it again at once.
+    s.send("tools/call", name="render", arguments={"output": "cut.png", **{**SMALL, "width": 640, "height": 360, "samples": 4000}})
+    until(lambda: artist("said = bpy.app.is_job_running('RENDER')"))
+    again = f"""
+import sys
+live = sys.modules['gpu_mcp_bridge.live']
+try:
+    said = live.start({d.port}, {str(ws)!r}) and 'started'
+except RuntimeError as e:
+    said = str(e)
+"""
+    said = artist("import sys\nsys.modules['gpu_mcp_bridge.live'].stop()\n" + again)
+    check("the bridge does not start again while the last render is still ending", "still ending" in said, said)
+    check("and does as soon as it has ended, which is soon", until(lambda: artist(again) == "started", 10) and not artist("said = bpy.app.is_job_running('RENDER')") and not (ws / "cut.png").exists())
+    check("the scene has its own settings then are as before", artist(SCREENS)[2:] == ["NONE", False], artist(SCREENS))
+    s.p.kill()
+    s.p.wait()
+    s = d.server()
+    s.do("render", output="after.png", **SMALL)
     s.quit()
 finally:
     d.close()

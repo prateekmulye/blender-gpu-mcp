@@ -17,6 +17,7 @@ from . import VERSION, answers, bridge, darkroom, hands, ops, watch
 LINGER = 0.005  # seconds
 
 _state = {"server": None}
+_ending = []  # what the last session was still doing when it was stopped: a render that is about to end
 
 
 def token_path():
@@ -183,6 +184,8 @@ def start(port, workspace, token=None):
     global _state
     if _state["server"]:
         raise RuntimeError("The bridge is already running.")
+    if _ending:
+        raise RuntimeError("The last render is still ending. Try again in a moment.")
     own, token = token is not None, token or read_token()
     if not token:
         raise RuntimeError("No valid token. Run `blender-gpu-mcp token` in a terminal first.")
@@ -213,11 +216,12 @@ def start(port, workspace, token=None):
 
 
 def stop():
-    global _state
+    global _state, _ending
     if not _state["server"]:
         return
     session, _state = _state, {"server": None}
     session["stop"].set()
+    _ending = session["doing"]
     if not session["doing"]:
         darkroom.hush()
     session["server"].close()

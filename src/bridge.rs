@@ -770,6 +770,8 @@ pub struct Bridge {
     pub halt: Halt,
     /// What the artist did by hand in the open window, not told to the client yet.
     pub heard: Vec<String>,
+    /// The artist ended a render of this job in Blender.
+    pub stopped: bool,
     /// The connection is to a window that an earlier session opened.
     pub adopted: bool,
 }
@@ -813,6 +815,7 @@ impl Bridge {
             lost_after: None,
             halt: Halt::default(),
             heard: vec![],
+            stopped: false,
             adopted: false,
         }
     }
@@ -1052,6 +1055,7 @@ impl Bridge {
                 }
                 self.heard
                     .extend(resp["hands"].as_str().map(str::to_string));
+                self.stopped |= resp["stopped"] == true;
                 if resp.get("ok") == Some(&Value::Bool(true)) {
                     Ok(resp.get("result").cloned().unwrap_or(Value::Null))
                 } else {

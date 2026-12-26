@@ -20,6 +20,7 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 - Fixed: when the window was turned to another scene, the assistant was told that everything had been removed by hand, and worked on in the other scene. Now its next change is refused once and names both scenes.
 - Fixed: in a Blender that the artist opened, a render could take over an editor or the whole screen, or open a window for each picture, and not put it back. Now their screen stays as it is and the line at the bottom says how far the render is.
 - Fixed: an Esc pressed just as one picture of a sequence ended and the next began could be lost.
+- A background job whose render the artist stops with Esc now counts as stopped, not as failed, and the assistant is told to ask them before it goes on.
 - Fixed: what was changed by hand just before the window was turned to another scene was never told, and could be overwritten.
 - Fixed: `handoff_pack` left its own sample count, noise removal and look on the scene.
 - Fixed: a window that looked through the camera, as after `set_camera`, drew itself without a pause and kept a processor core busy.
