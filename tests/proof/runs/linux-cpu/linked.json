@@ -1,9 +1,9 @@
 {
  "suite": "tests/linked.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/linked.py",
- "date": "2026-12-26 01:34 UTC",
+ "date": "2026-12-26 02:54 UTC",
  "seconds": 6,
- "commit": "e2a6007678a2",
+ "commit": "458d488cea67",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "9e18cdfd37906598",
- "product": "c8f0f8fbcff3e3ea",
+ "product": "4cacfac26584b36d",
  "calls": 0,
  "refused": 0,
  "claims": []

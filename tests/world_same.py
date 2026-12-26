@@ -78,6 +78,28 @@ class Built(Case):
         self.assertEqual(H.differs(was, H.scene()), ["a.base: worn"])
 
 
+    def test_the_check_sees_what_is_hard_to_see(self):
+        """A key that is gone, a value in a material, and either of two copies with names of their own."""
+        def seen(do):
+            was = H.scene()
+            do()
+            return H.differs(was, H.scene())
+        new(buildings=[{"id": "a", "at": [0, 0], "style": "house"}])
+        o = part("a.base")
+        _keyed(o)
+        curve = next(c for c in E._curves(o.animation_data.action) if c.array_index == 0)
+        self.assertEqual(seen(lambda: curve.keyframe_points.remove(curve.keyframe_points[-1])), ["a.base: motion"])
+        m = o.data.materials[0]
+        value = next(i for n in m.node_tree.nodes for i in n.inputs if i.type == "VALUE")
+        self.assertIn("a.base: looks", " ".join(seen(lambda: setattr(value, "default_value", value.default_value / 2 + 0.1))))
+        _copy(o)
+        twins = [x for x in bpy.data.objects if x.get(E.TAG) == o[E.TAG]]
+        self.assertEqual(len(twins), 2)
+        twins[0].name, twins[1].name = "Original", "Copied"
+        for x in twins:
+            self.assertEqual(len(seen(lambda x=x: setattr(x.data.vertices[0].co, "z", 5))), 1, x.name)
+
+
 def _link(c):
     bpy.context.scene.collection.objects.link(c)
     return c
@@ -151,8 +173,14 @@ class Byhand(Case):
                     HANDS[kind](part(ident))
                     bpy.context.view_layer.update()
                     before = H.scene()
+                    it = part(ident) if kind != "delete" else None
+                    hand = H.whole(it) if it else None
                     asked = [k for k in answer(said, change=ask)["asked"] if k.startswith(ident + ":")]
                     after = H.scene()
+                    if asked and said == "keep" and case == "goes away":
+                        stays = H.whole(it)
+                        self.assertEqual([k for k in stays if stays[k] != hand[k]], [], "it was kept, but not as it was")
+                        self.assertIn(it.name, bpy.context.scene.objects)
                     if case == "goes away" and kind not in ("delete", "copy", "linked copy"):
                         self.assertTrue(asked, "it went away and nobody was asked")
                     for way, want in (({"undo": True}, before), ({"redo": True}, after), ({"back_to": 0}, before), ({"undo": True}, after), ({"undo": True}, before)):
@@ -228,6 +256,26 @@ class Byhand(Case):
         for want in s:
             answer("keep", redo=True)
             self.same(want)
+
+    def test_what_is_added_after_going_back_is_asked_about_or_stays(self):
+        """Going back brought a part of yours. What you add to it then is new, also where only a full look can tell."""
+        for ident, ask in (("a.front.1.wall", built("adobe")), ("a.roof.tiles", built("adobe")), ("a.front.1.wall", {"buildings": [{"id": "a", "bay": 2.1}]})):
+            for kind in [k for k in HANDS if k not in ("delete", "copy", "linked copy", "protection")]:
+                with self.subTest(ident=ident, kind=kind, ask=ask):
+                    new(**TWO)
+                    part(ident).data.vertices[0].co.z += 0.1
+                    answer("take", change=ask)
+                    answer("take", back_to=E._book(E._root("World"))["history"][0]["revision"])
+                    o = part(ident)
+                    was = H.whole(o)
+                    HANDS[kind](o)
+                    bpy.context.view_layer.update()
+                    with_it = H.whole(o)
+                    added = {k: with_it[k] for k in with_it if with_it[k] != was.get(k)}
+                    self.assertTrue(added)
+                    if not [k for k in answer("keep", undo=True)["asked"] if k.startswith(ident + ":")]:
+                        now = H.whole(part(ident)) if ident in ours() else {}
+                        self.assertEqual({k: now.get(k) for k in added}, added, "lost without a question")
 
     def test_two_roofs_in_one_place_are_asked_about(self):
         new(buildings=[{"id": "a", "at": [0, 0], "style": "cottage"}])

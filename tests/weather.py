@@ -407,6 +407,42 @@ class Rain(unittest.TestCase):
             got[way] = round(rain().default_value, 5)
         self.assertEqual(got, {"undo": 0.5, "back_to": 0.5})
 
+    def test_a_value_set_again_by_hand_after_an_undo_is_a_new_one(self):
+        """It has the same number as one that an undo brought back earlier, and stays all the same."""
+        rain = lambda: next(n for n in bpy.data.node_groups if n.name == "Vale weather").nodes["Rain"].outputs[0]
+        undo = lambda: call("world_apply", world="Vale", undo=True, plan=call("world_plan", world="Vale", undo=True)["plan"])
+        start()
+        change(weather={"rain": 0.5})
+        change(weather={"rain": 0.25})
+        rain().default_value = 0.75
+        change(weather={"rain": 0.125})
+        undo()
+        change(weather={"wind": 4})
+        rain().default_value = 0.875
+        undo()
+        self.assertEqual(rain().default_value, 0.875)
+        rain().default_value = 0.75
+        undo()
+        self.assertEqual(rain().default_value, 0.75)
+
+    def test_a_plan_to_undo_says_what_the_slider_becomes(self):
+        rain = lambda: next(n for n in bpy.data.node_groups if n.name == "Vale weather").nodes["Rain"].outputs[0]
+        go = lambda **a: call("world_apply", world="Vale", **a, plan=call("world_plan", world="Vale", **a)["plan"])
+        start()
+        change(weather={"rain": 0.5})
+        rain().default_value = 0.83
+        change(weather={"rain": 0.3})
+        rain().default_value = 0.61
+        change(weather={"rain": 0.1})
+        go(undo=True)
+        said = " ".join(call("world_plan", world="Vale", undo=True)["notes"])
+        self.assertIn("Rain was set to 0.61 by hand in the weather, and goes back to 0.83", said)
+        go(undo=True)
+        self.assertAlmostEqual(rain().default_value, 0.83, 5)
+        change(weather={"wind": 4})
+        rain().default_value = 0.7
+        self.assertIn("Rain was set to 0.7 by hand in the weather, and stays", " ".join(call("world_plan", world="Vale", undo=True)["notes"]))
+
     def test_an_older_version_does_not_undo_what_it_would_lose(self):
         """It knows nothing of sliders set by hand, so its undo would drop the value. It stops at lists it does not know."""
         rain = lambda: next(n for n in bpy.data.node_groups if n.name == "Vale weather").nodes["Rain"].outputs[0]

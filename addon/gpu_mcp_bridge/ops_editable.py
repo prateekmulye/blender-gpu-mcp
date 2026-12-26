@@ -1413,7 +1413,7 @@ def _work(args, force=()):
             also = [x.name for x in bpy.data.objects if x.data is o.data and TAG not in x and x.users_scene]
             if also:
                 p.notes.append(f"{', '.join(also[:6])} has the same mesh as {o.name}, so it changes too. Object > Relations > Make Single User parts them")
-    p.notes += Y.notes(p.wid, old, spec, there, p.way in Y.BACK)
+    p.notes += Y.notes(p, old, spec, there)
     again = [x.id for x, o in p.actions if o is not None and x.kind == "mesh" and "shape" in x.write and not hasattr(x, "older") and known[x.id].get("maker", 1) != M.MADE_BY and "fresh" not in (x.made or {})]
     if again:
         p.notes.append(f"{len(again)} part{'s' * (len(again) > 1)} made by an earlier version of this add-on ({', '.join(again[:4])}{' and more' if len(again) > 4 else ''}) will be made again the way this version makes them. Undo brings back exactly what is there now")
@@ -1858,9 +1858,27 @@ def _all_worth(p, ident, o, rec):
 
 
 def _stands(o, kind):
-    """How an object stands, to tell later whether somebody touched it."""
-    paint = [_values(o.data, "tint", "color", 4), _faces_worn(o.data), _shading(o.data)] if kind == "mesh" else []
-    return M.digest(o.name, _now(o, kind), {k: repr(v) for k, v in _settings(o).items()}, [str(x) if x is None or isinstance(x, (str, dict, list)) else M.digest(x) for x in paint])
+    """How an object stands with everything on it, to tell later whether somebody touched it. What is left out here is lost
+    without a question when the step that brought the object is undone."""
+    plain = lambda d: {k: repr(v) for k, v in d.items()}
+    own = lambda x: {k: repr(v.to_dict() if hasattr(v, "to_dict") else v.to_list() if hasattr(v, "to_list") else v) for k, v in x.items() if not k.startswith("bgmcp") and k != "cycles"}
+    out = [o.name, o.data.name, _now(o, kind), plain(_settings(o)), own(o), own(o.data), _moves(o), _moves(o.data), sorted(c.name for c in o.users_collection), sorted(c.name for c in o.children if c.users_scene),
+           o.name in bpy.context.view_layer.objects and o.hide_get(), [(x.name, x.type, plain(_set_otherwise(x))) for x in (*o.modifiers, *o.constraints)], [(q.link, q.material.name if q.material else "") for q in o.material_slots]]
+    if kind == "mesh":
+        me, keys = o.data, o.data.shape_keys
+        out += [_mesh_print(me), _shading(me), [g.name for g in o.vertex_groups], M.digest(_weights(me)) if o.vertex_groups else "",
+                [(b.name, b.value, b.mute, M.digest(np.array([c for q in b.data for c in q.co], np.float32))) for b in keys.key_blocks] if keys else ""]
+    return M.digest(*out)
+
+
+def _moves(x):
+    """What moves a thing: its keys, drivers and strips, as one short text."""
+    a = x.animation_data
+    if a is None:
+        return ""
+    keys = lambda act: [(f.data_path, f.array_index, [(*k.co, *k.handle_left, *k.handle_right, k.interpolation) for k in f.keyframe_points]) for f in _curves(act)] if act else ""
+    return M.digest(a.action.name if a.action else "", repr(keys(a.action)), [(d.data_path, d.array_index, d.driver.expression, repr([(v.name, [(t.id.name if t.id else "", t.data_path) for t in v.targets]) for v in d.driver.variables])) for d in a.drivers],
+                    [(t.name, t.mute, [(q.name, q.frame_start, q.frame_end, repr(keys(q.action))) for q in t.strips]) for t in a.nla_tracks])
 
 
 def _other_object(p, part, o, rec, clash):
@@ -3253,7 +3271,7 @@ def _mesh_print(me):
     me.loops.foreach_get("vertex_index", loops)
     me.polygons.foreach_get("loop_total", sizes)
     out = [loops, sizes, _faces_worn(me)]
-    for a in sorted((a for a in me.attributes if len(a.data) and not a.name.startswith(".")), key=lambda a: a.name):
+    for a in sorted((a for a in me.attributes if len(a.data) and not a.name.startswith(".") and a.name not in Y.MARKS), key=lambda a: a.name):
         field = next(f for f in a.data[0].bl_rna.properties if f.identifier in ("vector", "color", "value"))
         out.append(f"{a.name} {a.data_type} {a.domain}")
         if field.type == "STRING":

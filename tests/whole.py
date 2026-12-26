@@ -43,9 +43,34 @@ def own(x):
     return {k: short(repr(v.to_dict() if hasattr(v, "to_dict") else v.to_list() if hasattr(v, "to_list") else v)) for k, v in x.items() if not k.startswith(OURS) and k != "cycles"}
 
 
+def curves(act):
+    """Every key of an action, whichever way this Blender files them."""
+    own = [act.fcurves] if hasattr(act, "fcurves") else [b.fcurves for a in act.layers for s in a.strips for b in s.channelbags]
+    return [(f.data_path, f.array_index, f.extrapolation, [(k.interpolation, *(round(v, 5) for p in (k.co, k.handle_left, k.handle_right) for v in p)) for k in f.keyframe_points]) for fs in own for f in fs]
+
+
 def motion(x):
     a = x.animation_data
-    return None if a is None else [a.action.name if a.action else None, [(d.data_path, d.array_index, d.driver.expression) for d in a.drivers], [t.name for t in a.nla_tracks]]
+    if a is None:
+        return None
+    strips = [(t.name, t.mute, [(s.name, s.frame_start, s.frame_end, s.blend_type, short(curves(s.action)) if s.action else None) for s in t.strips]) for t in a.nla_tracks]
+    drivers = [(d.data_path, d.array_index, d.driver.type, d.driver.expression, [(v.name, v.type, [(t.id.name if t.id else None, t.data_path, t.transform_type) for t in v.targets]) for v in d.driver.variables]) for d in a.drivers]
+    return [a.action.name if a.action else None, short(curves(a.action)) if a.action else None, drivers, strips]
+
+
+def look(m, deep=True):
+    """What a material is made of: its nodes, their values and their links."""
+    t = m.node_tree if isinstance(m, bpy.types.Material) else m
+    out = [settings(m, ("node_tree",))] if t is not m else []
+    if t is None:
+        return short(out)
+    val = lambda i: None if not hasattr(i, "default_value") else [round(v, 5) for v in i.default_value] if hasattr(i.default_value, "__len__") and not isinstance(i.default_value, str) else round(i.default_value, 5) if isinstance(i.default_value, float) else str(i.default_value)
+    for n in sorted(t.nodes, key=lambda n: n.name):
+        inside = getattr(n, "node_tree", None)
+        ramp = getattr(n, "color_ramp", None)
+        out.append((n.name, n.type, {k: v for k, v in settings(n, ("location_absolute", "width", "height", "node_tree", "parent", "internal_links", "color_ramp")).items()}, [(i.name, val(i)) for i in n.inputs], [val(i) for i in n.outputs],
+                    look(inside, False) if inside and deep else None, [(round(e.position, 5), [round(c, 5) for c in e.color]) for e in ramp.elements] if ramp else None))
+    return short([out, sorted((q.from_node.name, q.from_socket.identifier, q.to_node.name, q.to_socket.identifier) for q in t.links)])
 
 
 def _values(a):
@@ -60,12 +85,16 @@ def _values(a):
     return v.tobytes()
 
 
+def name_of(m):
+    return str(m.get("bgmcp_part", "")).partition("/mat.")[2] or m.name
+
+
 def wears(o):
     """The material each face wears, by what it is and not by its place in the list."""
     me = o.data
     at = np.zeros(len(me.polygons), np.int32)
     me.polygons.foreach_get("material_index", at)
-    names = [(str(m.get("bgmcp_part", "")).partition("/mat.")[2] or m.name) if m else None for m in (s.material for s in o.material_slots)]
+    names = [name_of(m) if m else None for m in (s.material for s in o.material_slots)]
     return [names[i] if i < len(names) else None for i in at.tolist()]
 
 
@@ -78,6 +107,7 @@ def mesh(o):
     me.polygons.foreach_get("loop_total", sizes)
     out["points"], out["faces"] = short(co.tobytes()), short(loops.tobytes() + sizes.tobytes())
     out["worn"] = short(wears(o))
+    out["looks"] = short(sorted({(name_of(s.material), look(s.material)) for s in o.material_slots if s.material}))
     for a in me.attributes:
         if a.name not in ("position", "material_index", ".edge_verts", ".corner_vert", ".corner_edge") and not a.name.startswith((".select", ".uv_select", ".hide")):
             out["attribute " + a.name] = short(repr((a.data_type, a.domain, _values(a))))
@@ -108,10 +138,16 @@ def whole(o, names=True):
 def scene(**k):
     """Every object that is in the scene, by its part or else its name. A copy goes by its name, whether it still has the mark of its part or not."""
     bpy.context.view_layer.update()
-    out, names = {}, {o.name for o in bpy.context.scene.objects}
-    for o in bpy.context.scene.objects:
-        part = str(o.get("bgmcp_part", "")).partition("/")[2]
-        out[part if part and not (bare(o.name) != o.name and bare(o.name) in names and bpy.data.objects[bare(o.name)].get("bgmcp_part") == o["bgmcp_part"]) else "!" + o.name] = whole(o, **k)
+    here = list(bpy.context.scene.objects)
+    parts = {}
+    for o in here:
+        parts.setdefault(str(o.get("bgmcp_part", "")).partition("/")[2], []).append(o)
+    out = {}
+    for part, same in parts.items():
+        names = {o.name for o in same}
+        first = [o for o in same if not (bare(o.name) != o.name and bare(o.name) in names)]  # the others are called after it
+        for o in same:
+            out[part if part and [o] == first else "!" + o.name] = whole(o, **k)
     return out
 
 

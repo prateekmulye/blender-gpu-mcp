@@ -1,6 +1,6 @@
 [
  {
-  "claim": "A place changed to a way of building is the same as one built that way, in every point, face, material, map and mark, for all styles of house and all six ways",
+  "claim": "A place changed to a way of building is the same as one built that way, in every point, face, material, map and mark, for every style of house in two of the six ways",
   "test": "tests/world_same.py",
   "line": "self.same(fresh, \"changed is not built\", names=False)"
  },

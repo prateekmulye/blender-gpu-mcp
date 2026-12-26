@@ -9,8 +9,12 @@ The check itself: one face with another material of the same list is a differenc
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
+./tests/whole.py:29: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(x, k)
 ok
 test_changed_is_what_would_have_been_built (__main__.Built.test_changed_is_what_would_have_been_built) ... ok
+test_the_check_sees_what_is_hard_to_see (__main__.Built.test_the_check_sees_what_is_hard_to_see)
+A key that is gone, a value in a material, and either of two copies with names of their own. ... ok
 test_a_copy_of_a_part_that_goes_away_is_never_taken_for_it (__main__.Byhand.test_a_copy_of_a_part_that_goes_away_is_never_taken_for_it) ... ok
 test_a_linked_copy_follows_again_when_both_steps_are_done_again (__main__.Byhand.test_a_linked_copy_follows_again_when_both_steps_are_done_again) ... ok
 test_a_material_added_behind_the_others_takes_the_place_of_none (__main__.Byhand.test_a_material_added_behind_the_others_takes_the_place_of_none)
@@ -19,6 +23,8 @@ test_a_part_you_kept_stays_as_it_is_through_two_styles_and_back (__main__.Byhand
 test_the_first_half (__main__.Byhand.test_the_first_half) ... ok
 test_the_second_half (__main__.Byhand.test_the_second_half) ... ok
 test_two_roofs_in_one_place_are_asked_about (__main__.Byhand.test_two_roofs_in_one_place_are_asked_about) ... ok
+test_what_is_added_after_going_back_is_asked_about_or_stays (__main__.Byhand.test_what_is_added_after_going_back_is_asked_about_or_stays)
+Going back brought a part of yours. What you add to it then is new, also where only a full look can tell. ... ok
 test_a_part_with_other_faces_is_made_again_and_named (__main__.Earlier.test_a_part_with_other_faces_is_made_again_and_named)
 Its new colours can't be put on its old faces one by one. No other part moves. ... ok
 test_another_way_of_building_says_so_and_undo_gives_the_old_file_back (__main__.Earlier.test_another_way_of_building_says_so_and_undo_gives_the_old_file_back) ... ok
@@ -30,7 +36,7 @@ test_the_ends_of_a_porch_never_lie_in_one_plane_with_those_of_the_roof (__main__
 Two boards in one plane flicker, or render black where they cross. ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 351.847s
+Ran 18 tests in 571.786s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

@@ -1,9 +1,9 @@
 {
  "suite": "tests/worlds.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/worlds.py",
- "date": "2026-12-26 01:49 UTC",
- "seconds": 217,
- "commit": "e2a6007678a2",
+ "date": "2026-12-26 03:01 UTC",
+ "seconds": 221,
+ "commit": "458d488cea67",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "f9da616910d3aa6b",
- "product": "c8f0f8fbcff3e3ea",
+ "product": "4cacfac26584b36d",
  "calls": 0,
  "refused": 0,
  "claims": [

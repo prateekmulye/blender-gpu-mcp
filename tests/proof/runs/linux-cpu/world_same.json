@@ -1,9 +1,9 @@
 {
  "suite": "tests/world_same.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/world_same.py",
- "date": "2026-12-26 01:38 UTC",
- "seconds": 353,
- "commit": "e2a6007678a2",
+ "date": "2026-12-26 03:01 UTC",
+ "seconds": 573,
+ "commit": "458d488cea67",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,13 +11,13 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "b9746dd60834798c",
- "product": "c8f0f8fbcff3e3ea",
+ "tests": "c49e329935a50d88",
+ "product": "4cacfac26584b36d",
  "calls": 0,
  "refused": 0,
  "claims": [
   {
-   "claim": "A place changed to a way of building is the same as one built that way, in every point, face, material, map and mark, for all styles of house and all six ways",
+   "claim": "A place changed to a way of building is the same as one built that way, in every point, face, material, map and mark, for every style of house in two of the six ways",
    "line": "self.same(fresh, \"changed is not built\", names=False)",
    "times": 24,
    "checks": []

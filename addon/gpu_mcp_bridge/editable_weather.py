@@ -71,9 +71,9 @@ def by_hand(wid):
     return moved(sliders(wid))
 
 
-def notes(wid, old, new, there, back=False):
+def notes(p, old, new, there):
     """What a plan should say about it before anything is written."""
-    was, new = (old or {}).get("weather"), new.get("weather")
+    wid, was, new = p.wid, (old or {}).get("weather"), new.get("weather")
     if was == new:
         return []
     say = ["the weather is laid over the materials and the plants. By itself it moves and remakes nothing, and weather: null takes it away without a trace"]
@@ -83,7 +83,10 @@ def notes(wid, old, new, there, back=False):
     if was is None:
         return say
     a, b = wants(was), wants(new)
-    return say + [f"{k} was set to {v:g} by hand in the weather, and " + ("stays" if back or a[k] == b[k] else f"becomes {b[k]:g} as you ask now") for k, v in by_hand(wid).items()]
+    hand = by_hand(wid)
+    back = {k: v for k, v in _returns(p, sliders(wid)["now"]).items() if abs(v - sliders(wid)["now"][k]) > 1e-5} if p.step is not None and hand else {}
+    ends = lambda k: f"goes back to {back[k]:g}" if k in back else "stays" if p.step is not None or a[k] == b[k] else f"becomes {b[k]:g} as you ask now"
+    return say + [f"{k} was set to {v:g} by hand in the weather, and {ends(k)}" for k, v in hand.items()]
 
 
 # ---------------------------------------------------------------- what lies under something
@@ -493,9 +496,6 @@ def finish(p, there):
         p.drop.append(("node_groups", breeze))
 
 
-BACK = ("undo", "back_to")
-
-
 def sliders(wid):
     """How the weather stands before a change, for the step that brings it back."""
     nt = _group(wid, "weather")
@@ -571,7 +571,7 @@ def _slide(p, nt, w):
     left = then.get("left", {}) if p.way in ("undo", "redo") else {}  # the last change is now another one: what stands there since that one is yours
     nt["left"] = json.dumps({k: left.get(k, nt.nodes[k].outputs[0].default_value) for k in SLIDERS})
     # a value of yours that a change replaced and its undo brought back: going on back goes over it, as going back at once does
-    again = {**then.get("again", {}), **{k: v for k, v in returns.items() if p.way == "undo" and (v != values[k] or json.loads(notes["again"] or "{}").get(k) == v)}} if p.way in ("undo", "redo") else {}
+    again = {**{k: v for k, v in then.get("again", {}).items() if nt.nodes[k].outputs[0].default_value == v}, **{k: v for k, v in returns.items() if p.way == "undo" and (v != values[k] or json.loads(notes["again"] or "{}").get(k) == v)}} if p.way in ("undo", "redo") else {}
     if again:
         nt["again"] = json.dumps(again)
     elif "again" in nt:

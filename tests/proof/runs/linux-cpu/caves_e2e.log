@@ -1,5 +1,5 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  reset_scene 0.7 s: {"ok":true}
+ok  reset_scene 0.5 s: {"ok":true}
 ok  world_apply 0.2 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":131072,"triangles_before":0},"create":["ground","light.sun","light.sky"],"notes":[],"plan":"e
 ok  save_blend 0.0 s: {"output":"0-hill.blend"}
 ok  world_plan 0.2 s: {"because":{"bore.rock":["bore"],"ground":["bore"]},"conflicts":[],"cost":{"triangles_after":160398,"triangles_before":131072},"create":["bore.rock"],

@@ -484,7 +484,7 @@ def _look(p, old, held, clash):
     before = {q["id"]: (q["plan"].b, q["at"], q["turn"], q["level"]) for q in was.lots} if was else {}
     fresh = [q for q in site.lots if before.get(q["id"]) != (q["plan"].b, q["at"], q["turn"], q["level"])]
     if p.way not in ("undo", "back_to"):
-        p.notes += _rebuilt({q["id"]: q["plan"] for q in was.lots} if was else {}, fresh, {x["id"] for x in spec["buildings"]}, [i for i in p.book["parts"] if i not in {x.id for x in p.parts}] if p.book else ())
+        p.notes += _rebuilt({q["id"]: q["plan"] for q in was.lots} if was else {}, fresh, {x["id"] for x in spec["buildings"]}, sorted(set(p.book["parts"]) - {x.id for x in p.parts} - {i for i in p.book["parts"] if p.resolve.get(f"{i}:remove") == "keep"}) if p.book and fresh else ())
     rects = {q["id"]: T.corners(q["plan"].plot(), q["at"], q["turn"]) for q in site.lots}
     # --- does it stand on dry land that is there
     names = {q["id"] for q in fresh}

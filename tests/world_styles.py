@@ -553,6 +553,17 @@ class Construction(Case):
         said = notes.partition("furniture, which is taken out: ")[2]
         self.assertTrue(all(i in said for i in gone) if len(gone) <= 6 else f"and {len(gone) - 6} more" in said, (gone, notes))
 
+    def test_furniture_that_was_kept_is_not_said_to_be_taken_out(self):
+        make(**{**LAND, "buildings": [{"id": "a", "style": "cottage", "at": [0, 5], "inside": "furnished"}]})
+        style = {"style": {"construction": "stone"}}
+        gone = [k for k in call("world_plan", world="World", change=style)["notes"] if "taken out: " in k][0].partition("taken out: ")[2].split(", ")
+        o = part(gone[0])
+        o["note"] = "keep me"
+        got = answer("keep", change=style)
+        self.assertIn(gone[0] + ":remove", got["asked"])
+        self.assertIn(o.name, bpy.context.scene.objects)
+        self.assertNotIn(gone[0], " ".join(n for n in got["notes"] if "taken out: " in n))
+
     def test_a_porthole_sits_in_a_plain_plate(self):
         """The seams of the wall's metal would not meet those of a plate of its own."""
         make(**{**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 5]}], "style": {"construction": "hull"}})

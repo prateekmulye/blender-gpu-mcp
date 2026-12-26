@@ -1,9 +1,9 @@
 {
  "suite": "tests/ecology_e2e.py",
  "command": "python3 tests/ecology_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-26 01:34 UTC",
- "seconds": 20,
- "commit": "e2a6007678a2",
+ "date": "2026-12-26 02:54 UTC",
+ "seconds": 21,
+ "commit": "458d488cea67",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "8a809b890f39164f",
- "product": "c8f0f8fbcff3e3ea",
+ "product": "4cacfac26584b36d",
  "calls": 11,
  "refused": 1,
  "claims": [
