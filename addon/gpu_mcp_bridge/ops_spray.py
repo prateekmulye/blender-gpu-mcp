@@ -187,65 +187,110 @@ def _own_vapour(ob):
             for x in [o, *_parts(o)] if twin else ():
                 if x.users == 1 or x is o:
                     x["bgmcp_spray_name"] = x.name if _bare(x.name) == _bare(x.get("bgmcp_spray_name", "")) else ""
+            if twin and [_bare(n) for n in _places(o)] == [_bare(n) for n in o.get("bgmcp_spray_in", ())]:
+                o["bgmcp_spray_in"] = _places(o)
     return own, sorted(unsure)
 
 
-OURS = {ID, "bgmcp_spray_part", "bgmcp_spray_name", "bgmcp_spray_seal", "age", "thick", "light", "foot"}
-SHOWN = {  # not a change: what is animated, follows from other settings, or is only how things are selected and shown
-    "Object": {"location", "scale", "hide_render", "hide_viewport", "dimensions", "data"},
-    "Action": {"layers", "slots", "groups", "is_action_layered"},
-    "FCurve": {"select", "hide", "lock", "color", "color_mode", "auto_smoothing", "group", "driver", "keyframe_points", "sampled_points"},
+OURS = {ID, "bgmcp_spray_part", "bgmcp_spray_name", "bgmcp_spray_seal", "bgmcp_spray_in", "bgmcp_spray_light", "age", "thick", "foot"}
+# All that is not compared, name by name: what the vapour's own motion sets, what follows from other settings, and what is only
+# selected or open. Whatever is not here counts as handwork, also what a later Blender adds: then vapour stays that could have gone.
+SKIP = {
+    "ID": {"name", "name_full", "preview", "original", "tag"},             # the name is compared with the one it was given
+    "Object": {"location", "scale", "hide_render", "hide_viewport", "dimensions", "matrix_world", "matrix_local", "matrix_basis",
+               "active_material", "active_material_index", "active_shape_key", "active_shape_key_index"},
+    "Mesh": {"loop_triangles", "loop_triangle_polygons", "vertex_normals", "polygon_normals", "corner_normals"},
+    "MeshVertex": {"select"}, "MeshEdge": {"select"}, "MeshPolygon": {"select"},
+    "Material": {"paint_active_slot", "paint_clone_slot"},
+    "NodeTree": {"nodes_active"}, "Node": {"select", "location_absolute"},
+    "Action": {"fcurves", "groups", "curve_frame_range"},                  # what its layers hold, once more
+    "ActionSlot": {"select", "show_expanded", "active"}, "ActionGroup": {"channels", "select", "show_expanded", "show_expanded_graph"},
+    "FCurve": {"select", "group"}, "FModifier": {"active", "show_expanded"},
     "Keyframe": {"select_control_point", "select_left_handle", "select_right_handle"},
-    "Node": {"select", "location", "location_absolute", "width", "height", "hide", "show_options", "show_preview", "show_texture", "color", "use_custom_color", "label", "color_tag", "warning_propagation", "inputs", "outputs"},
-    "NodeSocket": {"hide", "hide_value", "show_expanded", "enabled", "name", "description", "node", "type"},
+    "AnimData": {"action_suitable_slots"}, "NlaTrack": {"select"}, "NlaStrip": {"select"},
 }
-ALWAYS = {"rna_type", "name", "name_full", "preview", "animation_data", "node_tree", "id_data", "tag", "original"}
+SELECTED = {".select_vert", ".select_edge", ".select_poly"}
+NUMBERS = {"FLOAT": "f", "INT": "i", "BOOLEAN": "?", "ENUM": "i"}
 
 
-def _plain(x, deep=2):
-    """All settings of anything in Blender, those in its parts too, as plain values."""
-    kinds = [c.__name__ for c in type(x).__mro__]
-    skip = ALWAYS.union(*(SHOWN.get(k, ()) for k in kinds))
-    out = []
-    for q in x.bl_rna.properties:
-        k = q.identifier
-        if k in skip or k.startswith(("matrix_", "active", "is_")):
-            continue
-        if q.type == "POINTER":
-            v = getattr(x, k)
-            if isinstance(v, bpy.types.ID):
-                out.append((k, v.name_full))
-            elif v is not None and deep:
-                out.append((k, _plain(v, deep - 1)))
-        elif q.type == "COLLECTION":
-            if k in ("modifiers", "constraints", "vertex_groups", "particle_systems", "shader_effects", "pose_markers"):
-                out.append((k, [_plain(v, deep - 1) for v in getattr(x, k)] if deep else len(getattr(x, k))))
-        elif not q.is_readonly:
-            v = getattr(x, k)
-            out.append((k, [round(float(y), 3) for y in v] if getattr(q, "is_array", False) else round(v, 3) if q.type == "FLOAT" else str(v)))
+def _skipped(rna):
+    out, r = {"rna_type"}, rna
+    while r:
+        out |= SKIP.get(r.identifier, set())
+        r = r.base
     return out
 
 
-def _state(x):
-    """What an artist could have changed in an object, a mesh, a material or an action made here, as one text."""
-    ad = getattr(x, "animation_data", None)
-    if isinstance(x, bpy.types.Object):
-        more = [m.link for m in x.material_slots]
-    elif isinstance(x, bpy.types.Mesh):
-        more = ([[round(y, 4) for y in v.co] for v in x.vertices], [(list(f.vertices), f.use_smooth, f.material_index) for f in x.polygons], len(x.materials),
-                sorted((a.name, a.data_type) for a in x.attributes if not a.name.startswith(".")))
-    elif isinstance(x, bpy.types.Action):
-        more = [(_plain(c), [_plain(k) for k in c.keyframe_points], [_plain(m) for m in c.modifiers]) for y in x.layers for z in y.strips for b in z.channelbags for c in b.fcurves]
-    else:
-        t = x.node_tree
-        more = ([(n.bl_idname, _plain(n), [_plain(q) for q in n.inputs]) for n in t.nodes],
-                [(l.from_node.name, l.from_socket.identifier, l.to_node.name, l.to_socket.identifier, l.is_muted) for l in t.links], bool(t.animation_data))
-    return repr((_plain(x), {k: str(x[k]) for k in sorted(x.keys()) if k not in OURS}, bool(ad and (ad.drivers or ad.nla_tracks)), bool(ad and ad.action), more))
+def _value(x, q):
+    v = getattr(x, q.identifier)
+    if getattr(q, "is_array", False):
+        return [round(float(y), 3) for y in np.ravel(np.array(v))]
+    return round(v, 3) if q.type == "FLOAT" else sorted(v) if isinstance(v, set) else str(v)
+
+
+def _all_of(c, seen):
+    """Every member of a collection. Numbers are read for all members at once: a long motion has a hundred thousand of them."""
+    c = [a for a in c if not (isinstance(a, bpy.types.Attribute) and a.name in SELECTED)] if any(isinstance(a, bpy.types.Attribute) for a in c[:1]) else c
+    n = len(c)
+    if not n:
+        return 0
+    if n < 8 or isinstance(c, list) or len({type(x) for x in c}) > 1 or isinstance(c[0], (bpy.types.ID, bpy.types.Node, bpy.types.NodeSocket)):
+        return [_walk(x, seen) for x in c]
+    rna, out, rest = c[0].bl_rna, [n], []
+    skip = _skipped(rna)
+    for q in rna.properties:
+        k = q.identifier
+        if k in skip or q.is_readonly and q.type not in ("POINTER", "COLLECTION"):
+            continue
+        if q.type in NUMBERS and not (q.type == "ENUM" and q.is_enum_flag) and (rna.identifier, k) != ("MeshPolygon", "vertices"):   # not all have as many
+            size = len(np.ravel(np.array(getattr(c[0], k)))) if getattr(q, "is_array", False) else 1
+            got = np.empty(n * size, NUMBERS[q.type])
+            c.foreach_get(k, got)
+            out.append((k, (np.round(got, 3) + 0.0 if q.type == "FLOAT" else got).tobytes()))
+        else:
+            rest.append(q)
+    return out + [[_member(x, q, seen) for x in c] for q in rest]
+
+
+def _called(v):
+    """A data-block another one refers to, by its name. What was made here is given by what it is, as copies and sprays get new names;
+    it is compared on its own, and which spray it is in _all_ours."""
+    return (type(v).__name__, v["bgmcp_spray_part"]) if "bgmcp_spray_part" in v else v.name_full
+
+
+def _member(x, q, seen):
+    if q.type == "COLLECTION":
+        return _all_of(getattr(x, q.identifier), seen)
+    if q.type != "POINTER":
+        return _value(x, q)
+    v = getattr(x, q.identifier)
+    if v is None or isinstance(v, bpy.types.ID) and not v.is_embedded_data:
+        return v and _called(v)
+    if isinstance(v, (bpy.types.Node, bpy.types.NodeSocket)):
+        return v.name, getattr(v, "identifier", "")
+    return _walk(v, seen)
+
+
+def _walk(x, seen=()):
+    """All settings of anything in Blender and of its parts, as plain values. Other data-blocks are given by their name."""
+    if isinstance(x, bpy.types.ID) and seen and not x.is_embedded_data:
+        return _called(x)
+    me = (type(x).__name__, x.as_pointer())
+    if me in seen:                                 # a part that points back to what it is in
+        return "above"
+    seen, skip = (*seen, me), _skipped(x.bl_rna)
+    out = [(q.identifier, _member(x, q, seen)) for q in x.bl_rna.properties
+           if q.identifier not in skip and (q.type in ("POINTER", "COLLECTION") or not q.is_readonly)]
+    try:
+        own = [(k, str(x[k])) for k in sorted(x.keys()) if k not in OURS]
+    except TypeError:                              # not everything can hold notes
+        own = []
+    return type(x).__name__, out, own
 
 
 def _seal(x):
     import hashlib
-    return hashlib.sha1(_state(x).encode()).hexdigest()
+    return hashlib.sha1(repr(_walk(x)).encode()).hexdigest()
 
 
 def _untouched(x):
@@ -253,11 +298,20 @@ def _untouched(x):
     return not x.library and x.name == x.get("bgmcp_spray_name") and x.get("bgmcp_spray_seal") == _seal(x)
 
 
-def _all_ours(o):
+def _places(o):
+    """The collections an object is in. A scene's own collection has the same name in every scene, so it is called by its scene."""
+    roots = {s.collection: "/" + s.name for s in bpy.data.scenes}
+    return sorted(roots.get(c) or c.name_full for c in o.users_collection)
+
+
+def _all_ours(o, spray):
     """Whether a vapour can go without anything of an artist's going with it: it and all it is made of are as they were
-    made, and nothing else in the file refers to it: no child, no constraint, no driver."""
+    made, it is where it was put and nowhere else, and nothing in the file refers to it: no child, no constraint, no driver,
+    no setting of a scene."""
+    at = {c.id_data if not c.is_embedded_data else next(s for s in bpy.data.scenes if s.collection == c) for c in o.users_collection}
     who = bpy.data.user_map(subset={o})[o]
-    return all(_untouched(x) for x in (o, *_parts(o))) and all(isinstance(u, (bpy.types.Collection, bpy.types.Scene)) or u is o for u in who)
+    return (o.parent == spray and all(_untouched(x) for x in (o, *_parts(o))) and _places(o) == list(o.get("bgmcp_spray_in", ()))
+            and who <= at | {o} and o.users == len(o.users_collection))
 
 
 def _clear_vapour(o):
@@ -284,6 +338,7 @@ def _hang(ob, name, e, i, a, level, start, fps, set_, parent, key):
     """The vapour one hard splash leaves: it bursts up with the drops, then hangs, spreads, drifts and thins out.
     ob is the vapour this splash had before: it keeps its name, its paint and all else an artist did to it but its motion."""
     fresh = ob is None or _untouched(ob)
+    lost = []
     hard, wide, seconds = _num(e, "hard", 1.0, .01, 50), _num(e, "width", .5, .001, 200), set_["seconds"]
     if ob is None:
         k, rings = 32, 9
@@ -302,7 +357,16 @@ def _hang(ob, name, e, i, a, level, start, fps, set_, parent, key):
         for c in parent.users_collection:
             c.objects.link(ob)
         _marked(ob, key, i)
-    ob[ID] = key
+        ob["bgmcp_spray_in"] = _places(ob)
+    else:                                               # what the new motion covers and no action holds
+        if not (ob.animation_data and ob.animation_data.action):
+            lost.append({"vapour": ob.name, "location": [round(x, 3) for x in ob.location], "scale": [round(x, 3) for x in ob.scale],
+                         "thick": round(float(ob.get("thick", 0)), 4), "hidden": ob.hide_render})
+        if "bgmcp_spray_light" in ob and ob.get("light") != ob["bgmcp_spray_light"]:
+            lost.append({"vapour": ob.name, "light": ob.get("light")})
+    if fresh:
+        ob.parent = parent                              # a spray that is moved takes its vapour with it
+    ob[ID], ob["bgmcp_spray_light"] = key, set_["light"]
     ob["age"], ob["thick"], ob["light"], ob["foot"] = 0.0, 0.0, set_["light"], .1
     frames = np.arange(start + int(round(a * fps)), start + int(math.ceil((a + seconds) * fps)) + 1)
     t = (frames - start) / fps - a
@@ -338,7 +402,7 @@ def _hang(ob, name, e, i, a, level, start, fps, set_, parent, key):
     for x in (act, ob) if fresh else (act,):
         _marked(x, key, i)
         x["bgmcp_spray_seal"] = _seal(x)
-    return {"haze": ob.name, "frames": [int(frames[0]), int(frames[-1])]}, kept
+    return {"haze": ob.name, "frames": [int(frames[0]), int(frames[-1])]}, kept, lost
 
 
 def _for_vapour(scenes, hazes):
@@ -351,7 +415,7 @@ def _for_vapour(scenes, hazes):
                 s.cycles.volume_bounces = 4
                 raised.append(s.name)
     if raised:
-        more["render"] = f"volume bounces raised to 4 in {', '.join(raised)}: Cycles needs them for white vapour, haze_light above 0 does without"
+        more["render"] = f"volume bounces raised to 4 in {', '.join(raised)}: with fewer Cycles draws vapour as dark smoke, haze_light above 0 does without"
     quick = [s.name for s in scenes if "EEVEE" in s.render.engine]
     if quick:
         more["eevee"] = f"{', '.join(quick)} renders with EEVEE, which draws vapour thinner and leaves it out of the water's mirror image; haze 5 with haze_light 0.5 reads well there"
@@ -438,7 +502,7 @@ def op_water_spray(args):
         drag = np.clip(.008 / size, .15, 6)
         if kind != "drip" or e.get("largest") is not None:  # its own dice, so that all other drops stay as they are;
                                                             # a drop made smaller still flies with the water it was torn from
-            most = _num(e, "largest", 2 * _num(e, "drop_size", .0075, .0005, 5) * hard ** .2, .0005, 5)
+            most = _num(e, "largest", 0, .0005, 5) if e.get("largest") is not None else 2 * _num(e, "drop_size", .0075, .0005, 5) * hard ** .2
             if size.max() > most:
                 size = np.where(size > most, most * (.45 + .55 * cap.random(n)), size)
         keep = np.ones(n, bool) if near is None else at[:, 2] < level + float(near)
@@ -475,13 +539,13 @@ def op_water_spray(args):
     mine, unsure = _own_vapour(ob)
     key = ob[ID] = ob.get(ID) or uuid.uuid4().hex
     ob["bgmcp_spray_part"], ob["bgmcp_spray_name"] = -1, ob.name
-    kept, left = [], []
+    kept, left, lost = [], [], []
     for i, (e, (a, _), h) in enumerate(zip(events, span, hazes)):
         if h:
-            got, stays = _hang(mine.pop(i, None), name, e, i, a, level, start, fps, h, ob, key)
-            made[i].update(got); kept += stays
+            got, stays, gone = _hang(mine.pop(i, None), name, e, i, a, level, start, fps, h, ob, key)
+            made[i].update(got); kept += stays; lost += gone
     for o in mine.values():                             # vapour of a splash that has none any more
-        if _all_ours(o):
+        if _all_ours(o, ob):
             _clear_vapour(o)
         else:
             left.append(o.name)
@@ -491,6 +555,9 @@ def op_water_spray(args):
     if kept:
         more["kept"] = kept
         more["note"] = "motion changed by hand on vapour that was made again: kept in the file, not in use"
+    if lost:
+        more["replaced"] = lost
+        more["replaced_note"] = "set by hand on vapour that was made again, and now set by its new motion; these are the values it had"
     if left or unsure:
         more["not_touched"] = left + unsure
         more["not_touched_note"] = "vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is; look whether it is still wanted, delete_object takes it away"
