@@ -7,7 +7,7 @@
   },
   "add_primitive": {
    "ok": 3,
-   "refused": 2
+   "refused": 3
   },
   "batch": {
    "ok": 1,
@@ -30,7 +30,7 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 10,
+   "ok": 19,
    "refused": 0
   },
   "render": {
@@ -47,14 +47,14 @@
   },
   "scene_use": {
    "ok": 4,
-   "refused": 1
+   "refused": 2
   },
   "set_camera": {
    "ok": 1,
    "refused": 0
   },
   "transform": {
-   "ok": 1,
+   "ok": 2,
    "refused": 3
   }
  }

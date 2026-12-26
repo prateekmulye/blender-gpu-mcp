@@ -1,9 +1,9 @@
 {
  "suite": "tests/live_render_after.py",
  "command": "python3 tests/live_render_after.py target/release/blender-gpu-mcp",
- "date": "2026-12-26 08:17 UTC",
- "seconds": 180,
- "commit": "6ac4a6300dc6",
+ "date": "2026-12-26 10:10 UTC",
+ "seconds": 197,
+ "commit": "da614f26d87a",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "13f2acbf202bdb0c",
- "product": "087358df6127864d",
- "calls": 41,
- "refused": 12,
+ "tests": "b80d26210c15fb92",
+ "product": "3abf33190bd75ef6",
+ "calls": 51,
+ "refused": 14,
  "claims": [
   {
    "claim": "A sequence or a pack for a video model shows the right moments also when the timeline plays as it begins",
@@ -91,6 +91,30 @@
   {
    "claim": "What an animation moves in another frame is not told as work done by hand",
    "line": "check(\"what an animation moves in another frame",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A change by hand to an animated object is told alone, without what the animation did",
+   "line": "check(\"what is changed by hand on an animated object is told alone",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "What animation strips, animated materials, an animated exposure and cuts between cameras play is not told as work done by hand",
+   "line": "check(\"nor what strips, materials, the exposure and cuts",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A change by hand on top of an animation strip, an animated material or an animated exposure is told",
+   "line": "check(\"and what is changed by hand on top of each of them",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "After a scene was not found the assistant is asked again which one it means before it changes anything",
+   "line": "check(\"also when it tried to go back after it was asked",
    "times": 1,
    "checks": []
   },

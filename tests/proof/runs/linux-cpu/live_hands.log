@@ -1,46 +1,46 @@
-  21 s ok   nothing is said about hands when nobody touched the scene
-  21 s ok   a moved object is told in words
-  21 s ok   and only once
-  22 s ok   color, removing and adding are told
-  23 s ok   a step on what they changed unseen is refused, and says what changed
-  23 s ok   their change stands
-  44 s ok   also after a pause
-  47 s ok   a step on something else goes on, and tells
-  47 s ok   the earlier saves are still there to go back to
-  47 s ok   undo takes back only the assistant's step
-  48 s ok   redo brings it back
-  49 s ok   undo is refused when it would drop their work
-  50 s ok   also when a later step was taken back first
-  52 s ok   an all-or-nothing batch that fails keeps their work
-  60 s ok   one thing goes back, and hand work from before stays
-  64 s ok   hand work on it that was not seen is told first
-  65 s ok   then it goes back, and hand work from after stays
+  23 s ok   nothing is said about hands when nobody touched the scene
+  23 s ok   a moved object is told in words
+  23 s ok   and only once
+  24 s ok   color, removing and adding are told
+  24 s ok   a step on what they changed unseen is refused, and says what changed
+  24 s ok   their change stands
+  46 s ok   also after a pause
+  48 s ok   a step on something else goes on, and tells
+  48 s ok   the earlier saves are still there to go back to
+  49 s ok   undo takes back only the assistant's step
+  50 s ok   redo brings it back
+  51 s ok   undo is refused when it would drop their work
+  52 s ok   also when a later step was taken back first
+  54 s ok   an all-or-nothing batch that fails keeps their work
+  62 s ok   one thing goes back, and hand work from before stays
+  65 s ok   hand work on it that was not seen is told first
+  66 s ok   then it goes back, and hand work from after stays
   73 s ok   the same setting goes back to what the artist made it
   74 s ok   and not behind it
   80 s ok   a modifier they tuned is left alone
-  82 s ok   the artist is dragging
-  82 s ok   reading goes on meanwhile
-  85 s ok   a change waits
-  86 s ok   and is made once they let go
- 108 s ok   with a shape open for editing it is refused in words
- 109 s ok   and the mode is left alone
- 110 s ok   the edited shape is told
- 114 s ok   a shape left open and forgotten is closed with their work in it
- 117 s ok   the saved file opens with Blender's usual layout
- 117 s ok   and the big view is back
- 118 s ok   the window stays when the assistant leaves
- 120 s ok   the next session goes on in the same window
- 120 s ok   with what was done in between
- 122 s ok   and no longer says that the assistant has finished
- 122 s ok   and the view goes on following
- 123 s ok   the view is the camera's
- 128 s ok   Show me where leaves the camera and goes there
- 135 s ok   and stays there, though something had changed just before
- 211 s ok   a window that is busy for more than a minute is waited for, not closed
- 211 s ok   a heavy scene is drawn without materials
- 213 s ok   and with them again once it is light
- 213 s ok   quick steps in a slow scene are not all drawn
- 214 s ok   but one is when the picture is a while behind
- 214 s ok   also after the server was killed
- 220 s ok   after Blender died the scene comes back in a new window
+  81 s ok   the artist is dragging
+  81 s ok   reading goes on meanwhile
+  84 s ok   a change waits
+  84 s ok   and is made once they let go
+ 106 s ok   with a shape open for editing it is refused in words
+ 107 s ok   and the mode is left alone
+ 108 s ok   the edited shape is told
+ 111 s ok   a shape left open and forgotten is closed with their work in it
+ 115 s ok   the saved file opens with Blender's usual layout
+ 115 s ok   and the big view is back
+ 117 s ok   the window stays when the assistant leaves
+ 118 s ok   the next session goes on in the same window
+ 118 s ok   with what was done in between
+ 120 s ok   and no longer says that the assistant has finished
+ 120 s ok   and the view goes on following
+ 120 s ok   the view is the camera's
+ 127 s ok   Show me where leaves the camera and goes there
+ 133 s ok   and stays there, though something had changed just before
+ 208 s ok   a window that is busy for more than a minute is waited for, not closed
+ 209 s ok   a heavy scene is drawn without materials
+ 210 s ok   and with them again once it is light
+ 211 s ok   quick steps in a slow scene are not all drawn
+ 211 s ok   but one is when the picture is a while behind
+ 211 s ok   also after the server was killed
+ 217 s ok   after Blender died the scene comes back in a new window
 all passed
