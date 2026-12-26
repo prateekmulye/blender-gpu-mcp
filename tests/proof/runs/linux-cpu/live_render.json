@@ -1,9 +1,9 @@
 {
  "suite": "tests/live_render.py",
  "command": "python3 tests/live_render.py target/release/blender-gpu-mcp",
- "date": "2026-12-26 03:38 UTC",
- "seconds": 213,
- "commit": "fe0243c78352",
+ "date": "2026-12-26 05:40 UTC",
+ "seconds": 258,
+ "commit": "7df4548b7856",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "21d3642a58c8da34",
- "product": "95396859debd0fe0",
+ "product": "d895c24477df5379",
  "calls": 39,
  "refused": 8,
  "claims": [
