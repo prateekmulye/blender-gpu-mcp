@@ -59,8 +59,8 @@ def motion(x):
 
 
 def look(m, deep=True):
-    """What a material is made of: its nodes, their values and their links."""
-    t = m.node_tree if isinstance(m, bpy.types.Material) else m
+    """What a material or a sky is made of: its nodes, their values and their links."""
+    t = m if isinstance(m, bpy.types.NodeTree) else m.node_tree
     out = [settings(m, ("node_tree",))] if t is not m else []
     if t is None:
         return short(out)
@@ -85,16 +85,12 @@ def _values(a):
     return v.tobytes()
 
 
-def name_of(m):
-    return str(m.get("bgmcp_part", "")).partition("/mat.")[2] or m.name
-
-
 def wears(o):
-    """The material each face wears, by what it is and not by its place in the list."""
+    """The material each face wears, by its name and not by its place in the list. A copy of one has all its marks, and another name."""
     me = o.data
     at = np.zeros(len(me.polygons), np.int32)
     me.polygons.foreach_get("material_index", at)
-    names = [name_of(m) if m else None for m in (s.material for s in o.material_slots)]
+    names = [m.name if m else None for m in (s.material for s in o.material_slots)]
     return [names[i] if i < len(names) else None for i in at.tolist()]
 
 
@@ -107,7 +103,7 @@ def mesh(o):
     me.polygons.foreach_get("loop_total", sizes)
     out["points"], out["faces"] = short(co.tobytes()), short(loops.tobytes() + sizes.tobytes())
     out["worn"] = short(wears(o))
-    out["looks"] = short(sorted({(name_of(s.material), look(s.material)) for s in o.material_slots if s.material}))
+    out["looks"] = short(sorted({(s.material.name, look(s.material)) for s in o.material_slots if s.material}))
     for a in me.attributes:
         if a.name not in ("position", "material_index", ".edge_verts", ".corner_vert", ".corner_edge") and not a.name.startswith((".select", ".uv_select", ".hide")):
             out["attribute " + a.name] = short(repr((a.data_type, a.domain, _values(a))))
@@ -148,6 +144,8 @@ def scene(**k):
         first = [o for o in same if not (bare(o.name) != o.name and bare(o.name) in names)]  # the others are called after it
         for o in same:
             out[part if part and [o] == first else "!" + o.name] = whole(o, **k)
+    w = bpy.context.scene.world
+    out["the sky"] = {"name": bare(w.name), "look": look(w), "own": own(w), "motion": motion(w), "settings": settings(w)} if w else {}
     return out
 
 

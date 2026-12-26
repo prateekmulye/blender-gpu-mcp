@@ -9,6 +9,7 @@ which material, UVs, attributes, weights, modifiers, own properties, names, coll
 # proof: in-blender
 import random
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -135,6 +136,14 @@ def _slot(o):
     o.material_slots[0].material = bpy.data.materials.new("Slot mine")
 
 
+def _own_material(o, name="Blue wall"):
+    """What Blender's "make single user" does, and then another colour: the copy has every mark of the first."""
+    m = o.material_slots[0].material.copy()
+    m.name, m.diffuse_color = name or m.name, (1, 0, 0, 1)
+    next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Roughness"].default_value = 0.111
+    o.data.materials[0] = m
+
+
 def _copy(o, linked=False):
     c = o.copy()
     c.data = o.data if linked else o.data.copy()
@@ -153,6 +162,7 @@ HANDS = {
     "parent": lambda o: setattr(o, "parent", _link(bpy.data.objects.new("Rig", None))), "uv": lambda o: setattr(o.data.uv_layers.new(name="Mine").uv[2], "vector", (0.3, 0.4)),
     "crease": lambda o: setattr(o.data.attributes.new("crease_edge", "FLOAT", "EDGE").data[3], "value", 0.8), "seam": lambda o: setattr(o.data.edges[4], "use_seam", True),
     "sharp": lambda o: setattr(o.data.edges[4], "use_edge_sharp", not o.data.edges[4].use_edge_sharp), "keyframes": _keyed, "constraint": _limit, "slot material": _slot,
+    "own copy of a material": _own_material, "own copy with its name": lambda o: _own_material(o, None),
     "scale": lambda o: setattr(o, "scale", (1.1, 1, 1)), "turn": lambda o: setattr(o.rotation_euler, "z", 0.1), "delta": lambda o: setattr(o, "delta_location", (0, 0, 0.2)),
     "copy": _copy, "linked copy": lambda o: _copy(o, True), "delete": lambda o: bpy.data.objects.remove(o)}
 TWO = {"buildings": [{"id": "a", "at": [0, 0], "style": "house"}, {"id": "t", "at": [14, 0], "style": "temple"}], "style": {"construction": "timber_frame"}}
@@ -286,6 +296,157 @@ class Byhand(Case):
         self.assertEqual([(c["id"], c["kind"]) for c in found if c["id"].endswith(":stands")], [("a.roof.tiles:stands", "yours_stands")])
 
 
+    def test_your_copy_of_a_material_stays_on_your_part_and_goes_nowhere_else(self):
+        """Also when nothing else wears the first one, and the file was saved and opened in between."""
+        for name in ("Blue wall", None, "AAA"):
+            for said in ("keep", "take"):
+                for opened in (False, True):
+                    with self.subTest(name=name, said=said, opened=opened):
+                        new(buildings=[{"id": "a", "at": [0, 0], "style": "house"}, {"id": "b", "at": [12, 0], "style": "cottage"}])
+                        o = part("a.front.1.wall")
+                        _own_material(o, name)
+                        mine, look = o.data.materials[0].name, H.look(o.data.materials[0])
+                        on = lambda: [i for i, x in sorted(ours().items()) if x.type == "MESH" and mine in {q.material.name for q in x.material_slots if q.material}]
+                        self.assertEqual(on(), ["a.front.1.wall"])
+                        s = [H.scene()]
+                        got = answer(said, change=built("adobe"))
+                        self.assertIn("a.front.1.wall:data", got["asked"])
+                        self.assertEqual(on(), ["a.front.1.wall"] if said == "keep" else [])
+                        s.append(H.scene())
+                        for way, want in (("undo", s[0]), ("redo", s[1]), ("undo", s[0])):
+                            if opened:
+                                reopen()
+                            answer(said, **{way: True})
+                            self.same(want, way)
+                        self.assertEqual((on(), H.look(bpy.data.materials[mine])), (["a.front.1.wall"], look))
+
+    def test_the_materials_of_the_world_may_be_changed_and_renamed(self):
+        """Work on the material itself, and not on a copy, is for all that wear it, and the world goes on using it."""
+        for kind, do in (("changed", lambda m: setattr(m, "diffuse_color", (1, 0, 0, 1))), ("renamed", lambda m: setattr(m, "name", "Old stucco"))):
+            with self.subTest(kind=kind):
+                new(**TWO)
+                m = part("a.front.1.wall").data.materials[0]
+                do(m)
+                s = [H.scene()]
+                for ask in ({"style": {"palette": "sand"}}, built("adobe")):
+                    self.assertEqual([k for k in answer("keep", change=ask)["asked"] if k.startswith("a.")], [])
+                    s.append(H.scene())
+                for want in s[1::-1]:
+                    answer("keep", undo=True)
+                    self.same(want)
+                self.assertEqual(part("a.front.1.wall").data.materials[0], m)
+
+    def test_after_a_yes_undo_asks_about_nothing_you_did_not_do(self):
+        for kind in HANDS:
+            for ident, ask in (("a.gable.right", built("hull")), ("a.roof.tiles", built("hull"))):
+                with self.subTest(kind=kind, ident=ident):
+                    new(**TWO)
+                    HANDS[kind](part(ident))
+                    bpy.context.view_layer.update()
+                    before = H.scene()
+                    answer("take", change=ask)
+                    moved = [k for k in answer("keep", undo=True)["asked"] if k.startswith(ident + ":")]
+                    self.assertEqual(moved, [])
+                    self.same(before)
+
+    def test_going_back_several_steps_is_the_same_as_undoing_each(self):
+        for kind in ("paint", "weights", "vertex", "material", "own copy of a material"):
+            for ident in ("a.roof.frame", "a.front.1.wall", "a.roof.tiles"):
+                with self.subTest(kind=kind, ident=ident):
+                    new(buildings=[{"id": "a", "at": [0, 0], "style": "cottage"}], style={"construction": "timber_frame"})
+                    HANDS[kind](part(ident))
+                    bpy.context.view_layer.update()
+                    first, rev = H.scene(), E._book(E._root("World"))["revision"]
+                    for style in ({"construction": "stone"}, {"palette": "sand"}, {"construction": "industrial"}, None):
+                        answer("keep", change={"style": style})
+                    last = H.scene()
+                    answer("keep", back_to=rev)
+                    self.same(first, "back_to")
+                    answer("keep", undo=True)
+                    self.same(last, "undo of it")
+
+    def test_a_question_names_what_was_done(self):
+        new(buildings=[{"id": "a", "at": [0, 0], "style": "cottage"}], style={"construction": "timber_frame"})
+        W.HANDS["paint"](part("a.roof.frame"))
+        for style in ({"construction": "stone"}, {"construction": "industrial"}, None):
+            for c in call("world_plan", world="World", change={"style": style})["conflicts"]:
+                self.assertNotIn("shape was changed by hand", c["say"], c["id"])
+            answer("keep", change={"style": style})
+
+
+def reopen():
+    with tempfile.TemporaryDirectory() as d:
+        f = str(Path(d, "world.blend"))
+        bpy.ops.wm.save_as_mainfile(filepath=f)
+        bpy.ops.wm.open_mainfile(filepath=f)
+
+
+def _node(k):
+    return next(n for n in bpy.context.scene.world.node_tree.nodes if n.type == k)
+
+
+SKIES = {**{k: lambda k=k, v=v: setattr(_node("TEX_SKY"), k, v) for k, v in (("ozone_density", 6), ("air_density", 3), ("aerosol_density", 4), ("sun_disc", True), ("sun_intensity", 0.4), ("sun_size", 0.1), ("altitude", 900), ("sun_elevation", 1.1))},
+         "own property": lambda: bpy.context.scene.world.__setitem__("note", "mine"), "strength": lambda: setattr(_node("BACKGROUND").inputs[1], "default_value", 0.9),
+         "node": lambda: setattr(bpy.context.scene.world.node_tree.nodes.new("ShaderNodeRGB"), "name", "Mine"), "colour": lambda: setattr(bpy.context.scene.world, "color", (1, 0, 0)),
+         "mist": lambda: setattr(bpy.context.scene.world.mist_settings, "depth", 77), "keyframes": lambda: _node("BACKGROUND").inputs[1].keyframe_insert("default_value", frame=1),
+         "importance": lambda: setattr(bpy.context.scene.world.cycles, "sampling_method", "NONE"), "ramp": lambda: setattr(bpy.context.scene.world.node_tree.nodes.new("ShaderNodeValToRGB").color_ramp.elements[0], "position", 0.3)}
+DAY = {"light": {"elevation": 30}, "layers": [], "buildings": []}
+
+
+class Sky(Case):
+    """The sky of the world, once somebody has worked on it."""
+
+    def test_every_change_to_it_is_asked_about_and_comes_back(self):
+        for kind, do in SKIES.items():
+            for said in ("keep", "take"):
+                for ask in ({"style": {"mood": "golden_evening"}}, {"light": {"haze": 3}}, {"light": None}):
+                    with self.subTest(kind=kind, said=said, ask=ask):
+                        new(**DAY)
+                        do()
+                        mine, s = H.scene()["the sky"], [H.scene()]
+                        got = answer(said, change=ask)
+                        self.assertTrue([k for k in got["asked"] if k.startswith("light.sky:")], "nobody was asked")
+                        s.append(H.scene())
+                        if said == "keep":
+                            self.assertEqual(s[1]["the sky"], mine)
+                        for way, want in (("undo", s[0]), ("redo", s[1]), ("undo", s[0]), ("redo", s[1])):
+                            answer(said, **{way: True})
+                            self.same(want, way)
+
+    def test_a_sky_you_kept_outlives_everything(self):
+        new(**DAY)
+        SKIES["node"]()
+        SKIES["own property"]()
+        w = bpy.context.scene.world
+        rev = E._book(E._root("World"))["revision"]
+        for mood in ("golden_evening", "desert_noon", "orbit"):
+            answer("keep", change={"style": {"mood": mood}})
+            self.assertEqual(bpy.context.scene.world, w)
+        for way in ({"undo": True}, {"undo": True}, {"redo": True}, {"back_to": rev}, {"undo": True}):
+            reopen()
+            answer("keep", **way)
+            self.assertEqual((bpy.context.scene.world.get("note"), "Mine" in bpy.context.scene.world.node_tree.nodes), ("mine", True), way)
+
+    def test_a_sky_changed_after_a_step_is_never_deleted(self):
+        """Undo asks about it. With a yes it makes way, stays in the file, and is named."""
+        new(**DAY)
+        answer("take", change={"style": {"mood": "golden_evening"}})
+        SKIES["node"]()
+        bpy.context.scene.world["note"] = "mine"
+        got = answer("take", undo=True)
+        self.assertIn("light.sky:look", got["asked"])
+        reopen()
+        left = [w.name for w in bpy.data.worlds if w.get("note") == "mine"]
+        self.assertEqual(len(left), 1)
+        self.assertTrue([n for n in got["notes"] if left[0] in n], got["notes"])
+
+    def test_nobody_is_asked_about_a_sky_nobody_touched(self):
+        new(**DAY)
+        for way in (*({"change": {"style": {"mood": m}}} for m in ("golden_evening", "orbit")), {"undo": True}, {"undo": True}, {"redo": True}):
+            reopen()
+            self.assertEqual(answer("keep", **way)["asked"], {}, way)
+
+
 class Earlier(Case):
     """A file whose buildings were made by an earlier version, which gave other points for the same words."""
 
@@ -336,6 +497,27 @@ class Earlier(Case):
         self.assertIn("1 part made by an earlier version of this add-on (a.roof.frame) will be made again", " ".join(got["notes"]))
         answer("keep", undo=True)
         self.same(self.first)
+
+    def test_a_linked_copy_comes_back_with_its_colours_and_its_tie(self):
+        for steps in ([{"style": {"palette": "moss"}}], [{"buildings": [{"id": "a", "colors": {"wall": "#2050c0"}}]}], [{"style": {"palette": "moss"}}, {"style": {"palette": "sand"}}]):
+            for kind in ("linked copy", "both"):
+                with self.subTest(steps=len(steps), kind=kind):
+                    self.setUp()
+                    for ident in ("a.back.1.wall", "a.roof.frame", "a.left.1.wall"):
+                        HANDS["linked copy"](part(ident))
+                        if kind == "both":
+                            W.HANDS["paint"](part(ident))
+                    bpy.context.view_layer.update()
+                    s = [H.scene()]
+                    tied = lambda: {o.name: sorted(x.name for x in bpy.context.scene.objects if x.data is o.data) for o in bpy.context.scene.objects if o.type == "MESH" and o.data.users > 1}
+                    ties = [tied()]
+                    for ask in steps:
+                        answer("keep", change=ask)
+                        s.append(H.scene())
+                    for want in s[-2::-1]:
+                        answer("keep", undo=True)
+                        self.same(want)
+                    self.assertEqual(tied(), ties[0])
 
     def test_another_way_of_building_says_so_and_undo_gives_the_old_file_back(self):
         got = answer("keep", change=built("adobe"))

@@ -108,3 +108,61 @@ class Body:
                             k = self.part(f), self.look[f][0]
                             out[k] = out.get(k, 0) + 1
         return out
+
+    def pieces(self):
+        """The bodies of points that hang together by their faces: for each the points and the faces."""
+        root = np.arange(len(self.co))
+
+        def top(i):
+            while root[i] != i:
+                root[i] = root[root[i]]
+                i = root[i]
+            return i
+        for f in self.faces:
+            a = top(f[0])
+            for i in f[1:]:
+                root[top(i)] = a
+        out = {}
+        for n, f in enumerate(self.faces):
+            out.setdefault(top(f[0]), []).append(n)
+        return list(out.values())
+
+    def loose(self, gap=0.004):
+        """What touches nothing that leads to the ground: the part, where the piece is, and how far it is from the next one."""
+        some = self.pieces()
+        trees, lo, hi = [], [], []
+        for fs in some:
+            used = sorted({i for f in fs for i in self.faces[f]})
+            at = {i: k for k, i in enumerate(used)}
+            co = self.co[used]
+            trees.append((mathutils.bvhtree.BVHTree.FromPolygons(co.tolist(), [[at[i] for i in self.faces[f]] for f in fs]), co))
+            lo.append(co.min(0)), hi.append(co.max(0))
+        lo, hi = np.array(lo), np.array(hi)
+
+        def meet(a, b):
+            if trees[a][0].overlap(trees[b][0]):
+                return True
+            for p, q in ((a, b), (b, a)):  # corners that lie on the other, and pieces that are wholly within it
+                co = trees[p][1]
+                near = co[np.all((co >= lo[q] - gap) & (co <= hi[q] + gap), axis=1)]
+                if any(trees[q][0].find_nearest(mathutils.Vector(v), gap)[0] is not None for v in near[:400]):
+                    return True
+            for p, q in ((a, b), (b, a)):
+                if np.all(lo[p] >= lo[q]) and np.all(hi[p] <= hi[q]):
+                    v = mathutils.Vector(trees[p][1][0])
+                    at, n, _i, _d = trees[q][0].find_nearest(v)
+                    if at is not None and (v - at).dot(n) < 0:
+                        return True
+            return False
+        ground = {i for i in range(len(some)) if lo[i][2] < 0.03}
+        todo, left = list(ground), set(range(len(some))) - ground
+        while todo:
+            a = todo.pop()
+            rest = np.array(sorted(left), int)
+            if not len(rest):
+                break
+            for b in rest[np.all((lo[rest] <= hi[a] + gap) & (hi[rest] >= lo[a] - gap), axis=1)]:
+                if meet(a, int(b)):
+                    left.discard(int(b))
+                    todo.append(int(b))
+        return [(self.part(some[i][0]), tuple(np.round((lo[i] + hi[i]) / 2, 2).tolist())) for i in sorted(left)]
