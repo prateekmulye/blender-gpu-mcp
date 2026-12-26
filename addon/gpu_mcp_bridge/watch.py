@@ -566,7 +566,7 @@ def _step(v):
             v.said = said
             spot[1].tag_redraw()
         return 0.2
-    moving = v.goal or v.marks or v.picture or any(s[1] == "busy" for s in v.steps)
+    moving = v.goal and not v.through or v.marks or v.picture or any(s[1] == "busy" for s in v.steps)
     if moving or now % 1 < 0.25:
         spot[1].tag_redraw()
     return 1 / 30 if moving else 0.2

@@ -117,6 +117,13 @@ try:
     check("the finished picture stays for a moment", after["kind"] == "IMAGE_EDITOR", after)
     check("the scene has its own settings again", (after["locked"], after["samples"]) == (before["locked"], before["samples"]), (before, after))
     check("and comes back by itself", until(lambda g: g["kind"] == "VIEW_3D", 15)["kind"] == "VIEW_3D")
+    draws = "import sys\nsaid = [sys.modules['gpu_mcp_bridge.watch']._v.draws, sys.modules['gpu_mcp_bridge.watch']._v.through]"
+    s.do("set_camera", location=[5, -6, 3.5], look_at=[0, 0, 1])
+    time.sleep(8)
+    was = artist(draws)
+    time.sleep(5)
+    now = artist(draws)
+    check("a window that looks through the camera rests when nothing happens", now[1] and now[0] - was[0] < 15, (was, now))
 
     # A sequence, stopped by hand in the third picture.
     seq = {"start": 1, "end": 8, "engine": "cycles", "width": 480, "height": 270, "samples": 60}

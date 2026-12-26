@@ -40,7 +40,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 ## Where the runs were made
 
-- **linux-cpu**: 132 tests, 276 min in total. 131 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0; 1 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0.
+- **linux-cpu**: 132 tests, 275 min in total. 131 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0; 1 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0.
 - **mac-metal**: 3 tests, 0 min in total. macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0.
 
 <a id="core"></a>
@@ -1079,17 +1079,17 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="live-the-open-window-stays-when-the-assistant-leaves-and"></a>The open window stays when the assistant leaves, and the next session goes on in it with the work done in between | linux-cpu: holds | [`live_hands`](../tests/live_hands.py#L186) |
 | <a id="live-a-file-saved-from-the-window-that-follows-the"></a>A file saved from the window that follows the work opens with Blender's usual layout | linux-cpu: holds | [`live_hands`](../tests/live_hands.py#L174) |
 | <a id="live-a-render-is-seen-in-the-open-window-while"></a>A render is seen in the open window while it is made, and the picture gets sharper on the screen | linux-cpu: holds | [`live_render`](../tests/live_render.py#L112) |
-| <a id="live-esc-stops-a-render-in-the-open-window-and"></a>Esc stops a render in the open window, and the assistant is told | linux-cpu: holds | [`live_render`](../tests/live_render.py#L127) |
-| <a id="live-stopping-a-sequence-by-hand-keeps-its-finished-pictures"></a>Stopping a sequence by hand keeps its finished pictures | linux-cpu: holds | [`live_render`](../tests/live_render.py#L129) |
-| <a id="live-when-blender-ends-in-the-middle-of-a-sequence"></a>When Blender ends in the middle of a sequence in the open window, no older picture is mixed with new ones: the same call renders all again | linux-cpu: holds | [`live_render`](../tests/live_render.py#L147) |
-| <a id="live-when-the-assistant-leaves-during-a-sequence-the-window"></a>When the assistant leaves during a sequence, the window finishes the current picture and shows the scene again | linux-cpu: holds | [`live_render`](../tests/live_render.py#L209) |
-| <a id="live-a-picture-rendered-in-the-open-window-has-the"></a>A picture rendered in the open window has the same pixels as one rendered without a window | linux-cpu: holds | [`live_render`](../tests/live_render.py#L241) |
-| <a id="live-a-video-that-is-being-rendered-ends-at-once"></a>A video that is being rendered ends at once when the assistant leaves, and no half of it stays | linux-cpu: holds | [`live_render`](../tests/live_render.py#L223) |
-| <a id="live-one-esc-stops-a-sequence-also-when-its-pictures"></a>One Esc stops a sequence also when its pictures follow each other fast | linux-cpu: holds | [`live_render`](../tests/live_render.py#L162) |
-| <a id="live-closing-or-changing-the-live-view-during-a-sequence"></a>Closing or changing the live view during a sequence neither stops it nor leaves its settings on the scene | linux-cpu: holds | [`live_render`](../tests/live_render.py#L179) |
-| <a id="live-a-file-saved-while-a-finished-render-is-shown"></a>A file saved while a finished render is shown opens with Blender's usual layout | linux-cpu: holds | [`live_render`](../tests/live_render.py#L187) |
-| <a id="live-a-picture-that-can-t-be-written-is-told"></a>A picture that can't be written is told as that, and not as stopped by the artist | linux-cpu: holds | [`live_render`](../tests/live_render.py#L201) |
-| <a id="live-showing-renders-in-the-open-window-can-be-turned"></a>Showing renders in the open window can be turned off | linux-cpu: holds | [`live_render`](../tests/live_render.py#L233) |
+| <a id="live-esc-stops-a-render-in-the-open-window-and"></a>Esc stops a render in the open window, and the assistant is told | linux-cpu: holds | [`live_render`](../tests/live_render.py#L134) |
+| <a id="live-stopping-a-sequence-by-hand-keeps-its-finished-pictures"></a>Stopping a sequence by hand keeps its finished pictures | linux-cpu: holds | [`live_render`](../tests/live_render.py#L136) |
+| <a id="live-when-blender-ends-in-the-middle-of-a-sequence"></a>When Blender ends in the middle of a sequence in the open window, no older picture is mixed with new ones: the same call renders all again | linux-cpu: holds | [`live_render`](../tests/live_render.py#L154) |
+| <a id="live-when-the-assistant-leaves-during-a-sequence-the-window"></a>When the assistant leaves during a sequence, the window finishes the current picture and shows the scene again | linux-cpu: holds | [`live_render`](../tests/live_render.py#L216) |
+| <a id="live-a-picture-rendered-in-the-open-window-has-the"></a>A picture rendered in the open window has the same pixels as one rendered without a window | linux-cpu: holds | [`live_render`](../tests/live_render.py#L248) |
+| <a id="live-a-video-that-is-being-rendered-ends-at-once"></a>A video that is being rendered ends at once when the assistant leaves, and no half of it stays | linux-cpu: holds | [`live_render`](../tests/live_render.py#L230) |
+| <a id="live-one-esc-stops-a-sequence-also-when-its-pictures"></a>One Esc stops a sequence also when its pictures follow each other fast | linux-cpu: holds | [`live_render`](../tests/live_render.py#L169) |
+| <a id="live-closing-or-changing-the-live-view-during-a-sequence"></a>Closing or changing the live view during a sequence neither stops it nor leaves its settings on the scene | linux-cpu: holds | [`live_render`](../tests/live_render.py#L186) |
+| <a id="live-a-file-saved-while-a-finished-render-is-shown"></a>A file saved while a finished render is shown opens with Blender's usual layout | linux-cpu: holds | [`live_render`](../tests/live_render.py#L194) |
+| <a id="live-a-picture-that-can-t-be-written-is-told"></a>A picture that can't be written is told as that, and not as stopped by the artist | linux-cpu: holds | [`live_render`](../tests/live_render.py#L208) |
+| <a id="live-showing-renders-in-the-open-window-can-be-turned"></a>Showing renders in the open window can be turned off | linux-cpu: holds | [`live_render`](../tests/live_render.py#L240) |
 | <a id="live-in-the-open-window-a-render-always-takes-the"></a>In the open window a render always takes the assistant's own scene, also when another window shows a different one | linux-cpu: holds | [`live_render_safe`](../tests/live_render_safe.py#L216) |
 | <a id="live-a-render-never-writes-over-the-pictures-of-another"></a>A render never writes over the pictures of another scene | linux-cpu: holds | [`live_render_safe`](../tests/live_render_safe.py#L222) |
 | <a id="live-keys-pressed-while-a-sequence-is-rendered-in-the"></a>Keys pressed while a sequence is rendered in the open window don't change the scene | linux-cpu: holds | [`live_render_safe`](../tests/live_render_safe.py#L108) |
@@ -1345,7 +1345,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `animals` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/animals.py` | 2026-12-25 08:52 UTC, 33 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/animals.log) |
 | `animals_e2e` | `python3 tests/animals_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:52 UTC, 20 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/animals_e2e.log) |
 | `answers` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/answers.py` | 2026-12-25 23:32 UTC, 9 s, commit `c71613a7`, [output](../tests/proof/runs/linux-cpu/answers.log) |
-| `answers_e2e` | `python3 tests/answers_e2e.py target/release/blender-gpu-mcp` | 2026-12-26 00:11 UTC, 54 s, commit `bee387c2`, [output](../tests/proof/runs/linux-cpu/answers_e2e.log) |
+| `answers_e2e` | `python3 tests/answers_e2e.py target/release/blender-gpu-mcp` | 2026-12-26 00:39 UTC, 51 s, commit `420a03a2`, [output](../tests/proof/runs/linux-cpu/answers_e2e.log) |
 | `asset_auditor` | `python3 tests/asset_auditor.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:52 UTC, 36 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/asset_auditor.log) |
 | `asset_upgrade` | `python3 tests/asset_upgrade.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:52 UTC, 10 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/asset_upgrade.log) |
 | `blender_parts` | `python3 tests/blender_parts.py target/release/blender-gpu-mcp` | 2026-12-25 23:34 UTC, 5 s, commit `c71613a7`, [output](../tests/proof/runs/linux-cpu/blender_parts.log) |
@@ -1404,11 +1404,11 @@ What `run` does for each test, if you prefer to type it yourself.
 | `layout_e2e` | `python3 tests/layout_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:11 UTC, 14 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/layout_e2e.log) |
 | `level_e2e` | `python3 tests/level_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:48 UTC, 24 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/level_e2e.log) |
 | `linked` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/linked.py` | 2026-12-25 09:11 UTC, 12 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/linked.log) |
-| `live` | `python3 tests/live.py target/release/blender-gpu-mcp` | 2026-12-26 00:01 UTC, 2 s, commit `bee387c2`, [output](../tests/proof/runs/linux-cpu/live.log) |
-| `live_check` | `python3 tests/live_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-26 00:01 UTC, 28 s, commit `bee387c2`, [output](../tests/proof/runs/linux-cpu/live_check.log) |
-| `live_hands` | `python3 tests/live_hands.py target/release/blender-gpu-mcp` | 2026-12-26 00:10 UTC, 196 s, commit `bee387c2`, [output](../tests/proof/runs/linux-cpu/live_hands.log) |
-| `live_render` | `python3 tests/live_render.py target/release/blender-gpu-mcp` | 2026-12-26 00:05 UTC, 237 s, commit `bee387c2`, [output](../tests/proof/runs/linux-cpu/live_render.log) |
-| `live_render_safe` | `python3 tests/live_render_safe.py target/release/blender-gpu-mcp` | 2026-12-26 00:07 UTC, 108 s, commit `bee387c2`, [output](../tests/proof/runs/linux-cpu/live_render_safe.log) |
+| `live` | `python3 tests/live.py target/release/blender-gpu-mcp` | 2026-12-26 00:37 UTC, 2 s, commit `420a03a2`, [output](../tests/proof/runs/linux-cpu/live.log) |
+| `live_check` | `python3 tests/live_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-26 00:37 UTC, 24 s, commit `420a03a2`, [output](../tests/proof/runs/linux-cpu/live_check.log) |
+| `live_hands` | `python3 tests/live_hands.py target/release/blender-gpu-mcp` | 2026-12-26 00:32 UTC, 191 s, commit `420a03a2`, [output](../tests/proof/runs/linux-cpu/live_hands.log) |
+| `live_render` | `python3 tests/live_render.py target/release/blender-gpu-mcp` | 2026-12-26 00:36 UTC, 199 s, commit `420a03a2`, [output](../tests/proof/runs/linux-cpu/live_render.log) |
+| `live_render_safe` | `python3 tests/live_render_safe.py target/release/blender-gpu-mcp` | 2026-12-26 00:39 UTC, 90 s, commit `420a03a2`, [output](../tests/proof/runs/linux-cpu/live_render_safe.log) |
 | `localgen_check` | `python3 tests/localgen_check.py` | 2026-12-25 09:11 UTC, 10 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/localgen_check.log) |
 | `localpaint_check` | `python3 tests/localpaint_check.py` | 2026-12-25 09:11 UTC, 1 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/localpaint_check.log) |
 | `look` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/look.py` | 2026-12-25 09:11 UTC, 5 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/look.log) |
@@ -1466,7 +1466,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `vehicles_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/vehicles_blender.py` | 2026-12-25 09:26 UTC, 19 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/vehicles_blender.log) |
 | `video_features` | `python3 tests/video_features.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 23:59 UTC, 607 s, commit `c71613a7`, [output](../tests/proof/runs/linux-cpu/video_features.log) |
 | `views` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/views.py` | 2026-12-25 23:33 UTC, 40 s, commit `c71613a7`, [output](../tests/proof/runs/linux-cpu/views.log) |
-| `views_e2e` | `python3 tests/views_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-26 00:00 UTC, 49 s, commit `bee387c2`, [output](../tests/proof/runs/linux-cpu/views_e2e.log) |
+| `views_e2e` | `python3 tests/views_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-26 00:36 UTC, 37 s, commit `420a03a2`, [output](../tests/proof/runs/linux-cpu/views_e2e.log) |
 | `water` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/water.py` | 2026-12-25 09:28 UTC, 55 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/water.log) |
 | `water_e2e` | `python3 tests/water_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:29 UTC, 61 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/water_e2e.log) |
 | `water_looks` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/water_looks.py` | 2026-12-25 09:28 UTC, 44 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/water_looks.log) |
