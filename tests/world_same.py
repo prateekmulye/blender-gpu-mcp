@@ -288,6 +288,45 @@ class Byhand(Case):
                         now = H.whole(part(ident)) if ident in ours() else {}
                         self.assertEqual({k: now.get(k) for k in added}, added, "lost without a question")
 
+    def test_what_you_change_on_your_own_constraints_and_modifiers_is_noticed(self):
+        """They were there when the part came back; another target, another input or another point of a curve is new all the same."""
+        def dress(o):
+            for n in ("One", "Two"):
+                _link(bpy.data.objects.new(n, None))
+            one = bpy.data.objects["One"]
+            c = o.constraints.new("COPY_LOCATION")
+            c.target, c.influence = one, 0
+            o.constraints.new("ARMATURE").targets.new().target = _link(bpy.data.objects.new("Rig", bpy.data.armatures.new("Rig")))
+            o.modifiers.new("Mirror", "MIRROR").mirror_object = one
+            o.modifiers.new("Hook", "HOOK").falloff_type = "CURVE"
+            o.modifiers.new("Bend", "SIMPLE_DEFORM").angle = 0
+            o.modifiers.new("Collision", "COLLISION")
+            nt = bpy.data.node_groups.new("Mine", "GeometryNodeTree")
+            for way in ("INPUT", "OUTPUT"):
+                nt.interface.new_socket("Geometry", in_out=way, socket_type="NodeSocketGeometry")
+            nt.interface.new_socket("Much", in_out="INPUT", socket_type="NodeSocketFloat")
+            nt.links.new(nt.nodes.new("NodeGroupInput").outputs[0], nt.nodes.new("NodeGroupOutput").inputs[0])
+            o.modifiers.new("Nodes", "NODES").node_group = nt
+
+        def much(o):
+            m = o.modifiers["Nodes"]
+            getattr(m.properties.inputs, next(i.identifier for i in m.node_group.interface.items_tree if i.name == "Much")).value = 0.5
+        changes = {"target": lambda o: setattr(o.constraints[0], "target", bpy.data.objects["Two"]), "weight of a bone": lambda o: setattr(o.constraints[1].targets[0], "weight", 0.3),
+                   "mirror": lambda o: setattr(o.modifiers["Mirror"], "mirror_object", bpy.data.objects["Two"]), "nodes": much,
+                   "curve": lambda o: setattr(o.modifiers["Hook"].falloff_curve.curves[0].points[0], "location", (0, 0.4)), "angle": lambda o: setattr(o.modifiers["Bend"], "angle", 0.2),
+                   "what bounces off it": lambda o: setattr(o.collision, "damping", 0.7), "nothing": lambda o: None}
+        for kind, change in changes.items():
+            with self.subTest(kind=kind):
+                new(**TWO)
+                dress(part("a.roof.tiles"))
+                bpy.context.view_layer.update()
+                answer("take", change=built("adobe"))
+                answer("take", back_to=E._book(E._root("World"))["history"][0]["revision"])
+                change(part("a.roof.tiles"))
+                bpy.context.view_layer.update()
+                asked = [k for k in answer("keep", undo=True)["asked"] if k.startswith("a.roof.tiles:")]
+                self.assertEqual(bool(asked), kind != "nothing")
+
     def test_what_you_kept_when_a_step_was_undone_is_taken_in_again(self):
         adobe = built("adobe")
         for again in ({"redo": True}, {"change": adobe}):

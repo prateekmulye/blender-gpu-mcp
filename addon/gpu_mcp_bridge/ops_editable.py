@@ -1950,13 +1950,35 @@ def _all_worth(p, ident, o, rec):
     return why
 
 
+_HANGS = ("instance_collection", "rigid_body", "rigid_body_constraint", "field", "collision", "soft_body", "light_linking", "cycles")  # what hangs on an object beside its shape, place and settings
+_LOOKED_AT = ("rna_type", "node_warnings", "is_active", "show_expanded", "is_override_data", "is_valid", "point_cache")  # says how it is shown or how it went, not what was asked of it
+
+
+def _all_of(x, deep=5):
+    """Every setting of a modifier, a constraint or what is inside one, with what it points at, by name."""
+    if x is None or isinstance(x, bpy.types.ID):
+        return x and [type(x).__name__, x.name_full]
+    out = []
+    for q in x.bl_rna.properties:
+        k = q.identifier
+        if k in _LOOKED_AT or k.startswith(("open_", "bl_")) or q.is_readonly and q.type not in ("POINTER", "COLLECTION", "ENUM"):
+            continue
+        v = getattr(x, k, None)  # an input of a group can be listed before it is there
+        if q.type in ("POINTER", "COLLECTION"):
+            v = None if not deep else _all_of(v, deep - 1) if q.type == "POINTER" else [_all_of(i, deep - 1) for i in v or ()]
+        elif getattr(q, "is_array", False):
+            v = [str(a) for a in np.ravel(v)]
+        out.append([k, sorted(v) if isinstance(v, set) else v if isinstance(v, (list, type(None))) else str(v)])
+    return out
+
+
 def _stands(o, kind):
     """How an object stands with everything on it, to tell later whether somebody touched it. What is left out here is lost
     without a question when the step that brought the object is undone."""
     plain = lambda d: {k: repr(v) for k, v in d.items()}
     own = lambda x: {k: repr(v.to_dict() if hasattr(v, "to_dict") else v.to_list() if hasattr(v, "to_list") else v) for k, v in x.items() if not k.startswith("bgmcp") and k != "cycles"}
     out = [o.name, o.data.name, _now(o, kind), plain(_settings(o)), own(o), own(o.data), _moves(o), _moves(o.data), sorted(c.name for c in o.users_collection), sorted(c.name for c in o.children if c.users_scene),
-           o.name in bpy.context.view_layer.objects and o.hide_get(), [(x.name, x.type, plain(_set_otherwise(x))) for x in (*o.modifiers, *o.constraints)], [(q.link, q.material.name if q.material else "") for q in o.material_slots]]
+           o.name in bpy.context.view_layer.objects and o.hide_get(), [_all_of(x) for x in (*o.modifiers, *o.constraints)], [_all_of(getattr(o, k, None)) for k in _HANGS], [(q.link, q.material.name if q.material else "") for q in o.material_slots]]
     if kind == "mesh":
         me, keys = o.data, o.data.shape_keys
         out += [_mesh_print(me), _shading(me), [g.name for g in o.vertex_groups], M.digest(_weights(me)) if o.vertex_groups else "",
