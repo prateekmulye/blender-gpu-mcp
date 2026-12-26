@@ -1,4 +1,4 @@
-test_a_copy_in_the_same_place_and_a_look_alike_say_so (__main__.Copies.test_a_copy_in_the_same_place_and_a_look_alike_say_so) ... ./addon/gpu_mcp_bridge/ops.py:1708: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+test_a_copy_in_the_same_place_and_a_look_alike_say_so (__main__.Copies.test_a_copy_in_the_same_place_and_a_look_alike_say_so) ... ./addon/gpu_mcp_bridge/ops.py:1666: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 ok
 test_an_animated_copy_moves_at_its_own_place (__main__.Copies.test_an_animated_copy_moves_at_its_own_place) ... ok
@@ -7,173 +7,173 @@ test_hidden_locked_from_selecting_and_selection (__main__.Copies.test_hidden_loc
 test_it_has_the_edits_the_paint_and_the_parts (__main__.Copies.test_it_has_the_edits_the_paint_and_the_parts) ... ok
 test_what_cannot_be_copied_changes_nothing (__main__.Copies.test_what_cannot_be_copied_changes_nothing) ... ok
 test_a_key_without_values_holds_the_pose (__main__.Faults.test_a_key_without_values_holds_the_pose) ... ok
-test_a_missing_gpu_changes_nothing (__main__.Faults.test_a_missing_gpu_changes_nothing) ... 00:02.148  cycles           | WARNING CUEW initialization failed: Error opening the library
+test_a_missing_gpu_changes_nothing (__main__.Faults.test_a_missing_gpu_changes_nothing) ... 00:02.325  cycles           | WARNING CUEW initialization failed: Error opening the library
 ok
-test_a_normal_render_leaves_the_artists_settings (__main__.Faults.test_a_normal_render_leaves_the_artists_settings) ... ./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+test_a_normal_render_leaves_the_artists_settings (__main__.Faults.test_a_normal_render_leaves_the_artists_settings) ... ./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:02.275  render           | Saved: 'TMP/tmpwgskcvo8/.bgmcp-render-j0a7oixi/still.png'
-./addon/gpu_mcp_bridge/ops.py:2271: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7fa8bc3c25b0>
+00:02.464  render           | Saved: 'TMP/tmps_3dpt5a/.bgmcp-render-i9ozsaxj/still.png'
+./addon/gpu_mcp_bridge/ops.py:2228: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5b58201030>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:02.305  render           | Saved: 'TMP/tmpwgskcvo8/.bgmcp-render-dx0x8ptu/still.png'
-./addon/gpu_mcp_bridge/ops.py:2271: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7fa8c077f5b0>
-  if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
-  out[p.identifier] = _plain(getattr(owner, p.identifier))
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
-  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:02.345  render           | Video append frame 1
-00:02.357  render           | Video append frame 2
-./addon/gpu_mcp_bridge/ops.py:2271: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7fa8bc3e5430>
+00:02.493  render           | Saved: 'TMP/tmps_3dpt5a/.bgmcp-render-a5ksg25t/still.png'
+./addon/gpu_mcp_bridge/ops.py:2228: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5b53e56530>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   out[p.identifier] = _plain(getattr(owner, p.identifier))
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:02.386  render           | Saved: 'TMP/tmpwgskcvo8/.bgmcp-render-pzb3b7wl/seq_0001.png'
-00:02.406  render           | Saved: 'TMP/tmpwgskcvo8/.bgmcp-render-pzb3b7wl/seq_0002.png'
+00:02.511  render           | Video append frame 1
+00:02.521  render           | Video append frame 2
+./addon/gpu_mcp_bridge/ops.py:2228: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5b53e75230>
+  if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   out[p.identifier] = _plain(getattr(owner, p.identifier))
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:02.447  render           | Saved: 'TMP/tmpwgskcvo8/.bgmcp-render-0jwfpj79/p.exr'
-./addon/gpu_mcp_bridge/ops.py:2271: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7fa8bc3e56b0>
+00:02.542  render           | Saved: 'TMP/tmps_3dpt5a/.bgmcp-render-_s_o4sg3/seq_0001.png'
+00:02.553  render           | Saved: 'TMP/tmps_3dpt5a/.bgmcp-render-_s_o4sg3/seq_0002.png'
+./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+  out[p.identifier] = _plain(getattr(owner, p.identifier))
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+00:02.568  render           | Saved: 'TMP/tmps_3dpt5a/.bgmcp-render-1ydqlkxw/p.exr'
+./addon/gpu_mcp_bridge/ops.py:2228: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5b53e74730>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   out[p.identifier] = _plain(getattr(owner, p.identifier))
 ok
-test_a_posed_character_is_measured_as_posed (__main__.Faults.test_a_posed_character_is_measured_as_posed) ... INFO Draco is available, use library at /opt/bl/blender-5.3.0-linux-x64/lib/libbf_intern_draco_bridge.so
-INFO MeshOptimizer is available, use library at /opt/bl/blender-5.3.0-linux-x64/lib/libbf_intern_meshopt_bridge.so
-23:29:01 | INFO: Starting glTF 2.0 export
-23:29:01 | INFO: Extracting primitive: Skin
-/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+test_a_posed_character_is_measured_as_posed (__main__.Faults.test_a_posed_character_is_measured_as_posed) ... INFO Draco is available, use library at TMP/bl/blender-5.3.0-linux-x64/lib/libbf_intern_draco_bridge.so
+INFO MeshOptimizer is available, use library at TMP/bl/blender-5.3.0-linux-x64/lib/libbf_intern_meshopt_bridge.so
+05:12:59 | INFO: Starting glTF 2.0 export
+05:12:59 | INFO: Extracting primitive: Skin
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-23:29:01 | INFO: Primitives created: 1
-23:29:01 | INFO: Extracting primitive: Stone
-23:29:01 | INFO: Primitives created: 1
-23:29:01 | INFO: Finished glTF 2.0 export in 0.029625415802001953 s
+05:12:59 | INFO: Primitives created: 1
+05:12:59 | INFO: Extracting primitive: Stone
+05:12:59 | INFO: Primitives created: 1
+05:12:59 | INFO: Finished glTF 2.0 export in 0.02107691764831543 s
 ok
-test_a_render_that_fails_half_way_puts_everything_back (__main__.Faults.test_a_render_that_fails_half_way_puts_everything_back) ... ./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+test_a_render_that_fails_half_way_puts_everything_back (__main__.Faults.test_a_render_that_fails_half_way_puts_everything_back) ... ./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:02.721  image            | ERROR Couldn't create directory for file TMP/tmpx_te8tsq/.bgmcp-render-fr41wjwo/still.png: File exists
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:02.775  image            | ERROR Couldn't create directory for file TMP/tmpg36owmyz/.bgmcp-render-q9fhnl2q/still.png: File exists
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:02.737  render           | Video append frame 1
-00:02.741  render           | Video append frame 2
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:02.789  render           | Video append frame 1
+00:02.801  render           | Video append frame 2
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:02.750  image            | ERROR Couldn't create directory for file TMP/tmpx_te8tsq/.bgmcp-render-_la28v74/seq_0001.png: File exists
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:02.810  image            | ERROR Couldn't create directory for file TMP/tmpg36owmyz/.bgmcp-render-14iy5vah/seq_0001.png: File exists
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:02.758  image.openexr    | ERROR IMB_exr_write_end: Not a directory.
-00:02.766  blend            | Read blend: "TMP/tmpx_te8tsq/keep/scene.blend"
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:02.823  image.openexr    | ERROR IMB_exr_write_end: Not a directory.
+00:02.831  blend            | Read blend: "TMP/tmpg36owmyz/keep/scene.blend"
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:02.825  image            | ERROR Couldn't create directory for file TMP/tmpx_te8tsq/.bgmcp-render-m980esht/still.png: File exists
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:02.922  image            | ERROR Couldn't create directory for file TMP/tmpg36owmyz/.bgmcp-render-l5hau656/still.png: File exists
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:02.839  render           | Video append frame 1
-00:02.845  render           | Video append frame 2
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:02.933  render           | Video append frame 1
+00:02.939  render           | Video append frame 2
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:02.868  image            | ERROR Couldn't create directory for file TMP/tmpx_te8tsq/.bgmcp-render-6u02u1er/seq_0001.png: File exists
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:02.953  image            | ERROR Couldn't create directory for file TMP/tmpg36owmyz/.bgmcp-render-keqv04b4/seq_0001.png: File exists
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:02.902  image.openexr    | ERROR IMB_exr_write_end: Not a directory.
-00:02.930  blend            | Read blend: "TMP/tmpx_te8tsq/keep/scene.blend"
+00:02.967  image.openexr    | ERROR IMB_exr_write_end: Not a directory.
+00:02.971  blend            | Read blend: "TMP/tmpg36owmyz/keep/scene.blend"
 ok
-test_an_isolated_render_writes_the_file_and_changes_nothing (__main__.Faults.test_an_isolated_render_writes_the_file_and_changes_nothing) ... ./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+test_an_isolated_render_writes_the_file_and_changes_nothing (__main__.Faults.test_an_isolated_render_writes_the_file_and_changes_nothing) ... ./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:03.190  render           | Saved: 'TMP/tmpgmrmhsoq/.bgmcp-render-4c5677vv/still.png'
-./addon/gpu_mcp_bridge/ops.py:2271: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7fa8bc90aab0>
+00:03.105  render           | Saved: 'TMP/tmp1sl03pcf/.bgmcp-render-qy4l9_yv/still.png'
+./addon/gpu_mcp_bridge/ops.py:2228: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5b53ff4eb0>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:03.223  render           | Video append frame 1
-00:03.228  render           | Video append frame 2
-./addon/gpu_mcp_bridge/ops.py:2271: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7fa8b8c9bf30>
+00:03.125  render           | Video append frame 1
+00:03.135  render           | Video append frame 2
+./addon/gpu_mcp_bridge/ops.py:2228: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5b53ff60b0>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:03.243  render           | Saved: 'TMP/tmpgmrmhsoq/.bgmcp-render-kuntmqp0/seq_0001.png'
-00:03.248  render           | Saved: 'TMP/tmpgmrmhsoq/.bgmcp-render-kuntmqp0/seq_0002.png'
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:03.148  render           | Saved: 'TMP/tmp1sl03pcf/.bgmcp-render-i0u_g8f8/seq_0001.png'
+00:03.155  render           | Saved: 'TMP/tmp1sl03pcf/.bgmcp-render-i0u_g8f8/seq_0002.png'
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:03.266  render           | Saved: 'TMP/tmpgmrmhsoq/.bgmcp-render-pav05z6b/p.exr'
-./addon/gpu_mcp_bridge/ops.py:2271: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7fa8b8cc4330>
+00:03.174  render           | Saved: 'TMP/tmp1sl03pcf/.bgmcp-render-l_tfkb1j/p.exr'
+./addon/gpu_mcp_bridge/ops.py:2228: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5b53ff4e30>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
 test_each_curve_is_styled_only_at_its_own_keys (__main__.Faults.test_each_curve_is_styled_only_at_its_own_keys) ... ok
-test_isolated_false_keeps_what_was_given (__main__.Faults.test_isolated_false_keeps_what_was_given) ... ./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+test_isolated_false_keeps_what_was_given (__main__.Faults.test_isolated_false_keeps_what_was_given) ... ./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:04.045  render           | Saved: 'TMP/tmpmzkv4h2u/.bgmcp-render-i1ex6cfe/still.png'
-./addon/gpu_mcp_bridge/ops.py:2271: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7fa8bc90b5b0>
+00:03.304  render           | Saved: 'TMP/tmpo7ify1d7/.bgmcp-render-t3qvd590/still.png'
+./addon/gpu_mcp_bridge/ops.py:2228: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5b583c5030>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:04.070  render           | Saved: 'TMP/tmpmzkv4h2u/.bgmcp-render-ze80ute_/still.png'
-./addon/gpu_mcp_bridge/ops.py:2271: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7fa8c1bc9330>
+00:03.312  render           | Saved: 'TMP/tmpo7ify1d7/.bgmcp-render-rv91vt75/still.png'
+./addon/gpu_mcp_bridge/ops.py:2228: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5b56d9da30>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   out[p.identifier] = _plain(getattr(owner, p.identifier))
 ok
 test_keying_a_size_leaves_the_path_alone (__main__.Faults.test_keying_a_size_leaves_the_path_alone) ... ok
-test_looping_the_tail_leaves_the_walk_alone (__main__.Faults.test_looping_the_tail_leaves_the_walk_alone) ... 00:04.211  blend            | Read blend: "TMP/tmpf3oqhfgt/dog.blend"
+test_looping_the_tail_leaves_the_walk_alone (__main__.Faults.test_looping_the_tail_leaves_the_walk_alone) ... 00:03.458  blend            | Read blend: "TMP/tmpp_2t1vi2/dog.blend"
 ok
 test_nested_and_mirrored_copies_are_measured (__main__.Faults.test_nested_and_mirrored_copies_are_measured) ... 
-Error: Render error (File exists) cannot save: 'TMP/tmpx_te8tsq/.bgmcp-render-fr41wjwo/still.png'
-Error: Render error (File exists) cannot save: 'TMP/tmpx_te8tsq/.bgmcp-render-_la28v74/seq_0001.png'
+Error: Render error (File exists) cannot save: 'TMP/tmpg36owmyz/.bgmcp-render-q9fhnl2q/still.png'
+Error: Render error (File exists) cannot save: 'TMP/tmpg36owmyz/.bgmcp-render-14iy5vah/seq_0001.png'
 Error: Error writing render result, Not a directory (see console)
-Error: Render error (Not a directory) cannot save: 'TMP/tmpx_te8tsq/.bgmcp-render-wln3_l4n/p.exr'
+Error: Render error (Not a directory) cannot save: 'TMP/tmpg36owmyz/.bgmcp-render-h0_f26cm/p.exr'
 Info: Saved as "scene.blend"
-Error: Render error (File exists) cannot save: 'TMP/tmpx_te8tsq/.bgmcp-render-m980esht/still.png'
-Error: Render error (File exists) cannot save: 'TMP/tmpx_te8tsq/.bgmcp-render-6u02u1er/seq_0001.png'
+Error: Render error (File exists) cannot save: 'TMP/tmpg36owmyz/.bgmcp-render-l5hau656/still.png'
+Error: Render error (File exists) cannot save: 'TMP/tmpg36owmyz/.bgmcp-render-keqv04b4/seq_0001.png'
 Error: Error writing render result, Not a directory (see console)
-Error: Render error (Not a directory) cannot save: 'TMP/tmpx_te8tsq/.bgmcp-render-c63jc5j4/p.exr'
+Error: Render error (Not a directory) cannot save: 'TMP/tmpg36owmyz/.bgmcp-render-shh6hfio/p.exr'
 Info: Saved as "scene.blend"
 Info: Saved as "dog.blend"
-23:29:03 | INFO: Starting glTF 2.0 export
-23:29:03 | INFO: Extracting primitive: Box
-23:29:03 | INFO: Primitives created: 1
-23:29:03 | INFO: Finished glTF 2.0 export in 0.0036478042602539062 s
+05:13:00 | INFO: Starting glTF 2.0 export
+05:13:00 | INFO: Extracting primitive: Box
+05:13:00 | INFO: Primitives created: 1
+05:13:00 | INFO: Finished glTF 2.0 export in 0.002718687057495117 s
 ok
 test_the_sea_moves_in_seconds_at_every_frame_rate (__main__.Faults.test_the_sea_moves_in_seconds_at_every_frame_rate) ... ok
 test_three_copies_are_counted_and_measured (__main__.Faults.test_three_copies_are_counted_and_measured) ... 
-23:29:03 | INFO: Starting glTF 2.0 export
-23:29:03 | INFO: Extracting primitive: Box
-23:29:03 | INFO: Primitives created: 1
-23:29:03 | INFO: Finished glTF 2.0 export in 0.005184650421142578 s
+05:13:01 | INFO: Starting glTF 2.0 export
+05:13:01 | INFO: Extracting primitive: Box
+05:13:01 | INFO: Primitives created: 1
+05:13:01 | INFO: Finished glTF 2.0 export in 0.007186412811279297 s
 
-23:29:03 | INFO: Starting glTF 2.0 export
-23:29:03 | INFO: Extracting primitive: Box
-23:29:03 | INFO: Primitives created: 1
-23:29:03 | INFO: Finished glTF 2.0 export in 0.003663301467895508 s
+05:13:01 | INFO: Starting glTF 2.0 export
+05:13:01 | INFO: Extracting primitive: Box
+05:13:01 | INFO: Primitives created: 1
+05:13:01 | INFO: Finished glTF 2.0 export in 0.009641647338867188 s
 ok
-test_hidden_things_are_listed_where_they_are (__main__.HiddenThings.test_hidden_things_are_listed_where_they_are) ... 00:04.957  blend            | Read blend: "TMP/tmpiz5xvnn6/hidden.blend"
+test_hidden_things_are_listed_where_they_are (__main__.HiddenThings.test_hidden_things_are_listed_where_they_are) ... 00:04.195  blend            | Read blend: "TMP/tmp7uq_yir2/hidden.blend"
 ok
-test_hidden_things_are_set_down_where_asked (__main__.HiddenThings.test_hidden_things_are_set_down_where_asked) ... 00:05.022  blend            | Read blend: "TMP/tmpn6a7xw3y/hidden.blend"
-00:05.087  blend            | Read blend: "TMP/tmp33gfit2w/hidden.blend"
-00:05.170  blend            | Read blend: "TMP/tmpacxr80wh/hidden.blend"
+test_hidden_things_are_set_down_where_asked (__main__.HiddenThings.test_hidden_things_are_set_down_where_asked) ... 00:04.242  blend            | Read blend: "TMP/tmpbdg7pvl0/hidden.blend"
+00:04.287  blend            | Read blend: "TMP/tmp2gr1dqt6/hidden.blend"
+00:04.369  blend            | Read blend: "TMP/tmpnu1617v5/hidden.blend"
 ok
-test_a_bit_rougher_is_still_bronze (__main__.Kept.test_a_bit_rougher_is_still_bronze) ... ./addon/gpu_mcp_bridge/ops.py:1708: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+test_a_bit_rougher_is_still_bronze (__main__.Kept.test_a_bit_rougher_is_still_bronze) ... ./addon/gpu_mcp_bridge/ops.py:1666: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-./addon/gpu_mcp_bridge/ops.py:1987: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:1945: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   if not world.use_nodes:
 ok
 test_a_camera_on_a_dolly_goes_where_it_is_told (__main__.Kept.test_a_camera_on_a_dolly_goes_where_it_is_told) ... ok
@@ -181,41 +181,37 @@ test_a_color_is_told_as_the_screen_shows_it (__main__.Kept.test_a_color_is_told_
 test_a_glow_keeps_its_strength (__main__.Kept.test_a_glow_keeps_its_strength) ... ok
 test_a_longer_lens_keeps_the_shot (__main__.Kept.test_a_longer_lens_keeps_the_shot) ... ok
 test_a_material_used_elsewhere_is_copied_first (__main__.Kept.test_a_material_used_elsewhere_is_copied_first) ... ok
-test_a_render_gives_back_the_settings_it_filled_in (__main__.Kept.test_a_render_gives_back_the_settings_it_filled_in) ... ./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+test_a_render_gives_back_the_settings_it_filled_in (__main__.Kept.test_a_render_gives_back_the_settings_it_filled_in) ... ./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:05.900  gpu.vulkan       | WARNING Unable to initialize a Vulkan 1.1 instance.
-EGL Error (0x3009): EGL_BAD_MATCH: Arguments are inconsistent (for example, a valid context requires buffers not supplied by a valid surface).
-EGL Error (0x3009): EGL_BAD_MATCH: Arguments are inconsistent (for example, a valid context requires buffers not supplied by a valid surface).
-EGL Error (0x3009): EGL_BAD_MATCH: Arguments are inconsistent (for example, a valid context requires buffers not supplied by a valid surface).
-00:06.334  render           | Saved: 'TMP/tmp1zg4a9i_/.bgmcp-render-yaxfx4hg/a.png'
-./addon/gpu_mcp_bridge/ops.py:2271: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7fa8b8af08b0>
+00:05.770  render           | Saved: 'TMP/tmpyi3l9avg/.bgmcp-render-8ata394h/a.png'
+./addon/gpu_mcp_bridge/ops.py:2228: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5b53f9fe30>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   out[p.identifier] = _plain(getattr(owner, p.identifier))
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:06.392  render           | Saved: 'TMP/tmp1zg4a9i_/.bgmcp-render-bpold_j0/a.png'
-./addon/gpu_mcp_bridge/ops.py:2271: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7fa8b8af0d30>
+00:05.804  render           | Saved: 'TMP/tmpyi3l9avg/.bgmcp-render-j4tp4__h/a.png'
+./addon/gpu_mcp_bridge/ops.py:2228: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5b53f9fe30>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   out[p.identifier] = _plain(getattr(owner, p.identifier))
-00:06.411  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
-./addon/gpu_mcp_bridge/ops.py:2204: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:05.809  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+./addon/gpu_mcp_bridge/ops.py:2162: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:06.434  render           | Saved: 'TMP/tmp1zg4a9i_/.bgmcp-render-u4ps0ijz/a.png'
-./addon/gpu_mcp_bridge/ops.py:2271: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7fa8b8af02b0>
+00:05.823  render           | Saved: 'TMP/tmpyi3l9avg/.bgmcp-render-u5gixj7i/a.png'
+./addon/gpu_mcp_bridge/ops.py:2228: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5b508387b0>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   out[p.identifier] = _plain(getattr(owner, p.identifier))
 ok
-test_a_setting_that_does_not_show_is_said (__main__.Kept.test_a_setting_that_does_not_show_is_said) ... ./addon/gpu_mcp_bridge/ops.py:1708: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+test_a_setting_that_does_not_show_is_said (__main__.Kept.test_a_setting_that_does_not_show_is_said) ... ./addon/gpu_mcp_bridge/ops.py:1666: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-./addon/gpu_mcp_bridge/ops.py:1987: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:1945: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   if not world.use_nodes:
-./addon/gpu_mcp_bridge/ops.py:1668: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:1626: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if mat and not any(n.type == "BSDF_PRINCIPLED" for n in (mat.node_tree.nodes if mat.node_tree else [])) and mat.use_nodes:
 ok
 test_a_soft_body_and_a_drawing_layer_keep_the_rest (__main__.Kept.test_a_soft_body_and_a_drawing_layer_keep_the_rest) ... ./addon/gpu_mcp_bridge/ops_gp.py:140: DeprecationWarning: 'MaterialGPencilStyle.show_fill' is expected to be removed in Blender 6.0
@@ -238,7 +234,7 @@ test_painting_a_shared_mesh_on_purpose_names_everything (__main__.Paint.test_pai
 test_reusing_a_material_keeps_its_look (__main__.Paint.test_reusing_a_material_keeps_its_look) ... ok
 test_a_held_object_says_what_holds_it (__main__.Places.test_a_held_object_says_what_holds_it) ... ok
 test_a_hidden_object_is_measured_where_it_is (__main__.Places.test_a_hidden_object_is_measured_where_it_is)
-Blender does not refresh what is hidden, nor place it when a file is opened: heights were off by the whole distance. ... 00:08.166  blend            | Read blend: "TMP/tmpsn9483h5/hidden.blend"
+Blender does not refresh what is hidden, nor place it when a file is opened: heights were off by the whole distance. ... 00:07.140  blend            | Read blend: "TMP/tmpg8vwf5iz/hidden.blend"
 ok
 test_a_move_says_which_way_it_went_in_the_picture (__main__.Places.test_a_move_says_which_way_it_went_in_the_picture)
 An agent moved a thing right and told the artist left: the camera looked from behind. ... ok
@@ -255,7 +251,7 @@ test_the_list_says_when_left_is_not_minus_x (__main__.SaidBefore.test_the_list_s
 test_the_parts_of_one_thing_are_not_look_alikes (__main__.SaidBefore.test_the_parts_of_one_thing_are_not_look_alikes) ... ok
 
 ----------------------------------------------------------------------
-Ran 56 tests in 7.720s
+Ran 56 tests in 5.925s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

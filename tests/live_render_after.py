@@ -188,6 +188,20 @@ film.left = left
     check("or go on there when it asks again", artist("said = [o.name for o in bpy.data.scenes['Other'].objects]") == ["There"])
     s.do("scene_use", name="Scene")
 
+    # Another frame moves what is animated, and that is nobody's work.
+    s.do("keyframe", name="Head", frame=1, location=[0, 0, 1.2])
+    s.do("keyframe", name="Head", frame=40, location=[3, 0, 1.2])
+    artist("bpy.context.scene.frame_set(20)")
+    first = s.do("list_objects")
+    artist("bpy.context.scene.frame_set(30)\nbpy.context.window_manager.windows[0].scene = bpy.data.scenes['Other']")
+    time.sleep(0.5)
+    artist("bpy.context.window_manager.windows[0].scene = bpy.data.scenes['Scene']")
+    turned = s.do("list_objects")
+    check("what an animation moves in another frame is not told as work done by hand", "By hand" not in first + turned, (first[:300], turned[:300]))
+    artist("bpy.context.scene.frame_set(10)\nbpy.context.view_layer.update()\nbpy.data.objects['Head'].location.y = 5")
+    t = s.do("list_objects")
+    check("but a move by hand there is", "Head: location" in t and "5.0" in t.split("\n")[0], t[:300])
+
     # What they did just before they turned the window is told, and so is what they did in the scene that is not shown.
     turn = "bpy.context.window_manager.windows[0].scene = bpy.data.scenes['{}']"
     artist("bpy.data.objects['Lamp'].location.z = 7.5\n" + turn.format("Other"))

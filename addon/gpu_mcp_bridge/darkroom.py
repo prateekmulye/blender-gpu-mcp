@@ -202,15 +202,26 @@ class Ear:
     def __init__(self):
         self.heard = None   # when Esc was pressed
         self.rounds = ROUNDS - 1 if can() else 0  # until all that was pressed before has come in
-        self.keys = {}      # the key before the last event, by window
+        self.others = set() # windows whose last key, some time since then, was not an Esc
 
     def listen(self, window, event):
         """A render keeps Esc to itself, also in the moment when its picture is done and Blender has not cleared it away
-        yet. Then nobody hears it, but the next event still says that it was the last key."""
-        was, last = self.keys.get(window.as_pointer()), (event.type_prev, event.value_prev)
-        self.keys[window.as_pointer()] = last
-        if not self.heard and (event.type == "ESC" and event.value == "PRESS" or was and last != was and last[0] == "ESC"):
+        yet. Then nobody hears it, but Blender still knows the last key. It knows it for as long as no other comes, so an
+        Esc there means nothing by itself: it is a new one only if another key was the last one since the work began.
+
+        Only timers can be compared. They name the last key but one, press and release each counted: ESC, PRESS is an Esc
+        that was let go, and X, RELEASE says that some key is held down now, which may be an Esc from before. A mouse move
+        names the last one, so the two differ without any key."""
+        if self.heard:
+            return
+        w = window.as_pointer()
+        if event.type == "ESC" and event.value == "PRESS":
             self.heard = time.monotonic()
+        elif event.type.startswith("TIMER"):
+            if event.type_prev != "ESC" and event.value_prev != "RELEASE":
+                self.others.add(w)
+            elif event.type_prev == "ESC" and event.value_prev == "PRESS" and w in self.others:
+                self.heard = time.monotonic()
 
 
 class BGMCP_OT_listen(bpy.types.Operator):

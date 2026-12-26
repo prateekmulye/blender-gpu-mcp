@@ -183,7 +183,7 @@ def op_camera_shots(args):
         for q in s.get("shake") or []:
             u = np.clip((t - float(q["from_t"])) / max(float(q["to_t"]) - float(q["from_t"]), 1e-3), 0, 1) ** 2 * _num(q, "size", 1.0, 0, 100)
             w = np.stack([np.sin(t * 37) + .6 * np.sin(t * 61 + 1), np.sin(t * 43 + 2) + .6 * np.sin(t * 71), np.sin(t * 31 + 1)], 1) * u[:, None]
-            eye = eye + .25 * w; look = look + .006 * w * far[:, None]
+            look = look + .006 * w * far[:, None]             # the camera only turns: a step sideways would add to it at one distance and undo it at another
         lens = _num(s, "lens", 35, 1, 1000), _num(s, "nearest", .05, 1e-4, 100), _num(s, "farthest", 20000, 1, 1e7)
         i0 = max(0, int(round(a * fps)) - f0 - PAD); i1 = min(count, int(round(b * fps)) - f0 + PAD)
         if float(np.linalg.norm(look - eye, axis=1)[i0:i1].min()) < 1e-4:

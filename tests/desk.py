@@ -15,6 +15,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 APP = "/Applications/Blender.app/Contents/MacOS/Blender"
@@ -71,6 +72,48 @@ def press(key, at=None):
     for down in (1, 0):
         xt.XTestFakeKeyEvent(on, code, down, 0)
     x.XCloseDisplay(on)
+
+
+class Moving:
+    """While it lasts the mouse moves about, as a hand on it does."""
+
+    def __init__(self, every=0.05, times=None):
+        self.every, self.times, self.over = every, times, threading.Event()
+        self.hand = threading.Thread(target=self._move, daemon=True)
+
+    def _move(self):
+        x, xt, handle = ctypes.CDLL("libX11.so.6"), ctypes.CDLL("libXtst.so.6"), ctypes.c_void_p
+        x.XOpenDisplay.restype, x.XCloseDisplay.argtypes, x.XFlush.argtypes = handle, [handle], [handle]
+        xt.XTestFakeMotionEvent.argtypes = [handle, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_ulong]
+        on, n = x.XOpenDisplay(None), 0
+        while not self.over.wait(self.every) and n != self.times:
+            n += 1
+            xt.XTestFakeMotionEvent(on, -1, 500 + 10 * (n % 12), 300 + 5 * (n % 7), 0)
+            x.XFlush(on)
+        x.XCloseDisplay(on)
+
+    def __enter__(self):
+        self.hand.start()
+
+    def __exit__(self, *_):
+        self.over.set()
+        self.hand.join()
+
+
+def old_esc(s, small, again):
+    """Real keys: an Esc from before must not stop a render, whatever the mouse does. Returns the replies that say otherwise."""
+    wrong = []
+    for name, moving in (("still", Moving(times=0)), ("moving", Moving()), ("one move", Moving(every=1.0, times=1)), ("slow", Moving(every=0.3))):
+        press(0x67, (500, 300))  # G, and the move is taken back
+        time.sleep(0.3)
+        press(0xFF1B, (520, 310))
+        time.sleep(1)
+        with moving:
+            for tool, args in again:
+                ok, t = s.try_(tool, **{**small, **args})
+                if not ok:
+                    wrong.append((name, tool, t[:300]))
+    return wrong
 
 
 def click(x_at, y_at):

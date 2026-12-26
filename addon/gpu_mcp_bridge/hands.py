@@ -18,6 +18,8 @@ import time
 import bpy
 from bpy.app.handlers import persistent
 
+from .ops import _fcurves
+
 QUIET = {"ping", "session_save", "render_ticket", "session_load", "hands", "which_one"}  # the server's own, not the assistant's
 WHOLE = {"reset_scene", "open_blend"}  # these replace everything
 READS = ("list", "describe", "find", "get", "inspect")
@@ -37,6 +39,8 @@ class _Hands:
         self.call = None        # what the running request touched
         self.maybe = set()      # session_uid of objects and materials that something outside a request touched
         self.shaped = set()     # shapes that changed without their object's own numbers changing
+        self.keyed = set()      # actions whose keys changed
+        self.frames = {}        # the frame of each scene when everything was compared
         self.unsaved = unsaved  # the artist changed the scene since the last autosave
         self.slipped = unsaved  # and the server has not written it down as a step
         self.ever = False       # or at any time
@@ -59,8 +63,14 @@ class _Hands:
         self.at = self.work = self.shown = _here()
         self.asked, self.strayed = None, False
         self.sets, self.picked = {self.at[0]: _settings(bpy.context.scene)}, _picked()
+        self.settle()
+
+    def settle(self):
+        """All that changed is known now."""
         self.maybe.clear()
         self.shaped.clear()
+        self.keyed.clear()
+        self.frames = {s.session_uid: s.frame_current_final for s in bpy.data.scenes}
 
 
 def _here():
@@ -120,6 +130,37 @@ def _row(i, scene=None):
     return out
 
 
+PATHS = {"location": ("location",), "rotation": ("rotation_euler", "rotation_quaternion", "rotation_axis_angle"), "scale": ("scale",),
+         "energy": ("energy",), "color": ("color",), "lens": ("lens",)}
+
+
+def _animated(o, word, was, now, scene):
+    """Another frame is shown, and this value is what the object's animation says there: nobody moved it by hand."""
+    h = _h
+    if h.frames.get(scene.session_uid) == scene.frame_current_final:
+        return False
+    found = False
+    for thing in (o, o.data):
+        ad = getattr(thing, "animation_data", None)
+        if ad is None:
+            continue
+        if any(d.data_path in PATHS.get(word, ()) for d in ad.drivers):
+            return True
+        if ad.action is None or ad.action.session_uid in h.keyed:
+            continue
+        curves = {(f.data_path, f.array_index): f for f in _fcurves(ad) if f.data_path in PATHS.get(word, ())}
+        for (path, i), f in curves.items():
+            v = getattr(thing, path)
+            if abs((v[i] if hasattr(v, "__len__") else v) - f.evaluate(scene.frame_current_final)) > 1e-3:
+                return False
+            found = True
+        # The parts without keys of their own have to be as they were.
+        if curves and isinstance(now, list) and not any(p in ("rotation_quaternion", "rotation_axis_angle") for p, _ in curves):
+            if any(a != b for i, (a, b) in enumerate(zip(was, now)) if all(k != i for _, k in curves)):
+                return False
+    return found
+
+
 def _settings(s):
     """Scene settings an artist changes in the Properties editor."""
     out = {}
@@ -127,7 +168,7 @@ def _settings(s):
         if thing is None:
             continue
         for p in thing.bl_rna.properties:
-            if p.type in ("FLOAT", "INT", "BOOLEAN", "ENUM", "STRING") and not p.is_readonly and p.identifier not in ("frame_current", "name") and not getattr(p, "is_array", False):
+            if p.type in ("FLOAT", "INT", "BOOLEAN", "ENUM", "STRING") and not p.is_readonly and p.identifier not in ("frame_current", "frame_float", "name") and not getattr(p, "is_array", False):
                 v = getattr(thing, p.identifier)
                 out[f"{where} {p.identifier}"] = sorted(v) if isinstance(v, set) else v
     out["scene camera"] = s.camera.name if s.camera else None
@@ -177,6 +218,8 @@ def _on_change(scene, graph):
         elif not isinstance(i, (bpy.types.Scene, bpy.types.Collection, bpy.types.WindowManager, bpy.types.Screen)):
             h.unsaved = h.slipped = h.ever = True
             h.last = time.monotonic()
+            if isinstance(i, bpy.types.Action):
+                h.keyed.add(i.session_uid)
             if isinstance(i, (bpy.types.Mesh, bpy.types.Curve, bpy.types.Light, bpy.types.Camera)):
                 h.maybe |= {o.session_uid for o in scene.objects if o.data == i}
                 h.shaped.add(i.session_uid)
@@ -214,15 +257,14 @@ def _news():
     for uid in h.maybe & here.keys():
         was, (now, where) = h.things[uid], look(uid)
         h.things[uid] = now
-        changed = [k for k in now if was.get(k) != now[k]]
+        changed = [k for k in now if was.get(k) != now[k] and not (uid in found and _animated(here[uid], k, was.get(k), now[k], found[uid][1]))]
         parts = [f"{k} {_short(was.get(k))} to {_short(now[k])}" for k in changed]
         data = getattr(here[uid], "data", None)
         if not changed and data is not None and data.session_uid in h.shaped:
             parts = ["its shape was edited"]
         if parts:
             out.append((f"{was['name']}{where}: {', '.join(parts)}", {was["name"], now["name"]}))
-    h.maybe.clear()
-    h.shaped.clear()
+    h.settle()
     for s in bpy.data.scenes:
         was, now = h.sets.get(s.session_uid), _settings(s) if s == shown or s.session_uid in h.sets else None
         if was is not None and now != was:
@@ -363,8 +405,7 @@ def _learn(call):
             h.things[m.session_uid] = _row(m)
     h.picked = _picked()
     h.sets.update({s.session_uid: _settings(s) for s in bpy.data.scenes if s.session_uid in h.sets})
-    h.maybe.clear()
-    h.shaped.clear()
+    h.settle()
     return touched | gone | call["materials"]
 
 

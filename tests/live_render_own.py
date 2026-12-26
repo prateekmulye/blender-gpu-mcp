@@ -12,7 +12,7 @@ import subprocess
 import sys
 import time
 
-from desk import BLENDER, Desk, press, screen
+from desk import BLENDER, Desk, old_esc, press, screen
 
 ESC = 0xFF1B
 SCENE = [{"tool": "add_primitive", "args": {"name": "Head", "kind": "monkey", "location": [0, 0, 1.2]}},
@@ -124,6 +124,12 @@ Shot.say = say
     s.do("render_animation", frames="said/f_", start=1, end=3, **SMALL)
     words = artist("said = bpy.app.driver_namespace['words']")
     check("the line at the bottom of Blender says that a render runs and how to stop it", words and all(w.endswith("Esc: stop") for w in words) and any("picture 1 of 3" in w for w in words), words[:5])
+
+    wrong = old_esc(s, {**SMALL, "samples": 60}, [("render", {"output": "old.png"}), ("render_animation", {"frames": "old/f_", "start": 1, "end": 4}), ("handoff_pack", {"shot": "old", "frames": [1, 2], "controls": ["beauty", "clay"], "width": 256, "height": 144})])
+    check("an Esc from before a render does not stop it, also not while the mouse moves", not wrong, wrong)
+    artist("bpy.ops.wm.window_new()")
+    wrong = old_esc(s, {**SMALL, "samples": 60}, [("render_animation", {"frames": "two/f_", "start": 1, "end": 4})])
+    check("nor with two windows", not wrong, wrong)
     s.quit()
 finally:
     d.close()

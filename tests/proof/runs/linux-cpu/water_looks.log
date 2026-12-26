@@ -8,20 +8,20 @@ TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_co
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-.....00:23.790  render           | Saved: 'TMP/tmpvmxms47c/look.exr'
-00:24.725  render           | Saved: 'TMP/tmpvmxms47c/look.exr'
-00:24.970  render           | Saved: 'TMP/tmpvmxms47c/look.exr'
-00:25.876  render           | Saved: 'TMP/tmpvmxms47c/look.exr'
-00:25.981  render           | Saved: 'TMP/tmpvmxms47c/look.exr'
-00:26.584  render           | Saved: 'TMP/tmpvmxms47c/look.exr'
-.00:27.862  render           | Saved: 'TMP/tmpvmxms47c/look.exr'
-00:28.769  render           | Saved: 'TMP/tmpvmxms47c/look.exr'
-00:29.509  render           | Saved: 'TMP/tmpvmxms47c/look.exr'
-00:30.379  render           | Saved: 'TMP/tmpvmxms47c/look.exr'
-00:31.268  render           | Saved: 'TMP/tmpvmxms47c/look.exr'
+.....00:20.837  render           | Saved: 'TMP/tmp7alt9a4p/look.exr'
+00:21.489  render           | Saved: 'TMP/tmp7alt9a4p/look.exr'
+00:21.602  render           | Saved: 'TMP/tmp7alt9a4p/look.exr'
+00:22.254  render           | Saved: 'TMP/tmp7alt9a4p/look.exr'
+00:22.359  render           | Saved: 'TMP/tmp7alt9a4p/look.exr'
+00:23.111  render           | Saved: 'TMP/tmp7alt9a4p/look.exr'
+.00:23.832  render           | Saved: 'TMP/tmp7alt9a4p/look.exr'
+00:24.421  render           | Saved: 'TMP/tmp7alt9a4p/look.exr'
+00:25.133  render           | Saved: 'TMP/tmp7alt9a4p/look.exr'
+00:25.871  render           | Saved: 'TMP/tmp7alt9a4p/look.exr'
+00:26.326  render           | Saved: 'TMP/tmp7alt9a4p/look.exr'
 .........
 ----------------------------------------------------------------------
-Ran 15 tests in 42.735s
+Ran 15 tests in 35.511s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

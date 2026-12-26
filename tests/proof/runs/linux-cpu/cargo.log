@@ -1,10 +1,10 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.74s
-     Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.65s
+     Running unittests src/main.rs (TMP/tgtj/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 71 tests
-test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (1547): No such process
-kill: (1547): No such process
+test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (4407): No such process
+kill: (4407): No such process
 ok
 test bridge::tests::every_addon_file_is_embedded ... ok
 test bridge::tests::oversized_request_is_refused_before_starting_blender ... ok
@@ -33,8 +33,8 @@ held_out: 81% of 104 in the first 5
   missed "Put camera on that object and point it there" wants ["set_camera"], got ["solve_object", "exact_find", "space_fly", "ambiguous_object", "transform"]
   missed "Make the sun brighter and move it forward." wants ["gp_layer"], got ["add_light", "sun_glow", "clip_use", "world_sky", "transform"]
   missed "Turn my 3D character into a simple, smooth version for game use." wants ["sculpt_lowpoly"], got ["sim_to_keys", "gp_modifier", "render_sprites", "custom_props", "biped_new"]
-  missed "Show me all the settings on this armature" wants ["describe"], got ["style_info", "armature_new", "run_op", "layers_render", "time_solid"]
-  missed "Set my camera's motion to shake a bit" wants ["set_props"], got ["camera_shots", "space_origin", "keyframe", "motion_import", "turntable"]
+  missed "Show me all the settings on this armature" wants ["describe"], got ["style_info", "run_op", "armature_new", "layers_render", "time_solid"]
+  missed "Set my camera's motion to shake a bit" wants ["set_props"], got ["camera_shots", "space_origin", "keyframe", "turntable", "motion_import"]
   missed "smooth the edge on my character's arm" wants ["modifier"], got ["shade", "biped_new", "control_keys", "control_rig", "clip_retarget"]
   missed "Make a new shader for my character's skin" wants ["node_graph"], got ["biped_new", "look_options", "garment_new", "surface_material", "set_material"]
   missed "bevel the edge of a cube" wants ["run_op"], got ["mesh_edit", "add_modifier", "uv_unwrap", "curve_new", "surface_views"]
@@ -113,9 +113,9 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 71 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 60.69s
+test result: ok. 71 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 62.22s
 
-     Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
+     Running tests/catalog.rs (TMP/tgtj/debug/deps/catalog-08cf0741324c456b)
 
 running 7 tests
 test any_client_can_read_the_skills_and_roles ... ok
@@ -126,5 +126,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.48s
 

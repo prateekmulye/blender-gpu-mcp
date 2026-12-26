@@ -377,10 +377,10 @@ ok  render_animation: {"device":"GPU","engine":"eevee","files":["footage/shot_00
 ok  clip_load: {"clip":"Shot","frames":24,"size":[480,270],"source":"sequence","start_frame":1}
 err clip_load: footage/missing_0001.png does not exist
 err clip_load: path "../outside.png" is not allowed
-ok  track_features: {"clip":"Shot","details":[{"correlation":0.951,"frames":[1,24],"moved_px":[-115.5,-24.2],"track":"Track.000"},{"correlat
+ok  track_features: {"clip":"Shot","details":[{"correlation":0.954,"frames":[1,24],"moved_px":[-115.5,-24.1],"track":"Track.000"},{"correlat
 err track_features: frames must be [start, end] clip frames, end after start, at most 2000
 err track_features: no movie clip named 'Nope' (clip_load first)
-ok  clean_tracks: {"clip":"Shot","disabled":3,"kept":31,"names":["Track.001","Track.020","Track.029"]}
+ok  clean_tracks: {"clip":"Shot","disabled":2,"kept":31,"names":["Track.001","Track.031"]}
 ok  track_to_empty: {"empty":"Track.000 empty","frames":[1,24],"keys":24}
 err track_to_empty: Shot has no track 'NoSuchTrack'
 ok  mask: {"layers":2,"mask":"Hole","points":8}
@@ -395,8 +395,8 @@ ok  compositor: {"compositor":"Compositor (bgmcp)","effects":["keying"],"nodes":
 err compositor: effects[0]: no mask named 'Nope'
 err compositor: no movie clip named 'Nope'
 ok  compositor: {"compositor":"off","live_views":0}
-ok  solve_camera: {"cameras":24,"clip":"Shot","dropped_tracks":6,"first_error_px":1.322,"focal_mm":35,"footage":{"fewest_points_in_a_frame
-ok  track_info: {"clip":"Shot","details":[{"end":[0.46,0.6087],"error":0.362,"frames":[1,24],"markers":24,"start":[0.6385,0.65],"track":
+ok  solve_camera: {"cameras":24,"clip":"Shot","dropped_tracks":11,"first_error_px":1.218,"focal_mm":35,"footage":{"fewest_points_in_a_fram
+ok  track_info: {"clip":"Shot","details":[{"end":[0.1085,0.6545],"error":0.283,"frames":[1,24],"markers":24,"start":[0.5052,0.7426],"tra
 ok  toolsets: {"note":"toolsets without arguments lists them all","on":["core"],"turned_off":["uv_unwrap","uv_info","uv_checker","job"
 ok  toolsets: {"note":"toolsets without arguments lists them all","on":["core","render","video"],"turned_off":[],"turned_on":["job","r
 ok  storyboard: {"animatic":"Animatic","animatic_frames":[1,24],"frames":[1,24],"scene":"Scene","shots":[{"camera":"Wide cam","frames":[
@@ -423,7 +423,7 @@ ok  strip_add: {"channel":10,"frames":[11,21],"name":"Blue","type":"color"}
 ok  transition: {"frames":[7,11],"kind":"wipe","to_start":7,"transition":"Wipe Red>Blue"}
 ok  strip_edit: {"removed":"Red"}
 ok  markers: {"markers":[{"frame":6,"name":"beat"}]}
-ok  render_animation: {"bytes":57190,"codec":"H264","device":"CPU","engine":"workbench","fps":12,"fps_base":1.0,"frames":24,"scene_changed":tr
+ok  render_animation: {"bytes":57266,"codec":"H264","device":"CPU","engine":"workbench","fps":12,"fps_base":1.0,"frames":24,"scene_changed":tr
 ok  scene_use: {"frames":[1,24],"scene":"Turn","scenes":["Animatic","Scene","Turn"],"size":[480,270]}
 ok  set_timeline: {"fps":24,"frame":1,"frame_end":48,"frame_start":1}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Spinner","size":[1,1,1],"top":0.5}
@@ -618,7 +618,7 @@ wide/single.asset.json
 wide/single.glb
 err render: path ".bgmcp-previews/x.png" is not allowed
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-e2e-limits-6u9jbvoa
+blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-e2e-limits-sj3fiq40
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Keep","size":[1,1,1],"top":0.5}
 ok  mesh_from_data: {"faces":0,"name":"Nøxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","repaired":false,"verts":45586}

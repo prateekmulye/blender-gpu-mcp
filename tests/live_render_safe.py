@@ -13,7 +13,7 @@ import resource
 import sys
 import time
 
-from desk import Desk, press, screen
+from desk import Desk, Moving, old_esc, press, screen
 
 ESC, DELETE, SHIFT = 0xFF1B, 0xFFFF, 0xFFE1
 SCENE = [{"tool": "add_primitive", "args": {"name": "Floor", "kind": "plane", "size": 20}},
@@ -152,6 +152,20 @@ said = [(w.x, w.y, w.width, w.height, a.x + a.width // 2, a.y + a.height // 2) f
         press(ESC)
         went.append(answer())
     check("an Esc just as one picture ends and the next begins stops the sequence", all(not ok and "with Esc" in t for ok, t in went) and files("new") == now, went)
+
+    # That Esc is still the last key, and the artist now wants the picture after all.
+    small = {"engine": "cycles", "width": 160, "height": 90, "samples": 60}
+    with Moving():
+        ok, t = s.try_("render_animation", frames="again/f_", start=1, end=4, **small)
+    check("after an Esc the same render can be made while the mouse moves", ok and len(files("again")) == 4, t)
+    wrong = old_esc(s, small, [("render", {"output": "old.png"}), ("render_animation", {"frames": "old/f_", "start": 1, "end": 4}), ("handoff_pack", {"shot": "old", "frames": [1, 2], "controls": ["beauty", "clay"], "width": 256, "height": 144})])
+    check("an Esc from before a render does not stop it, also not while the mouse moves", not wrong, wrong)
+    with Moving():
+        begin("render_animation", frames="new/f_", **slow)
+        until(lambda: len(hidden()) >= 2)
+        press(ESC)
+        ok, t = answer()
+    check("an Esc stops a sequence while the mouse moves", not ok and "with Esc" in t and files("new") == now, t)
     begin("render_animation", video="film.mp4", **slow)
     until(rendering)
     time.sleep(2)
@@ -163,7 +177,7 @@ said = [(w.x, w.y, w.width, w.height, a.x + a.width // 2, a.y + a.height // 2) f
     time.sleep(2)
     press(ESC)
     ok, t = answer()
-    left = [p for p in (ws / "handoff").rglob("*") if p.is_file()] if (ws / "handoff").exists() else []
+    left = [p for p in (ws / "handoff" / "S1").rglob("*") if p.is_file()]
     check("an Esc in a pack for a video model leaves nothing, and the reply says so", not ok and "Nothing was written" in t and not left, (t, left))
 
     begin("layers_render", output="layers/l.exr", frames=[1, 6], engine="cycles", width=480, height=270, samples=60)
