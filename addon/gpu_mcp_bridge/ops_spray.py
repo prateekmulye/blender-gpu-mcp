@@ -17,6 +17,8 @@ MOST = 320_000
 FOOT = 0.2            # of its width: how far above the water vapour is whole
 THICK = 0.6           # of vapour with haze 1: white, and the drops still show through it
 ID = "bgmcp_spray_id"  # on a spray and on what it made: the same in both, whatever they are called later
+BORN = "bgmcp_spray_born"  # on a vapour and all its parts, given once and never changed: copies share it, other vapours do not
+PLACE = "bgmcp_place"      # on a collection or scene with vapour in it: a name can change
 OFF_GROUND = .1       # m: a plant further from the ground than this hangs in the air or is buried
 
 
@@ -188,11 +190,11 @@ def _own_vapour(ob):
                 if x.users == 1 or x is o:
                     x["bgmcp_spray_name"] = x.name if _bare(x.name) == _bare(x.get("bgmcp_spray_name", "")) else ""
             if twin and [_bare(n) for n in _places(o)] == [_bare(n) for n in o.get("bgmcp_spray_in", ())]:
-                o["bgmcp_spray_in"] = _places(o)
+                o["bgmcp_spray_in"] = _places(o)      # each scene has its own from here on
     return own, sorted(unsure)
 
 
-OURS = {ID, "bgmcp_spray_part", "bgmcp_spray_name", "bgmcp_spray_seal", "bgmcp_spray_in", "bgmcp_spray_light", "age", "thick", "foot"}
+OURS = {ID, "bgmcp_spray_part", "bgmcp_spray_name", "bgmcp_spray_seal", "bgmcp_spray_in", "bgmcp_spray_light", BORN, "age", "thick", "foot"}
 # All that is not compared, name by name: what the vapour's own motion sets, what follows from other settings, and what is only
 # selected or open. Whatever is not here counts as handwork, also what a later Blender adds: then vapour stays that could have gone.
 SKIP = {
@@ -224,8 +226,8 @@ def _skipped(rna):
 def _value(x, q):
     v = getattr(x, q.identifier)
     if getattr(q, "is_array", False):
-        return [round(float(y), 3) for y in np.ravel(np.array(v))]
-    return round(v, 3) if q.type == "FLOAT" else sorted(v) if isinstance(v, set) else str(v)
+        return [float(y) for y in np.ravel(np.array(v))]
+    return v if q.type == "FLOAT" else sorted(v) if isinstance(v, set) else str(v)
 
 
 def _all_of(c, seen):
@@ -246,7 +248,7 @@ def _all_of(c, seen):
             size = len(np.ravel(np.array(getattr(c[0], k)))) if getattr(q, "is_array", False) else 1
             got = np.empty(n * size, NUMBERS[q.type])
             c.foreach_get(k, got)
-            out.append((k, (np.round(got, 3) + 0.0 if q.type == "FLOAT" else got).tobytes()))
+            out.append((k, (got + 0.0 if q.type == "FLOAT" else got).tobytes()))
         else:
             rest.append(q)
     return out + [[_member(x, q, seen) for x in c] for q in rest]
@@ -254,7 +256,7 @@ def _all_of(c, seen):
 
 def _called(v):
     """A data-block another one refers to, by its name. What was made here is given by what it is, as copies and sprays get new names;
-    it is compared on its own, and which spray it is in _all_ours."""
+    it is compared on its own, and whose it is in _all_ours."""
     return (type(v).__name__, v["bgmcp_spray_part"]) if "bgmcp_spray_part" in v else v.name_full
 
 
@@ -298,19 +300,55 @@ def _untouched(x):
     return not x.library and x.name == x.get("bgmcp_spray_name") and x.get("bgmcp_spray_seal") == _seal(x)
 
 
-def _places(o):
-    """The collections an object is in. A scene's own collection has the same name in every scene, so it is called by its scene."""
-    roots = {s.collection: "/" + s.name for s in bpy.data.scenes}
-    return sorted(roots.get(c) or c.name_full for c in o.users_collection)
+def _places(o, stamp=False):
+    """Where an object is seen, each as kind, mark and name: its collections, the scenes those are in, and how many objects show
+    them once more. With stamp, places that have no mark get one."""
+    roots = {s.collection: s for s in bpy.data.scenes}
+    around = {c for c in bpy.data.collections if o.name in c.all_objects and c.all_objects[o.name] == o}
+    out = []
+    for kind, x in [("in", roots.get(c) or c) for c in o.users_collection] + [("seen in", s) for s in o.users_scene]:
+        if stamp and not x.library and PLACE not in x:
+            x[PLACE] = uuid.uuid4().hex
+        out.append(f"{kind}|{x.get(PLACE, '')}|{x.name_full}")
+    return [*sorted(out), str(sum(q.instance_type == "COLLECTION" and q.instance_collection in around for q in bpy.data.objects))]
+
+
+def _as_put(o):
+    """Whether it is where it was put. A place may have been renamed; where several have the same mark, as in copies, its name decides."""
+    marks = [x.get(PLACE) for c in (bpy.data.scenes, bpy.data.collections) for x in c]
+
+    def plain(places):
+        return sorted(p.rsplit("|", 1)[0] if p.count("|") > 1 and marks.count(p.split("|")[1]) == 1 else p for p in places)
+    return plain(_places(o)) == plain(o.get("bgmcp_spray_in", ()))
+
+
+def _by_hand(o):
+    """What its new motion is about to set and no motion or driver of its own sets now, with the values it has."""
+    ad, held = o.animation_data, set()
+    act = ad and ad.action
+    for c in [c for y in act.layers for z in y.strips for b in z.channelbags if b.slot == ad.action_slot for c in b.fcurves] if act else ():
+        if not (c.mute or c.group and c.group.mute) and (c.keyframe_points or c.sampled_points or c.modifiers):
+            held.add((c.data_path, c.array_index))
+    held |= {(c.data_path, c.array_index) for c in (ad.drivers if ad else ())}
+    out = {k: [round(x, 4) for x in getattr(o, k)] for k in ("location", "scale") if any((k, i) not in held for i in range(3))}
+    if ('["thick"]', 0) not in held:
+        out["thick"] = round(float(o.get("thick", 0)), 5)
+    for k in ("hide_render", "hide_viewport"):
+        if (k, 0) not in held:
+            out[k] = getattr(o, k)
+    if "bgmcp_spray_light" in o and o.get("light") != o["bgmcp_spray_light"]:
+        out["light"] = o.get("light")
+    return [{"vapour": o.name, **out}] if out else []
 
 
 def _all_ours(o, spray):
     """Whether a vapour can go without anything of an artist's going with it: it and all it is made of are as they were
     made, it is where it was put and nowhere else, and nothing in the file refers to it: no child, no constraint, no driver,
     no setting of a scene."""
-    at = {c.id_data if not c.is_embedded_data else next(s for s in bpy.data.scenes if s.collection == c) for c in o.users_collection}
+    at = {*o.users_scene, *(c for c in o.users_collection if not c.is_embedded_data)}      # a scene counts for a collection in it, too
     who = bpy.data.user_map(subset={o})[o]
-    return (o.parent == spray and all(_untouched(x) for x in (o, *_parts(o))) and _places(o) == list(o.get("bgmcp_spray_in", ()))
+    whole = all(_untouched(x) and x.get(BORN) == o.get(BORN) and x.get("bgmcp_spray_part") == o.get("bgmcp_spray_part") for x in (o, *_parts(o)))
+    return (whole and o.parent == spray and _as_put(o)
             and who <= at | {o} and o.users == len(o.users_collection))
 
 
@@ -357,15 +395,11 @@ def _hang(ob, name, e, i, a, level, start, fps, set_, parent, key):
         for c in parent.users_collection:
             c.objects.link(ob)
         _marked(ob, key, i)
-        ob["bgmcp_spray_in"] = _places(ob)
-    else:                                               # what the new motion covers and no action holds
-        if not (ob.animation_data and ob.animation_data.action):
-            lost.append({"vapour": ob.name, "location": [round(x, 3) for x in ob.location], "scale": [round(x, 3) for x in ob.scale],
-                         "thick": round(float(ob.get("thick", 0)), 4), "hidden": ob.hide_render})
-        if "bgmcp_spray_light" in ob and ob.get("light") != ob["bgmcp_spray_light"]:
-            lost.append({"vapour": ob.name, "light": ob.get("light")})
-    if fresh:
+        ob["bgmcp_spray_in"] = _places(ob, stamp=True)
         ob.parent = parent                              # a spray that is moved takes its vapour with it
+        me[BORN] = look[BORN] = ob[BORN] = uuid.uuid4().hex
+    else:
+        lost = _by_hand(ob)
     ob[ID], ob["bgmcp_spray_light"] = key, set_["light"]
     ob["age"], ob["thick"], ob["light"], ob["foot"] = 0.0, 0.0, set_["light"], .1
     frames = np.arange(start + int(round(a * fps)), start + int(math.ceil((a + seconds) * fps)) + 1)
@@ -401,6 +435,7 @@ def _hang(ob, name, e, i, a, level, start, fps, set_, parent, key):
         act.name = f"{ob.name} Move"
     for x in (act, ob) if fresh else (act,):
         _marked(x, key, i)
+        x[BORN] = ob.get(BORN, "")
         x["bgmcp_spray_seal"] = _seal(x)
     return {"haze": ob.name, "frames": [int(frames[0]), int(frames[-1])]}, kept, lost
 
@@ -557,7 +592,7 @@ def op_water_spray(args):
         more["note"] = "motion changed by hand on vapour that was made again: kept in the file, not in use"
     if lost:
         more["replaced"] = lost
-        more["replaced_note"] = "set by hand on vapour that was made again, and now set by its new motion; these are the values it had"
+        more["replaced_note"] = "no motion of its own set these when the vapour was made again; its new motion sets them now, and these are the values they had"
     if left or unsure:
         more["not_touched"] = left + unsure
         more["not_touched_note"] = "vapour left as it is, because it was changed by hand or a copy makes it unclear whose it is; look whether it is still wanted, delete_object takes it away"

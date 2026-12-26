@@ -271,7 +271,8 @@ CHANGES = {
 e = D.objects.new('Stamp', None); D.scenes[0].collection.objects.link(e); e.instance_type = 'COLLECTION'; e.instance_collection = c""",
     "a second scene": "D.scenes.new('Second').collection.objects.link(o)", "named by a scene": "D.scenes[0]['hero'] = o",
     "half its motion": "o.animation_data.action_influence = .5", "motion goes on": "o.animation_data.action_extrapolation = 'NOTHING'",
-    "a second motion": "o.animation_data.action.slots.new('OBJECT', 'Mine')", "group muted": "a.groups[0].mute = True"}
+    "a second motion": "o.animation_data.action.slots.new('OBJECT', 'Mine')", "group muted": "a.groups[0].mute = True",
+    "a hair's breadth": "next(n for n in m.node_tree.nodes if n.type == 'VOLUME_SCATTER').inputs['Anisotropy'].default_value += .0001"}
 for i in range(len(CHANGES)):
     s("water_spray", name=f"S{i}", splashes=[cloud])
 hand("".join(f"""
@@ -293,16 +294,31 @@ assert seen["Stamp"] and hand("out['fx'] = len(D.collections['My FX'].objects); 
 r = subprocess.run([os.environ["BLENDER_PATH"], "-b", "--factory-startup", "--python-exit-code", "1", "-P", os.path.join(os.path.dirname(os.path.abspath(__file__)), "spray_hands.py"),
                     "--", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "addon")], capture_output=True, text=True)
 got = [json.loads(x[5:]) for x in r.stdout.splitlines() if x.startswith("HANDS")]
-assert got and got[0]["tried"] > 300 and not got[0]["missed"], got or r.stdout[-1500:] + r.stderr[-1500:]
-print("ok  changed one by one:", got[0]["tried"], "settings; could not be changed here:", got[0]["stuck"])
+assert got and got[0]["tried"] > 300 and not got[0]["missed"] and not got[0]["stuck"], got or r.stdout[-1500:] + r.stderr[-1500:]
+print("ok  changed one by one:", got[0]["tried"], "settings")
 
 # made again, vapour gets its new motion; what was set by hand and no action holds is told
 s("reset_scene")
 s("water_spray", name="Sp", splashes=[cloud])
 hand("o = D.objects['Sp Haze 1']; o.animation_data_clear(); o.location = (1, 2, 3); o['thick'] = 7.0; o['light'] = 2.0; o.hide_render = True")
 got = again("Sp", cloud)
-assert [x.get("location") for x in got["replaced"]] == [[1, 2, 3], None] and got["replaced"][0]["thick"] == 7 and got["replaced"][0]["hidden"] and got["replaced"][1]["light"] == 2, got
+told = got["replaced"][0]
+assert told["location"] == [1, 2, 3] and told["thick"] == 7 and told["hide_render"] and told["light"] == 2, got
 assert "replaced" not in again("Sp", cloud)
+for code, want in (("[b.fcurves.remove(c) for c in list(b.fcurves) if c.data_path == 'location']; o.location = (7, 8, 9)", {"location": [7, 8, 9]}),
+                   ("next(c for c in b.fcurves if 'thick' in c.data_path).mute = True; o['thick'] = 3.0", {"thick": 3}),
+                   ("[b.fcurves.remove(c) for c in list(b.fcurves) if c.data_path == 'hide_render']; o.hide_render = True", {"hide_render": True})):
+    hand("o = D.objects['Sp Haze 1']; b = o.animation_data.action.layers[0].strips[0].channelbags[0]\n" + code)
+    got = again("Sp", cloud)
+    assert got["replaced"] == [{"vapour": "Sp Haze 1", **want}] and got["kept"], (code, got)
+
+# a scene or a collection with another name is still the same place, also beside a copy of the scene
+s("reset_scene")
+s("water_spray", name="Sp", splashes=[dry])
+hand("c = D.collections.new('Lake'); D.scenes[0].collection.children.link(c); c.objects.link(D.objects['Sp'])")
+again("Sp", cloud)
+hand("D.scenes[0].name = 'Shot 10'; D.collections['Lake'].name = 'Pond'")
+assert "not_touched" not in again("Sp", dry) and "Sp Haze 1" not in hand(LOOK)
 
 # a spray that was moved and turned has its vapour with it, also after it is made again; undo brings vapour back
 s("reset_scene")
@@ -320,6 +336,25 @@ assert "Sp Haze 1" in json.dumps(s("list_objects")), "undo did not bring the vap
 # drops of any size that is allowed need no word on the largest
 for i, e in enumerate(({"drop_size": 3}, {"drop_size": 1.3, "hard": 50}, {"drop_size": .0005, "hard": .02})):
     s("water_spray", name=f"Size {i}", splashes=[{"t": 1, "at": [0, 0, 0], "drops": 50, **e}])
+
+# two sprays whose clouds changed shapes with each other, and a collection that another scene shows too
+s("reset_scene")
+for name in "AB":
+    s("water_spray", name=name, splashes=[cloud])
+hand("a, b = D.objects['A Haze 1'], D.objects['B Haze 1']; a.data, b.data = b.data, a.data")
+assert [again(name, dry).get("not_touched") for name in "AB"] == [["A Haze 1"], ["B Haze 1"]]
+hand("D.objects['A Haze 1'].parent = D.objects['B']")
+again("A", cloud)
+assert hand("out['on'] = D.objects['A Haze 1'].parent.name")["on"] == "B", "a parent given by hand was taken away"
+for code in ("D.scenes.new('Second').collection.children.link(c)", "e = D.objects.new('Stamp', None); D.scenes[0].collection.objects.link(e); e.instance_type = 'COLLECTION'; e.instance_collection = c"):
+    s("reset_scene")
+    s("water_spray", name="Sp", splashes=[dry])
+    hand("c = D.collections.new('Lake'); D.scenes[0].collection.children.link(c); o = D.objects['Sp']; c.objects.link(o); D.scenes[0].collection.objects.unlink(o)")
+    again("Sp", cloud)
+    assert "not_touched" not in again("Sp", dry)
+    again("Sp", cloud)
+    hand("c = D.collections['Lake']\n" + code)
+    assert again("Sp", dry)["not_touched"] == ["Sp Haze 1"], code
 
 # copies carry the same mark, and names can be swapped: with a copy beside it nothing is taken away, and all of it is named
 COPY = """

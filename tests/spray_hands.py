@@ -23,6 +23,11 @@ FREE = {
 # another way to set what is listed already, and some of it (a turn, the place of a node) is handwork: either answer is right
 EITHER = {"Object.dimensions", "Object.matrix_world", "Object.matrix_local", "Object.matrix_basis", "Node.location_absolute"}
 free = {x for v in FREE.values() for x in v}
+# settings that can't be changed on their own here: more of them would mean that this check looks at less than it seems to
+KNOWN = {"ActionSlot.target_id_type", "AnimData.action_slot", "AnimData.use_tweak_mode", "FCurve.group", "ID.asset_data", "Material.use_nodes", "Mesh.texspace_location",
+         "Mesh.texspace_size", "Mesh.use_paint_bone_selection", "Mesh.uv_layer_clone", "Mesh.uv_layer_clone_index", "Mesh.uv_layer_stencil", "Mesh.uv_layer_stencil_index",
+         "Node.bl_height_max", "Node.parent", "NodeSocket.bl_idname", "NodeSocket.link_limit", "NodeSocket.type", "NodeTree.annotation", "NodeTreeInterface.active",
+         "Object.active_material_index", "Object.instance_collection", "ShaderNodeOutputMaterial.is_active_output"}
 seen, done, missed, stuck = {}, set(), [], []
 
 
@@ -160,4 +165,4 @@ for what in list(parts(o)):
             break
         else:
             stuck.append(full)
-print("HANDS" + json.dumps({"tried": len(seen), "times": sum(seen.values()), "missed": missed, "stuck": sorted(set(stuck) - set(seen)), "never": sorted(free - set(seen))}))
+print("HANDS" + json.dumps({"tried": len(seen), "times": sum(seen.values()), "missed": missed, "stuck": sorted(set(stuck) - set(seen) - KNOWN), "never": sorted(free - set(seen))}))
