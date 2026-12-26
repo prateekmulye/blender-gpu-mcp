@@ -62,7 +62,7 @@
    "refused": 0
   },
   "open_blend": {
-   "ok": 12,
+   "ok": 15,
    "refused": 0
   },
   "plants_clear": {
@@ -78,11 +78,11 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 6,
+   "ok": 8,
    "refused": 0
   },
   "save_blend": {
-   "ok": 12,
+   "ok": 15,
    "refused": 0
   },
   "set_camera": {
@@ -102,7 +102,7 @@
    "refused": 1
   },
   "water_spray": {
-   "ok": 18,
+   "ok": 24,
    "refused": 3
   }
  }

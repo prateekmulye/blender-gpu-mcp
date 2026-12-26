@@ -96,7 +96,7 @@ ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_o
 ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
 ok  sun_glow: {"distance_m":9000,"note":"cameras need to see that far: camera_lens clip_end","sun":"Dawn","toward":[0,-0.866,0.5]}
 ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
-ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":13.82,"si
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":11.35,"si
 ok  reset_scene: {"ok":true}
 ok  water_spray: {"drops":200,"frames":[26,61],"render":"volume bounces raised to 4 for white vapour; haze_light above 0 does without","splashes":[{"drop_mm":[10.9,65.6],"drops":200,"fram
 ok  water_spray: {"drops":200,"frames":[26,61],"splashes":[{"drop_mm":[10.9,65.6],"drops":200,"frames":[25,145],"haze":"Old Haze 1","t":1}],"spray":"Old"}
@@ -113,6 +113,20 @@ ok  water_spray: {"drops":200,"frames":[26,61],"kept":["Old Haze 1 Move"],"note"
 ok  water_spray: {"drops":200,"frames":[26,61],"kept":["Repainted"],"note":"changed by hand on vapour that was made again or taken away: kept in the file, not in use","splashes":[{"drop_m
 ok  save_blend: {"output":"hand.blend"}
 ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":4,"scene":"Scene","worlds_you_can_edit":[]}
+ok  reset_scene: {"ok":true}
+ok  water_spray: {"drops":200,"frames":[26,61],"render":"volume bounces raised to 4 for white vapour; haze_light above 0 does without","splashes":[{"drop_mm":[10.9,65.6],"drops":200,"fram
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":2,"scene":"Scene","worlds_you_can_edit":[]}
+ok  water_spray: {"drops":200,"frames":[26,61],"kept":["Sp Haze 1","Sp Haze 1 Move"],"note":"changed by hand on vapour that was made again or taken away: kept in the file, not in use","sp
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":1,"scene":"Scene","worlds_you_can_edit":[]}
+ok  reset_scene: {"ok":true}
+ok  water_spray: {"drops":200,"frames":[26,61],"render":"volume bounces raised to 4 for white vapour; haze_light above 0 does without","splashes":[{"drop_mm":[10.9,65.6],"drops":200,"fram
+ok  water_spray: {"drops":200,"frames":[26,61],"splashes":[{"drop_mm":[10.9,65.6],"drops":200,"frames":[25,145],"haze":"Old Haze 1","t":1}],"spray":"Old"}
+ok  save_blend: {"output":"hand.blend"}
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":4,"scene":"Scene","worlds_you_can_edit":[]}
+ok  water_spray: {"drops":200,"frames":[74,109],"not_touched":["Mine"],"splashes":[{"drop_mm":[10.9,65.6],"drops":200,"frames":[73,193],"haze":"Sp Haze 1","t":3}],"spray":"Sp"}
+ok  water_spray: {"drops":200,"frames":[74,109],"splashes":[{"drop_mm":[10.9,65.6],"drops":200,"frames":[73,193],"haze":"Mist","t":3}],"spray":"Old"}
 ok  reset_scene: {"ok":true}
 ok  water_spray: {"drops":200,"frames":[26,61],"render":"volume bounces raised to 4 for white vapour; haze_light above 0 does without","splashes":[{"drop_mm":[10.9,65.6],"drops":200,"fram
 ok  save_blend: {"output":"hand.blend"}

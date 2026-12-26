@@ -1,9 +1,9 @@
 {
  "suite": "tests/dragon.py",
  "command": "python3 tests/dragon.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-26 00:12 UTC",
- "seconds": 35,
- "commit": "33e5f64cc531",
+ "date": "2026-12-26 00:31 UTC",
+ "seconds": 33,
+ "commit": "448bcd092fb4",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,9 +11,9 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "96da224d87eaafde",
- "product": "af571d32bf487952",
- "calls": 116,
+ "tests": "768848ab7206c77e",
+ "product": "ef5865956b42cae8",
+ "calls": 130,
  "refused": 30,
  "claims": [
   {
