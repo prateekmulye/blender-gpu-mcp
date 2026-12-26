@@ -101,6 +101,10 @@ def is_open():
     return _v is not None
 
 
+def is_filming():
+    return _v is not None and _v.film is not None
+
+
 def is_ready():
     """False while a live view is still being laid out."""
     if _v is None or _v.now is not None or _v.failed:

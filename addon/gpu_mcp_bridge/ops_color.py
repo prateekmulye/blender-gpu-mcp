@@ -335,7 +335,7 @@ def op_layers_render(args):
             job.close()
         except _ops.Stopped as e:
             if frames != [None]:
-                e.kept = job.said(list(frames), lambda f: f"frames [{f}, {frames[-1]}]")
+                e.kept = job.said(list(frames), lambda f: f"frames [{f}, {frames[-1]}]", gone=e.gone)
             raise
         finally:
             job.drop()

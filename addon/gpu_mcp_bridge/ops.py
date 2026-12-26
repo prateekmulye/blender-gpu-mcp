@@ -23,7 +23,6 @@ import numpy as np
 from mathutils.bvhtree import BVHTree
 
 from . import gltf_measure, outputs
-from . import outputs
 from .outputs import save_image, staged
 from .playback import Playback
 from .render_scope import Scope
@@ -91,9 +90,9 @@ class Stopped(OpError):
     """A render that was ended before it was done. An operation that leaves something of it on the disk says so in `kept`."""
     kept = "Nothing was written, and earlier files are unchanged"
 
-    def __init__(self, why, ask=False):
+    def __init__(self, why, ask=False, gone=False):
         super().__init__(why)
-        self.why, self.ask = why, ask
+        self.why, self.ask, self.gone = why, ask, gone  # gone: the scene it was about is no longer open
 
     def __str__(self):
         return f"{self.why}. {self.kept}" + (". Ask the artist before you render again" if self.ask else "")

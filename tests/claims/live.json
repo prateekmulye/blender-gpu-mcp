@@ -28,5 +28,13 @@
  {"claim": "Opening another file during a render leaves no half picture", "test": "tests/live_render_safe.py", "line": "check(\"a render that another file cut short leaves no half picture and says why\""},
  {"claim": "The same holds in a batch, when the next step follows at once", "test": "tests/live_render_safe.py", "line": "check(f\"nor when another step follows at once (batch {i + 1})\""},
  {"claim": "An Esc pressed while Blender still gets the scene ready stops the render", "test": "tests/live_render_safe.py", "line": "check(\"an Esc before the first picture begins counts\""},
- {"claim": "A picture that a full disk cut off never replaces an earlier one, and the reply says why", "test": "tests/live_render_safe.py", "line": "check(f\"a picture that a full disk cut off replaces nothing, and the reply says why ({tool})\""}
+ {"claim": "A picture that a full disk cut off never replaces an earlier one, and the reply says why", "test": "tests/live_render_safe.py", "line": "check(f\"a picture that a full disk cut off replaces nothing, and the reply says why ({tool})\""},
+ {"claim": "A sequence or a pack for a video model shows the right moments also when the timeline plays as it begins", "test": "tests/live_render_after.py", "line": "check(f\"with the timeline playing, the first picture is the same ({tool})\""},
+ {"claim": "A timeline that a render stopped plays on afterwards", "test": "tests/live_render_after.py", "line": "check(f\"and it plays on afterwards ({tool})\""},
+ {"claim": "Going back from the large view, or to another workspace, right after a render brings the 3D view back", "test": "tests/live_render_after.py", "line": "check(\"a click on Back to Previous right after a render brings the 3D view back\""},
+ {"claim": "A click or key on a finished picture only brings the scene back and changes nothing in it", "test": "tests/live_render_after.py", "line": "check(\"a click on the picture brings the scene back and does nothing else\""},
+ {"claim": "A file saved while a finished picture is shown opens with the 3D view", "test": "tests/live_render_after.py", "line": "check(\"a file saved while the picture is shown opens with the 3D view\""},
+ {"claim": "Closing the window that Blender renders in leaves no unfinished picture, and the reply says so", "test": "tests/live_render_after.py", "line": "check(\"when its window is closed the reply says so\""},
+ {"claim": "After another file was opened in the middle of a sequence, no reply says how to render the rest from the new scene", "test": "tests/live_render_after.py", "line": "check(\"after another file was opened no reply says how to render the rest\""},
+ {"claim": "A pack for a video model leaves the scene its own samples", "test": "tests/live_render_after.py", "line": "check(\"a pack for a video model leaves the scene its own samples\""}
 ]

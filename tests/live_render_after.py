@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Around a render in the open window: a timeline that plays when it begins, and what the artist does right after it.
+
+    BLENDER_PATH=... python3 tests/live_render_after.py target/release/blender-gpu-mcp
+
+For Linux, on a screen of its own, with libXtst for the clicks. Standard library only.
+"""
+# proof: {exe}
+import json
+import sys
+import time
+
+from desk import Desk, click, press, screen
+
+SCENE = [{"tool": "add_primitive", "args": {"name": "Floor", "kind": "plane", "size": 20}},
+         {"tool": "add_primitive", "args": {"name": "Head", "kind": "monkey", "location": [0, 0, 1.2]}},
+         {"tool": "add_light", "args": {"name": "Lamp", "kind": "area", "location": [4, -4, 6], "energy": 800}},
+         {"tool": "set_camera", "args": {"location": [5, -6, 3.5], "look_at": [0, 0, 1]}}]
+FAST = {"engine": "workbench", "width": 240, "height": 140}
+KINDS = "said = sorted((a.type, a.spaces.active.show_region_header) for w in bpy.context.window_manager.windows for a in w.screen.areas)"
+USUAL = [["DOPESHEET_EDITOR", True], ["OUTLINER", True], ["PROPERTIES", True], ["VIEW_3D", True]]
+PLAYS = "said = any(w.screen.is_animation_playing for w in bpy.context.window_manager.windows)"
+AWAY = """
+w = bpy.context.window_manager.windows[0]
+a = w.screen.areas[0]
+with bpy.context.temp_override(window=w, area=a, region=a.regions[-1]):
+    bpy.ops.screen.back_to_previous()
+"""
+LARGE = """
+with bpy.context.temp_override(**view()):
+    bpy.ops.screen.screen_full_area(use_hide_panels=False)
+"""
+ALIKE = """
+import numpy as np, OpenImageIO as oiio
+a, b = (np.nan_to_num(np.asarray(oiio.ImageBuf(p).get_pixels(oiio.FLOAT))) for p in %r)
+said = float(np.abs(a - b).max()) if a.shape == b.shape else 9.0
+"""
+shown = screen()
+d = Desk(sys.argv[1])
+d.start.write_text(d.start.read_text().replace("--enable-event-simulate ", ""))
+ws, artist, T0 = d.ws, d.artist, time.time()
+
+
+def check(what, ok, got=""):
+    print(f"{time.time() - T0:4.0f} s " + ("ok   " if ok else "FAIL ") + what + ("" if ok else f": {got}"), flush=True)
+    if not ok:
+        raise SystemExit(1)
+
+
+def until(test, most=30):
+    end = time.time() + most
+    while not test():
+        if time.time() > end:
+            return False
+        time.sleep(0.05)
+    return True
+
+
+def picture():
+    """A render has just ended and its picture is still shown."""
+    s.do("render", output="p.png", **FAST)
+    time.sleep(0.8)
+    kinds = [k for k, _ in artist(KINDS)]
+    check("the picture is still shown when the artist goes on", "IMAGE_EDITOR" in kinds, kinds)
+
+
+def top(x_from, x_to, gone):
+    """Click along the top edge until it did something."""
+    for x in range(x_from, x_to, 40):
+        click(x, 12)
+        time.sleep(0.3)
+        if gone():
+            return
+    raise SystemExit("nothing to click on at the top")
+
+
+try:
+    s = d.server()
+    s.do("batch", steps=SCENE)
+
+    # The first click on the picture only brings the scene back: nothing in it is selected or changed by it.
+    picks = "said = sorted(o.name for o in bpy.context.selected_objects)"
+    artist("for o in bpy.context.view_layer.objects:\n    o.select_set(o.name == 'Head')")
+    picture()
+    click(640, 300)
+    time.sleep(0.5)
+    check("a click on the picture brings the scene back and does nothing else", artist(KINDS) == [["VIEW_3D", True]] and artist(picks) == ["Head"], (artist(KINDS), artist(picks)))
+    picture()
+    press(0xFFFF, (640, 300))
+    time.sleep(0.5)
+    check("and so does a key pressed over it", artist(KINDS) == [["VIEW_3D", True]] and s.place("Head"), artist(KINDS))
+
+    # Real clicks at the top of the window while the picture is still shown.
+    picture()
+    top(100, 1000, lambda: len(artist(KINDS)) > 1)
+    check("a click on Back to Previous right after a render brings the 3D view back", artist(KINDS) == USUAL, artist(KINDS))
+    picture()
+    top(420, 1000, lambda: artist("said = bpy.context.window_manager.windows[0].workspace.name") != "Layout")
+    time.sleep(0.5)
+    artist("bpy.context.window_manager.windows[0].workspace = bpy.data.workspaces['Layout']")
+    time.sleep(0.7)
+    check("and so does a click on another workspace", artist(KINDS) == USUAL, artist(KINDS))
+
+    # The same by scripts, which no key or click announces.
+    artist(LARGE)
+    time.sleep(0.5)
+    picture()
+    artist(AWAY)
+    check("the 3D view comes back too when a script leaves the large view", until(lambda: artist(KINDS) == USUAL, 12), artist(KINDS))
+    picture()
+    artist("bpy.context.window_manager.windows[0].workspace = bpy.data.workspaces['Sculpting']")
+    time.sleep(9)
+    artist("bpy.context.window_manager.windows[0].workspace = bpy.data.workspaces['Layout']")
+    check("or shows another workspace for a while", until(lambda: artist(KINDS) == USUAL, 3), artist(KINDS))
+    picture()
+    s.do("save_blend", output="w.blend")
+    artist(f"with bpy.context.temp_override(window=bpy.context.window_manager.windows[0]):\n    bpy.ops.wm.open_mainfile(filepath={str(ws / 'w.blend')!r})")
+    time.sleep(1)
+    check("a file saved while the picture is shown opens with the 3D view", ["VIEW_3D", True] in artist(KINDS) and "IMAGE_EDITOR" not in [k for k, _ in artist(KINDS)], artist(KINDS))
+
+    # The timeline plays when the assistant asks for a picture.
+    artist("""
+c, h = bpy.context.scene, bpy.data.objects['Head']
+for f, x in ((1, -3), (40, 3)):
+    h.location.x = x
+    h.keyframe_insert('location', frame=f)
+c.frame_end = 40
+c.frame_set(10)
+c.cycles.samples, c.view_settings.look = 77, 'None'
+""")
+    s.do("list_objects")
+    # The tools that go to a moment by themselves. The others take the one that the timeline shows just then.
+    calls = [("render_animation", "{}/a_0001.png", {"frames": "{}/a_", "start": 1, "end": 2, **FAST}), ("layers_render", "{}/l_0001.exr", {"output": "{}/l.exr", "frames": [1, 2], **FAST}),
+             ("handoff_pack", "handoff/{}/clay_start.png", {"shot": "{}", "frames": [1, 40], "width": 256, "height": 144, "engine": "cycles", "samples": 2, "controls": ["beauty", "clay"]})]
+    go = lambda to, tool, args: s.do(tool, **{k: v.format(to) if isinstance(v, str) else v for k, v in args.items()})
+    for tool, _, args in calls:
+        go("still", tool, args)
+    for tool, file, args in calls:
+        until(lambda: artist("said = view() is not None"), 12)
+        artist("if not any(w.screen.is_animation_playing for w in bpy.context.window_manager.windows):\n    with bpy.context.temp_override(**view()):\n        bpy.ops.screen.animation_play()")
+        time.sleep(0.5)
+        playing = artist(PLAYS)
+        go("plays", tool, args)
+        off = artist(ALIKE % ([str(ws / file.format(x)) for x in ("still", "plays")],))
+        check(f"with the timeline playing, the first picture is the same ({tool})", playing and off == 0, (playing, off))
+        check(f"and it plays on afterwards ({tool})", artist(PLAYS))
+    kept = artist("said = [bpy.context.scene.cycles.samples, bpy.context.scene.render.engine]")
+    check("a pack for a video model leaves the scene its own samples", kept[0] == 77, kept)
+
+    # The render belongs to the artist's second window, and they close it.
+    artist("with bpy.context.temp_override(window=bpy.context.window_manager.windows[0]):\n    bpy.ops.screen.animation_cancel()\n    bpy.ops.wm.window_new()")
+    time.sleep(1)
+    s.send("tools/call", name="render", arguments={"output": "c.png", "engine": "cycles", "width": 640, "height": 360, "samples": 3000})
+    until(lambda: artist("said = bpy.app.is_job_running('RENDER')"))
+    time.sleep(1)
+    artist("with bpy.context.temp_override(window=bpy.context.window_manager.windows[-1]):\n    bpy.ops.wm.window_close()")
+    r = s.answer()["result"]
+    check("when its window is closed the reply says so", r["isError"] and "window that Blender rendered in was closed" in r["content"][0]["text"] and not (ws / "c.png").exists(), r)
+
+    # Another file is opened in the middle of a sequence.
+    s.send("tools/call", name="render_animation", arguments={"frames": "file/f_", "start": 1, "end": 30, "engine": "cycles", "width": 320, "height": 180, "samples": 20})
+    until(lambda: len(list((ws / "file").glob("*.png"))) >= 2)
+    artist("with bpy.context.temp_override(window=bpy.context.window_manager.windows[0]):\n    bpy.ops.wm.read_homefile()")
+    r = s.answer()["result"]
+    t = r["content"][0]["text"]
+    check("after another file was opened no reply says how to render the rest", r["isError"] and "open its file first" in t and "start" not in t, t)
+    s.quit()
+finally:
+    d.close()
+    if shown:
+        shown.terminate()

@@ -34,6 +34,7 @@ from . import ops as _ops
 from . import outputs
 from .outputs import bundle, save_image, staged
 from .playback import Playback
+from .render_scope import Scope
 
 SCHEMA = "bgmcp.handoff/1"
 CONTROLS = ("beauty", "clay", "depth", "normal", "edges", "pose", "camera")
@@ -587,7 +588,7 @@ def _handoff_pack(args, d, home):
                       "sha256": _sha256(path), **extra})
 
     old_cam, old_frame = sc.camera, sc.frame_current
-    sv = _Saved()
+    sv, scope = _Saved(), Scope(sc, isolated=True)
     try:
         sv.set(sc, "camera", cam)
         near, far = _visible_depth_range(sc, cam, frames, w, h, d)
@@ -721,6 +722,7 @@ def _handoff_pack(args, d, home):
         sv.restore()
         sc.camera = old_cam
         sc.frame_set(old_frame)
+        scope.restore()  # samples, noise removal, look: they were for this pack
     warning = _loop_warning(sc, controls)
     fps = _fps(sc)
     manifest = {

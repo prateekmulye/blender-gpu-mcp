@@ -73,6 +73,19 @@ def press(key, at=None):
     x.XCloseDisplay(on)
 
 
+def click(x_at, y_at):
+    """A real click of the left button at a place of the screen."""
+    x, xt, handle = ctypes.CDLL("libX11.so.6"), ctypes.CDLL("libXtst.so.6"), ctypes.c_void_p
+    x.XOpenDisplay.restype, x.XCloseDisplay.argtypes = handle, [handle]
+    xt.XTestFakeMotionEvent.argtypes = [handle, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_ulong]
+    xt.XTestFakeButtonEvent.argtypes = [handle, ctypes.c_uint, ctypes.c_int, ctypes.c_ulong]
+    on = x.XOpenDisplay(None)
+    xt.XTestFakeMotionEvent(on, -1, int(x_at), int(y_at), 0)
+    for down in (1, 0):
+        xt.XTestFakeButtonEvent(on, 1, down, 0)
+    x.XCloseDisplay(on)
+
+
 class Server:
     def __init__(self, desk, exe, *more):
         self.p = subprocess.Popen([exe, "serve", "--blender", str(desk.start), "--workspace", str(desk.ws), "--toolsets", "all", *more],

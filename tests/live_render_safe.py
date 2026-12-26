@@ -186,7 +186,7 @@ bpy.app.driver_namespace['ready'] = ready
     time.sleep(0.4)
     press(ESC)
     ok, t = answer()
-    check("an Esc before the first picture begins counts", not ok and "by the artist, with Esc" in t and not (ws / "early.png").exists(), t)
+    check("an Esc before the first picture begins counts", not ok and "with Esc" in t and "Nothing was written" in t and not (ws / "early.png").exists(), t)
     artist("import sys\nsys.modules['gpu_mcp_bridge.ops']._configure_render = bpy.app.driver_namespace.pop('ready')")
 
     # A disk that is full after 60,000 bytes. Blender writes what fits and says nothing.

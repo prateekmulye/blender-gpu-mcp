@@ -73,8 +73,10 @@ def _round(jobs, stop, held, doing):
         # The artist comes first, and the live view says what comes next before it happens.
         wait = hands.wait(held[0][0])
         if not wait:
-            darkroom.expect(held[0][0])
+            early = darkroom.expect(held[0][0])
             wait = watch.hold(held[0][0])
+            if early and not wait:
+                return 0.0
         if wait:
             return wait
         req, box, done, conn = held.pop()

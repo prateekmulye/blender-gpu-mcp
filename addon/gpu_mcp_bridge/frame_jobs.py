@@ -157,12 +157,14 @@ class Job:
             outputs.commit(moves, spare)
             shutil.rmtree(spare, ignore_errors=True)
 
-    def said(self, frames, rest, skips=False):
-        """What a call that was ended leaves behind, and how to go on. rest: the argument that renders from a frame on. skips: the scene leaves existing pictures alone."""
+    def said(self, frames, rest, skips=False, gone=False):
+        """What a call that was ended leaves behind, and how to go on. rest: the argument that renders from a frame on. skips: the scene leaves existing pictures alone. gone: another scene is open now."""
         n, left = len(self.done), [f for f in frames if f not in self.done]
         if not n:
             return "No frame was finished, and earlier files are unchanged"
         have = f"{n} of {len(frames)} frames are finished"
+        if gone:
+            return f"{have}{', but the earlier pictures were not replaced' if self.replaces else ' and in place'}. They show the scene that was open before: open its file first, then make the same call again. Rendering the rest from the scene that is open now would mix two scenes in one sequence"
         if self.keep:
             return f"{have} and kept: the same call renders the others"
         if self.replaces:
@@ -196,7 +198,7 @@ def render(sc, args, paths, prefix):
         frames = [f for f in frames if f in job.done or not all(os.path.lexists(p) for g, p in paths if g == f)]
         job.replaces = False
     todo = [f for f in frames if f not in job.done]
-    made = []
+    made, overwrite = [], r.use_overwrite  # asked now: the scene may be gone when the render ends
     try:
         old = Reuse(sc, args, job, todo) if args.get("reuse") else None
         ready = len(kept) + (len(old.frames) if old else 0)
@@ -231,7 +233,7 @@ def render(sc, args, paths, prefix):
         if old:
             old.remember(made)
     except ops.Stopped as e:
-        e.kept = job.said(frames, lambda f: f"start {f}", skips=not r.use_overwrite)
+        e.kept = job.said(frames, lambda f: f"start {f}", skips=not overwrite, gone=e.gone)
         raise
     finally:
         job.drop()
